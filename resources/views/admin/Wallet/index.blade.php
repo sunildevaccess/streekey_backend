@@ -1,0 +1,316 @@
+@extends('admin.layouts.default')
+@section('content')
+
+    <script>
+        jQuery(document).ready(function() {
+            $('#start_from').datetimepicker({
+                format: 'YYYY-MM-DD'
+            });
+            $('#start_to').datetimepicker({
+                format: 'YYYY-MM-DD'
+            });
+
+        });
+    </script>
+
+    <h1>
+        {{ $sectionName }}
+    </h1>
+    <br>
+    <ol class="breadcrumb">
+        <li><a href="{{ route('dashboard') }}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+        <li class="active"> {{ $sectionName }}</li>
+    </ol>
+
+    <section class="content">
+        <div class="box search-panel ">
+
+            <div class="box-body ">
+                {{ Form::open(['method' => 'get', 'role' => 'form', 'route' => "$modelName.index", 'class' => 'row mws-form']) }}
+                {{ Form::hidden('display') }}
+
+                <div class="col-md-2 col-sm-2">
+                    <div class="form-group ">
+                        {!! Html::decode(Form::label('fullname', trans('Fullname') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+                        {{ Form::text('fullname', isset($searchVariable['fullname']) ? $searchVariable['fullname'] : '', ['class' => 'form-control', 'placeholder' => trans('Fullname'), 'autocomplete' => 'off']) }}
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-3 paddingtop">
+
+                    <button class="btn btn-primary"><i class='fa fa-search '></i> Search</button>
+                    <a href='{{ route("$modelName.index") }}' class="btn btn-primary"> <i class="fa fa-refresh "></i>
+                        {{ trans('Clear Search') }}</a>
+                </div>
+                {{ Form::close() }}
+            </div>
+        </div>
+        <div class="box-body">
+            {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}
+                <select name="paging" class="pagging">
+                    <option value="">Per Page</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+
+                </select>
+            {{ Form::close() }}
+            </div>
+        <br>
+        <table class="table table-hover table-striped">
+            <thead>
+                <tr>
+                    <th width="15%">{{ trans('Sr.') }}</th>
+                    <th width="30%">
+                        {{ link_to_route(
+                            "$modelName.index",
+                            trans('Fullname'),
+                            [
+                                'sortBy' => 'fullname',
+                                'order' => $sortBy == 'fullname' && $order == 'desc' ? 'asc' : 'desc',
+                                $query_string,
+                            ],
+                            [
+                                'class' =>
+                                    $sortBy == 'fullname' && $order == 'desc'
+                                        ? 'sorting desc'
+                                        : ($sortBy == 'fullname' && $order == 'asc'
+                                            ? 'sorting asc'
+                                            : 'sorting'),
+                            ],
+                        ) }}
+                    </th>
+                    <th width="15%">
+                        {{ link_to_route(
+                            "$modelName.index",
+                            trans('Username'),
+                            [
+                                'sortBy' => 'username',
+                                'order' => $sortBy == 'username' && $order == 'desc' ? 'asc' : 'desc',
+                                $query_string,
+                            ],
+                            [
+                                'class' =>
+                                    $sortBy == 'username' && $order == 'desc'
+                                        ? 'sorting desc'
+                                        : ($sortBy == 'username' && $order == 'asc'
+                                            ? 'sorting asc'
+                                            : 'sorting'),
+                            ],
+                        ) }}
+                    </th>
+
+                    <th width="30%">
+                        {{ link_to_route(
+                            "$modelName.index",
+                            trans('Current Wallet Balance'),
+                            [
+                                'sortBy' => 'amount',
+                                'order' => $sortBy == 'amount' && $order == 'desc' ? 'asc' : 'desc',
+                                $query_string,
+                            ],
+                            [
+                                'class' =>
+                                    $sortBy == 'amount' && $order == 'desc'
+                                        ? 'sorting desc'
+                                        : ($sortBy == 'amount' && $order == 'asc'
+                                            ? 'sorting asc'
+                                            : 'sorting'),
+                            ],
+                        ) }}
+                    </th>
+                    {{-- <th>
+                                {{
+                                    link_to_route(
+                                        "$modelName.index",
+                                        trans("Registered On"),
+                                        array(
+                                        'sortBy' => 'created_at',
+                                        'order' => ($sortBy == 'created_at' && $order == 'desc') ? 'asc' : 'desc',
+                                        $query_string
+                                        ),
+                                        array('class' => (($sortBy == 'created_at' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'created_at' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+                                    )
+                                }}
+						    </th> --}}
+                    <th>{{ trans('Credit Amount') }}</th>
+                </tr>
+            </thead>
+            <tbody id="powerwidgets">
+                <?php $number = 1; ?>
+                @if (!$results->isEmpty())
+
+
+                    <?php
+                    $page = $results->currentPage();
+                    $pagelimit = Config::get('Reading.records_per_page');
+                    $number = $page * $pagelimit - $pagelimit;
+                    $number++;
+                    ?>
+                    @foreach ($results as $result)
+                        <tr class="items-inner">
+                            <td data-th='Name'>{{ $number++ }}</td>
+                            <td data-th='Name'>{{ $result->fullname }}</td>
+                            <td data-th='Name'>{{ $result->username }}</td>
+                            {{-- @if (@getimagesize($result->image))
+                                            <img src="{{$result->image }}" width="50" height="50">  
+                                        
+                                        </td>
+                                        @else
+
+                                            <img  title="No image" height="50" width="50" src="{{WEBSITE_IMG_URL}}no_img.png" />
+                                        @endif --}}
+                            <td data-th='Name'>
+                                @if (!empty($result->amount))
+                                    {{ $result->amount }}
+                                @else
+                                    0
+                                @endif
+                            </td>
+                            <td>
+                                <button id="addCradit" onclick="addCradit('{{ $result->id }}')" class="btn btn-success"
+                                    title="Click To Cradit Amount"><span class="fa fa-plus"> </span></button>
+
+                                    <button id="dabit" onclick="dabit('{{ $result->id }}')" class="btn btn-success"
+                                    title="Click To Debit Amount"><span class="fa fa-minus"> </span></button>
+
+                            </td>
+                            {{-- <td data-th='Name'>
+                                        {{ date(Config::get('Reading.date_format'), strtotime($result->created_at)) }}
+                                    </td> --}}
+                            <td data-th='Name'>{{ $result->status }}</td>
+                        </tr>
+                    @endforeach
+                @else
+                    <tr>
+                        <td colspan="8" class="alignCenterClass"> {{ trans('Record not found.') }}</td>
+                    </tr>
+                @endif
+            </tbody>
+        </table>
+        </div>
+        <div class="box-footer clearfix">
+            <div class="col-md-3 col-sm-4 "></div>
+            <div class="col-md-9 col-sm-8 text-right ">@include('pagination.default', [
+                'paginator' => $results,
+            ])</div>
+        </div>
+        </div>
+    </section>
+
+    <style>
+        .paddingtop {
+            padding-top: 22px;
+        }
+
+    </style>
+
+
+    <script>
+        function addCradit(user_id) {
+
+
+            $('#editGameform')[0].reset();
+            $("#commonModal").modal().reset;
+            $('#user_id').val(user_id);
+            $("#commonModal").modal('show');
+
+        }
+
+        function dabit(user_id) {
+
+
+            $('#editUserAmountform')[0].reset();
+            $("#commonModal1").modal().reset;
+            $('#user_id_dabit').val(user_id);
+            $("#commonModal1").modal('show');
+
+        }
+
+    </script>
+    
+<div class="modal fade" id="commonModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-dialog">
+			<!-- Modal content-->
+			<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title"><b>Update credit Bonus</h4>
+			</div>
+			<div class="modal-body">
+			<div class="box-body">
+					{{ Form::open(['role' => 'form','url' => route("$modelName.updateCradit"),'class' => 'mws-form','id'=>'editGameform','files' => true,"autocomplete"=>"off"]) }}
+					<div class="row">
+						<div class="col-md-6">	
+							<div class="form-group <?php echo ($errors->first('cradit_bonus')?'has-error':''); ?>">
+								<div class="mws-form-row " >
+									{{ Form::hidden('user_id','',  ['class' => 'form-control','id'=>'user_id']) }}
+									{!! Html::decode( Form::label('cradit_bonus', trans("Credit Bonus").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
+									<div class="mws-form-item">
+										{{ Form::text("cradit_bonus",'', ['class' => 'form-control', 'autocomplete'=>"off", 'id'=>'cradit_bonus', 'placeholder'=>'0', 'oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');", 'required'=>'required', 'maxlength'=>"10"]) }}
+
+										<div class="error-message help-inline">
+											<?php echo $errors->first('cradit_bonus'); ?>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+					</div>
+					<div class="mws-button-row">
+                        <input type="submit" value="{{ trans('Save') }}" class="btn btn-danger" id="submit_form">
+						
+					</div>
+					{{ Form::close() }} 
+				</div>
+			</div>
+			</div>
+		</div>
+    </div>
+</div>
+<div class="modal fade" id="commonModal1" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-dialog">
+			<!-- Modal content-->
+			<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title"><b>Debit Amount</h4>
+			</div>
+			<div class="modal-body">
+			<div class="box-body">
+					{{ Form::open(['role' => 'form','url' => route("$modelName.updateDabit"),'class' => 'mws-form','id'=>'editUserAmountform','files' => true,"autocomplete"=>"off"]) }}
+					<div class="row">
+						<div class="col-md-6">	
+							<div class="form-group <?php echo ($errors->first('dabit_bonus')?'has-error':''); ?>">
+								<div class="mws-form-row " >
+									{{ Form::hidden('user_id','',  ['class' => 'form-control','id'=>'user_id_dabit']) }}
+									{!! Html::decode( Form::label('dabit_bonus', trans("Debit").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
+									<div class="mws-form-item">
+										{{ Form::text("dabit_bonus",'', ['class' => 'form-control ', 'autocomplete'=>"off",'id'=>'cradit_bonus','placeholder'=>'0','oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');",'required'=>'required','maxlength'=>"10"] ) }}
+										<div class="error-message help-inline">
+											<?php echo $errors->first('dabit_bonus'); ?>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+					</div>
+					<div class="mws-button-row">
+                        <input type="submit" value="{{ trans('Save') }}" class="btn btn-danger" id="submit_form">
+						
+					</div>
+					{{ Form::close() }} 
+				</div>
+			</div>
+			</div>
+		</div>
+    </div>
+</div>
+
+@stop
