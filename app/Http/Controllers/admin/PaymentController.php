@@ -201,7 +201,7 @@ class PaymentController extends BaseController {
 			if(!empty($merchantDetails) && $status == 2){
 				$clientId  			=   env('PAYPAL_SANDBOX_API_CLIENT_ID');
 				$secret     		=   env('PAYPAL_SANDBOX_API_CLIENT_SECRET');
-				$paypalUrl   		=   'https://api-m.sandbox.paypal.com';
+				$paypalUrl   		=   'https://api-m.paypal.com';
 		
 				$receiverEmailId 	=	$merchantDetails->paypal_email;
 				$paymentAmount 		= 	$payoutDetail->requested_amount;
@@ -226,6 +226,7 @@ class PaymentController extends BaseController {
 
 						
 				$accessToken	=	$this->generatePaypalAccessToken($clientId,$secret,$paypalUrl);
+
 				$url 			= 	$paypalUrl."/v1/payments/payouts";
 				$header			=	["Content-Type: application/json","Authorization: Bearer ".$accessToken];
 						/* SETUP CURL URL */ 

@@ -26,9 +26,9 @@ class WithdrawController extends BaseController{
     {
         $this->client_id = env('PAYPAL_SANDBOX_API_CLIENT_ID');
         $this->secret_key = env('PAYPAL_SANDBOX_API_CLIENT_SECRET');
-        $this->basic_token = "QWJ4N2hwZDZTRlNkT0lrWVVlTGppUkZhTnFLMW5aSjBpYlk3ZzR2eUNqME8wMUxfYjlZWVJIY0FmSW1JZTZRdWdpTDhOWTYzU2hqUVRaWHU6RUJxVHNXNVpDYVpxR3NKWVZRV2FYRkRjazhYTDBWRVA1OG5GVGVKNkVxNnJXSk1kOWtmLU44WkxYTXUyamloeXFqbUFWRnYzWnpYWi01dlQ=";
+        // $this->basic_token = "QWJ4N2hwZDZTRlNkT0lrWVVlTGppUkZhTnFLMW5aSjBpYlk3ZzR2eUNqME8wMUxfYjlZWVJIY0FmSW1JZTZRdWdpTDhOWTYzU2hqUVRaWHU6RUJxVHNXNVpDYVpxR3NKWVZRV2FYRkRjazhYTDBWRVA1OG5GVGVKNkVxNnJXSk1kOWtmLU44WkxYTXUyamloeXFqbUFWRnYzWnpYWi01dlQ=";
 
-        // $this->basic_token ="QWJud1ZFc0JMZEk4QnMxZEx3RExuaThJSnh4OVJVcXZ5Z2poa3hyaVNrWWktYVhLWm10MURJQnJhUmVWcWZvWElWLXgybFR1UTJ4aEhMNnQ6RUE1S1c2TDRZbkRqX1VIWXlKaXpjT0NMN2kwUXNkRXdZTjl3SUZrcFVnUzRMT2hSTFQzSmlzQjdNZDNfVlRYdjhEZXRROGpERWFmcFZoM1Q=";
+        $this->basic_token ="QWJud1ZFc0JMZEk4QnMxZEx3RExuaThJSnh4OVJVcXZ5Z2poa3hyaVNrWWktYVhLWm10MURJQnJhUmVWcWZvWElWLXgybFR1UTJ4aEhMNnQ6RUE1S1c2TDRZbkRqX1VIWXlKaXpjT0NMN2kwUXNkRXdZTjl3SUZrcFVnUzRMT2hSTFQzSmlzQjdNZDNfVlRYdjhEZXRROGpERWFmcFZoM1Q=";
     }
 
     public function getConnectcode(Request $request){
@@ -56,7 +56,7 @@ class WithdrawController extends BaseController{
         $this->autoRender = false;
         $token = json_decode($this->getPaypalPermission() , true);
 
-        $url = "https://www.sandbox.paypal.com/cgi-bin/webscr?cmd=_grant-permission&request_token=" . $token['token'];
+        $url = "https://www.paypal.com/cgi-bin/webscr?cmd=_grant-permission&request_token=" . $token['token'];
         return $this->redirect($url);
     }
 
@@ -65,7 +65,7 @@ class WithdrawController extends BaseController{
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.sandbox.paypal.com/v1/oauth2/token',
+            CURLOPT_URL => 'https://api.paypal.com/v1/oauth2/token',
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -91,7 +91,7 @@ class WithdrawController extends BaseController{
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.sandbox.paypal.com/v1/identity/oauth2/userinfo?schema=paypalv1.1',
+            CURLOPT_URL => 'https://api.paypal.com/v1/identity/oauth2/userinfo?schema=paypalv1.1',
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -112,7 +112,7 @@ class WithdrawController extends BaseController{
     }
 
     public function getPaypalPermission(){
-        $url = "https://svcs.sandbox.paypal.com/Permissions/RequestPermissions";
+        $url = "https://svcs.paypal.com/Permissions/RequestPermissions";
 
         $curl = curl_init($url);
         curl_setopt($curl, CURLOPT_URL, $url);
@@ -193,7 +193,7 @@ class WithdrawController extends BaseController{
 
         $curl = curl_init();
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api-m.sandbox.paypal.com/v1/payments/payouts',
+            CURLOPT_URL => 'https://api-m.paypal.com/v1/payments/payouts',
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -237,7 +237,7 @@ class WithdrawController extends BaseController{
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api-m.sandbox.paypal.com/v1/oauth2/token',
+            CURLOPT_URL => 'https://api-m.paypal.com/v1/oauth2/token',
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,

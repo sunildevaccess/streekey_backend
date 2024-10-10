@@ -22,16 +22,19 @@ use Carbon\Carbon;
  * Add your methods in the class below
  *
  */
-class CroneController extends BaseController{
+class CroneController extends BaseController{ 
     //streeks
     public function moveStatus(){
-		 $streeksstatus = DB::table('streeks')->where('status', 1)
+        // echo 1; die;
+        try {
+            //code...
+            $streeksstatus = DB::table('streeks')->where('status', 1)
             ->get();
             // $streeksstatus = Streeks::where('status',1)->get();
             foreach ($streeksstatus as $streeks){
                 $id = $streeks->id;
                 $publishDateTime = strtotime($streeks->publish_date_time);
-            $current_date = strtotime(date('Y-m-d H:i:s'));
+                $current_date = strtotime(date('Y-m-d H:i:s'));
 
             if ($current_date > $publishDateTime) {
 
@@ -42,14 +45,19 @@ class CroneController extends BaseController{
                                         ->pluck('device_token');
                 $image = $streeks->image;
                 $noti_message = $streeks->name . ' Streek has been published and is ready to join. Please login in now and join this New Streek.';
-                $data = array(
+                $data = array( 
                     'title' => 'Streek Publish',
                     'body' => $noti_message,
                     "image" => $image,
                     'merchant' => 'yes'
                 );
 
-                $this->send_push_notification($streek_users_tokens, 'web', $data);
+                // echo "<pre>";
+                // print_r($streek_users_tokens);
+                // echo "</pre>";
+                //  die;
+                $pushnptofication =  $this->send_push_notification($streek_users_tokens, 'web', $data);
+                // dd($pushnptofication);
 
                 $streekupdate = Streeks::where('id', $streeks->id)->update(['status' => 2]);
                 
@@ -65,6 +73,13 @@ class CroneController extends BaseController{
 
             }
         }
+        } catch (\Throwable $th) {
+            //throw $th;
+            // Log::error("")
+            dd($th->getMessage()); 
+            
+        }
+		 
 
     }
 
@@ -181,7 +196,7 @@ class CroneController extends BaseController{
                             'title' => 'Game has been released',
                             'body' => $noti_message,
                             "image" => $image,
-                            'merchant' => 'yes'
+                            'merchant' => 'yes'  
                         );
                         $this->send_push_notification($streek_users_tokens, 'web', $data);
     

@@ -36,8 +36,14 @@ return [
      'google' => [
         'client_id' => '1075701674227-qlcbn1eb5nk1kug85t5gplhsnqh8k7oi.apps.googleusercontent.com',
         'client_secret' => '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',
-        'redirect' => 'https://streekey.devtechnosys.tech/google/callback',
+        'redirect' => 'https://streekey.com/google/callback',
     ],
+
+    // 'firebase_new' => [
+    //     'credentials' => [
+    //         'file' => env('FIREBASE_CREDENTIALS_NEW'),
+    //     ],
+    // ],
     
 
 ];

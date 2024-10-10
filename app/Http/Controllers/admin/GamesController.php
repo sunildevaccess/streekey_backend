@@ -556,7 +556,7 @@ class GamesController extends BaseController{
                     $streek_name = Streeks::where('id',Request::get('streek_id'))->select('name')->first();
 
                     $image   = '';
-                    $message = 'A New Game has been added to this '. $streek_name->name. 'streek.';
+                    $message = 'A New Game has been added to this '. $streek_name->name. ' streek.';
                     $data = array(
                         'title'     => 'Game Added',
                         'body'      => $message,

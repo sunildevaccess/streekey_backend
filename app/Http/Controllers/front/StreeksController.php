@@ -551,7 +551,7 @@ class StreeksController extends BaseController {
         $bankDetails = BankDetail::where('user_id', Auth::user()->id)->first();
         return view::make('front.streeks.my_wallet', compact('wonStreeks', 'transactionHistory', 'payments_history', 'bankDetails'));
     }
-
+ 
     public function MyGames() {
         return view::make('front.streeks.my_games');
     }

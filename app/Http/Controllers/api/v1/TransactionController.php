@@ -66,7 +66,7 @@ class TransactionController extends BaseController {
 	
 		$formdata = Request::all();
 		if(!empty($formdata['amount']) && !empty($formdata['user_id'])){
-			$user_id = $formdata['user_id'];
+			$user_id = $formdata['user_id']; 
 			$user = User::where('id',$user_id)->first();
 			if ($formdata['amount'] < $user->amount){
 				$responce = array();
@@ -76,8 +76,22 @@ class TransactionController extends BaseController {
 				$obj->email								=  $user->email;
 				$obj->requested_amount					=  $formdata['amount'];
 				$obj->status							=  1;
-
+ 
 				if($obj->save()){
+					$adminEmail 		= 	'streekey369@gmail.com';
+					$subject = "New Withdraw Request";
+					$adminMessageBody = "
+					Hello Admin, 
+					There is a new withdraw request from {$user->fullname} ({$user->email}).
+					Requested Amount: {$formdata['amount']}.
+
+					Thank you.
+					";
+					// Send email
+					Mail::raw($adminMessageBody, function ($message) use ($adminEmail, $subject) {
+						$message->to($adminEmail)
+							->subject($subject);
+					});
 					$response["status"]		=	"success";
 					$response["message"]	=	"Amount request send to admin successfully";
 					$response["data"]		=	$obj;

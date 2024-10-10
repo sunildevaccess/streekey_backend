@@ -32,7 +32,7 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
     Route::post('send-otp','UsersController@SendOtp');
     Route::post('send-email-otp','UsersController@SendEmailOtp');
     Route::post('forget-password',array('uses'=>'UsersController@ForgetPassword'));
-    Route::post('reset-password',array('uses'=>'UsersController@ResetPassword'));
+    Route::post('reset-password',array('uses'=>'UsersController@ResetPassword')); 
     Route::get('get-settings','UsersController@getSettings'); 
     Route::get('avatars','UsersController@Avatars');
     Route::post('contact','UsersController@ContactUs'); 
@@ -45,7 +45,7 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
 });
 
 
-    Route::group([ 'namespace'=>'api\v1', 'middleware'   => 'App\Http\Middleware\AuthApi'], function ($router) {
+Route::group([ 'namespace'=>'api\v1', 'middleware'   => 'App\Http\Middleware\AuthApi'], function ($router) {
     Route::post('logout','UsersController@logout');
     Route::post('user-delete','UsersController@delete');
 
@@ -53,9 +53,9 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
     Route::post('change-password',array('uses'=>'UsersController@ChangePassword'));
     Route::post('update-name','UsersController@updateFullName');
     Route::post('update-profile','UsersController@updateProfile');
-    Route::post('user-detail','UsersController@UserDetail'); 
+    Route::post('user-detail','UsersController@UserDetail');  
     Route::post('edit-email','UsersController@editEmail'); 
-    Route::post('update-email','UsersController@updateEmail');
+    Route::post('update-email','UsersController@updateEmail'); 
     Route::post('edit-mobile-number','UsersController@editMobileNumber'); 
     Route::post('update-mobile-number','UsersController@updateMobileNumber');
     Route::get('get-user-detail','UsersController@getuserDetail'); 
@@ -69,7 +69,7 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
 
     Route::post('upcoming-streeks','StreeksController@upcomingStreeks');
     Route::post('my-streeks','StreeksController@myStreeks');
-    Route::post('recent-streeks','StreeksController@recentStreeks');
+    Route::post('recent-streeks','StreeksController@recentStreeks'); 
     Route::post('leave-streeks','StreeksController@leaveStreeks');
     Route::post('won-streeks','StreeksController@wonStreeks');
     Route::post('lost-streeks','StreeksController@lostStreeks');
@@ -78,7 +78,7 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
     Route::post('valid-answer','StreeksController@validAnswer');
     
     Route::post('transaction-history','TransactionController@TransactionHistory');
-    Route::post('withdraw-payments','TransactionController@withdrawPayment');
+    Route::post('withdraw-payments','TransactionController@withdrawPayment'); 
 
     Route::post('user-notification','GlobleUserController@userNotification');
 
@@ -89,5 +89,7 @@ Route::group(['namespace'=>'api\v1','middleware'   => 'App\Http\Middleware\Guest
     // Route::post('withdraw-payment','StreeksController@withdrawPayment');
     Route::post('knockout','StreeksController@knockout');
     Route::post('checkMajyorityPick','StreeksController@checkMajyorityPick');
+
+    Route::post('readNotification', 'GlobleUserController@readNotification');
     
 });

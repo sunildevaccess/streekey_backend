@@ -1,4 +1,5 @@
 <?php
+//die ("his ");
 
 /**
  * Laravel - A PHP Framework For Web Artisans

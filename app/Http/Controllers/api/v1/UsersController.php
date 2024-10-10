@@ -120,7 +120,7 @@ class UsersController extends BaseController {
 					$obj->forgot_password_validate_string	=  "";
 					$obj->is_deleted						=  0;
 					$obj->remember_token					=  "";
-					$obj->device_token							=  !empty(Request::get('device_token')) ? Request::get('device_token') : '';
+					$obj->device_token						=  !empty(Request::get('device_token')) ? Request::get('device_token') : '';
 					$obj->device_id							=  !empty(Request::get('device_id')) ? Request::get('device_id') : '';
 					$obj->device_type						=  !empty(Request::get('device_type')) ? Request::get('device_type') : '';
 					$obj->image		=  Request::get('image');
@@ -432,7 +432,7 @@ class UsersController extends BaseController {
 					$response["message"]	=	"Error in generating otp";
 					$response["data"]		=	null;
 				}
-
+   
 			}
 		
 		}else{
@@ -1617,7 +1617,7 @@ class UsersController extends BaseController {
 	}
 
 		    /**
-	* Function use for to edit email
+	* Function use for to edit email 
 	*
 	* @param null
 	*
@@ -1640,13 +1640,12 @@ class UsersController extends BaseController {
 		}
 		return json_encode($response);
 	}
-
 	public function delete(){
 		$user_id	      = Request::get('user_id');
 		$currentUser = User::where('id',$user_id)->first();
 		if($currentUser){
 			$email 			=	'delete_'.$user_id.'_'.$currentUser->email;		
-			$mobile_number 		=	'delete_'.$user_id.'_'.$currentUser->mobile_number;		
+			$mobile_number 		=	'delete_'.$user_id.'_'.$currentUser->mobile_number;	
 			$currentUser->is_deleted = 1;
 			$currentUser->email = $email;
 			$currentUser->mobile_number = $mobile_number;

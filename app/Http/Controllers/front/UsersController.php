@@ -100,7 +100,7 @@ class UsersController extends BaseController {
 	}
 	public function activeParticipants(){
 
-		return View::make('front.dashboard.active_participants');
+		return View::make('front.dashboard.active_participants'); 
 	}
 
 	public function contactUs(){

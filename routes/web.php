@@ -24,7 +24,7 @@ Route::get('/clear-cache', function () {
 	// return what you want
 });
 
-Route::post('/update-device-token', 'WebNotificationController@storeToken');
+Route::post('/update-device-token', 'WebNotificationController@storeToken'); 
 Route::get('/send-web-notification', 'WebNotificationController@sendWebNotification');
 
 Route::post('/notificationRead', 'WebNotificationController@notificationRead');
@@ -33,7 +33,7 @@ Route::post('/notificationClear', 'WebNotificationController@clear');
 //crons url 
 Route::get('crone/move-status-to-active','CroneController@moveStatusToActive');//streeks crone
 Route::get('crone/change-game-status','CroneController@moveStatusToGameEnd');
-Route::get('crone/change-game-status-to-start','CroneController@moveStatusToGameStart');
+Route::get('crone/change-game-status-to-start','CroneController@moveStatusToGameStart'); 
 Route::get('crone/move-status','CroneController@moveStatus');
 Route::get('crone/end-streek','CroneController@endStreek');
 Route::get('crone/won-streek','CroneController@wonStreek');
@@ -77,12 +77,10 @@ Route::group(array('middleware' => ['App\Http\Middleware\GuestFront', 'PreventBa
 	Route::any('app-payment/{userid}',array('as'=>'User.Payment', 'uses'=>'PaymentController@Payment'));
 	Route::get('payment/success',array('as'=>'User.PaymentSuccess', 'uses'=>'PaymentController@PaymentSuccess'));
 	Route::get('payment/error',array('as'=>'User.PaymentError', 'uses'=>'PaymentController@PaymentError'));
-	Route::get('withdraw-payment-view/{userid}',array('as'=>'User.withdrawPaymentView', 'uses'=>'PaymentController@withdrawPaymentView'));
+	Route::get('withdraw-payment-view/{userid}',array('as'=>'User.withdrawPaymentView', 'uses'=>'PaymentController@withdrawPaymentView')); 
 	Route::get('app-withdraws',array('as'=>'User.paypalVerify', 'uses'=>'PaymentController@paypalVerify'));
 	Route::get('withdraw-success',array('as'=>'User.withdrawSuccess', 'uses'=>'PaymentController@withdrawSuccess'));
 	Route::get('withdraw-error',array('as'=>'User.withdrawError', 'uses'=>'PaymentController@withdrawError'));
-
-
 
 	Route::get('rules', array('as' => 'User.Rules', 'uses' => 'LandingPageController@rules'));
 	Route::get('faqs', array('as' => 'User.Faqs', 'uses' => 'LandingPageController@faqs'));
@@ -174,9 +172,9 @@ Route::group(array('middleware' => ['App\Http\Middleware\AuthFront', 'PreventBac
 	
 	Route::get('help', array('as' => 'User.help', 'uses' => 'UsersController@help'));
 
-	Route::get('/my-wallet',array('as'=>'User.BuyKeys', 'uses'=>'StreeksController@MyWallet'));
+	Route::get('/my-wallet',array('as'=>'User.BuyKeys', 'uses'=>'StreeksController@MyWallet')); 
 	Route::post('add_payment','PaymentController@AddPayment');
-	Route::post('withdraw-payment','PaymentController@withdrawPayment');
+	Route::post('withdraw-payment','PaymentController@withdrawPayment'); 
 
 	Route::post('check-question', array('as' => 'User.checkQuestion', 'uses' => 'StreeksController@checkQuestion'));
 	Route::get('won-streeks-games/{id}', array('as' => 'User.wonMyGames', 'uses' => 'StreeksController@wonMyStreeksGame'));
@@ -253,7 +251,6 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('cms-manager/update-status/{id}/{status}', 'CmspagesController@updateCmsStatus');
 		Route::get('delete-policy', 'CmspagesController@deletePolicyEdit');
 		Route::post('delete-policy-update', 'CmspagesController@deletePolicyUpdate');
-
 
 		##faq  module  routing
 		Route::get('/faqs-manager', array('as' => 'Faq.index', 'uses' => 'FaqsController@index'));
@@ -370,7 +367,7 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('streeks/edit-streek/{id}', array('as' => 'Streeks.edit', 'uses' => 'StreekController@edit'));
 		Route::post('streeks/edit-streek/{id}', array('as' => 'Streeks.edit', 'uses' => 'StreekController@update'));
 		Route::get('streeks/delete-streek/{id}', array('as' => 'Streeks.delete', 'uses' => 'StreekController@delete'));
-		Route::get('streeks/view-streek/{id}', array('as' => 'Streeks.view', 'uses' => 'StreekController@view'));
+		Route::get('streeks/view-streek/{id}', array('as' => 'Streeks.view', 'uses' => 'StreekController@view')); 
 		Route::get('streeks/update-streek-status/{id}/{status}', array('as' => 'Streeks.status', 'uses' => 'StreekController@changeStatus'));
 
 		Route::get('streeks/add-game-to-streek/{game_id}/{streek_id}', array('as' => 'Streeks.AddGame', 'uses' => 'StreekController@AddGame'));

@@ -20,7 +20,6 @@
                                     
                                     <figcaption>
                                         <h3>
-                                       
                                         @if($streek_games !=0)
                                             @if(empty($pageCheck))
                                             <a href='{{ route('User.ParticipantsView', ["$participant->streek_id", "$participant->user_id"]) }}'> {{ $participant->username }}</a>

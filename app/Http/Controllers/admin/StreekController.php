@@ -43,7 +43,7 @@ class StreekController extends BaseController {
 
 		$searchVariable		=	array(); 
 		$inputGet			=	Request::all();
-		if ((Request::all())) {
+		if ((Request::all())) { 
 			$searchData			=	Request::all();
 			unset($searchData['display']);
 			unset($searchData['_token']);
@@ -109,7 +109,7 @@ class StreekController extends BaseController {
 			$results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
 		}
 		$complete_string		=	Request::query();
-		unset($complete_string["sortBy"]);
+		unset($complete_string["sortBy"]); 
 		unset($complete_string["order"]);
 		$query_string			=	http_build_query($complete_string);
 		$results->appends(Request::all())->render();
@@ -153,7 +153,7 @@ class StreekController extends BaseController {
 				//	'paid_position' 	=> 'required|numeric',
 					// 'admin_cut' 		=> 'required',
 					'live_date_time' 	=> 'required',
-					'publish_date_time' => 'required',
+					'publish_date_time' => 'required', 
 					'number_of_contest' => 'required|numeric|gt:0',
 					// 'image' 			=> 'required|mimes:jpeg,jpg,png,gif',
 				),
@@ -190,9 +190,9 @@ class StreekController extends BaseController {
 				$obj->paid_position   	= count($formData['data']);
 				$obj->admin_cut   		= Request::get('admin_cut');
 				$obj->publish_date_time = Request::get('publish_date_time');
-				$obj->live_date_time 	= Request::get('live_date_time');
+				$obj->live_date_time 	= Request::get('live_date_time');  
 				$obj->number_of_contest = Request::get('number_of_contest');
-				$obj->description   	= Request::get('description');
+				$obj->description   	= Request::get('description'); 
 				$obj->status							=  1;
 				if(Request::hasFile('image')){
 					$extension 	=	 Request::file('image')->getClientOriginalExtension();
@@ -259,6 +259,7 @@ class StreekController extends BaseController {
 		//echo '<pre>'; print_r($streekdata->image); die;
 		$date = date('Y/m/d H:i:s');
 		if($status==2){
+			// echo "2"; die;
 			//change status to publish
 
 			Streeks::where('id', $streek_id)->update(array('status' => $status,'publish_date_time'=>$date));
@@ -281,6 +282,7 @@ class StreekController extends BaseController {
 				$this->send_notification_History($user_id,$data,$streek_id="",$Game_id ="",$noti_message,$image);
 			}
 		}elseif($status==3){
+			// echo "3"; die;
 		//change status to active
 
 
@@ -308,7 +310,11 @@ class StreekController extends BaseController {
 										"image"=>$image,
 										'merchant'=>'yes');
 
-				$this->send_push_notification($streek_users_tokens,'web',$data);
+										
+
+				$pushnotification = $this->send_push_notification($streek_users_tokens,'web',$data);
+
+				
 
 				foreach($joined_user  as $user_id){
 					$this->send_notification_History($user_id,$data,$streek_id="",$Game_id ="", $noti_message,$image);
@@ -320,7 +326,7 @@ class StreekController extends BaseController {
 			}
 			
 
-
+			
 		}elseif($status==5){
 			$streek_participant =  	DB::table('streek_participant')->where('streek_id',$streek_id)->pluck('amount','user_id')->toArray();
 			$cancel 			= 	DB::table('streek_participant')->where('streek_id', $streek_id)->update(array('status' => 4));

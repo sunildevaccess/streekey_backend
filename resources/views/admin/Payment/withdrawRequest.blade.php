@@ -71,7 +71,7 @@
    $(document).on('click', '.status_any_item', function(e) {
         e.stopImmediatePropagation();
         url = $(this).attr('href');
-        bootbox.confirm("Are you sure you want to approve the withdrawal request",
+        bootbox.confirm("Are you sure you want to approve the withdrawal request?",
             function(result) {
                 if (result) {
                     window.location.replace(url);
@@ -103,6 +103,5 @@
             });
         e.preventDefault();
     });
-    
 </script>
 @stop

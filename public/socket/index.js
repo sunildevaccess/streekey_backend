@@ -4,9 +4,13 @@ var FetchStream = require("fetch").FetchStream;
 const axios = require('axios');
 
 const fs = require('fs');
-const privateKey = fs.readFileSync('../../../ssl/privkey.pem', 'utf8');
-const certificate = fs.readFileSync('../../../ssl/cert.pem', 'utf8');
-const ca = fs.readFileSync('../../../ssl/chain.pem', 'utf8');
+const privateKey = fs.readFileSync('/etc/letsencrypt/archive/streekey.com/privkey5.pem', 'utf8');
+const certificate = fs.readFileSync('/etc/letsencrypt/archive/streekey.com/cert5.pem', 'utf8');
+const ca = fs.readFileSync('/etc/letsencrypt/archive/streekey.com/chain5.pem', 'utf8');
+
+// /etc/letsencrypt/archive/api.streekey.com/cert1.pem
+// /etc/letsencrypt/archive/api.streekey.com/chain1.pem
+// /etc/letsencrypt/archive/api.streekey.com/privkey1.pem
 
 // const privateKey = '';
 // const certificate ='';
@@ -20,7 +24,7 @@ const credentials = {
 app.use(cors({
     methods: ["GET", "POST"],
     credentials: true,
-    origin: "https://streekey.devtechnosys.tech/"
+    origin: "https://streekey.com/"
   })
 );
 
@@ -56,9 +60,9 @@ var typingUsers = {};
 app.use(
     connection(mysql, {
         host: 'localhost',
-        user: 'streekey_usr',
-        password: 'FHPeLlEqSoM',
-        database: 'streeky_db',
+        user: 'streekey_User',
+        password: 'JJdFuxC9MTwgf',
+        database: 'streekey_DB',
         debug: true //set true if you wanna see debug logger
             /*charset  : 'utf8mb4',
             collate: 'utf8mb4_unicode_ci',*/
@@ -68,9 +72,9 @@ app.use(
 
 var con = mysql.createConnection({
     host: 'localhost',
-    user: 'streekey_usr',
-    password: 'FHPeLlEqSoM',
-    database: 'streeky_db',
+    user: 'streekey_User',
+    password: 'JJdFuxC9MTwgf',
+    database: 'streekey_DB',
     charset: 'utf8mb4',
     collate: 'utf8mb4_unicode_ci',
 });
@@ -153,7 +157,7 @@ io.on('connection', (socket) => {
     // }, 10000);
 
     let timerID = setInterval(async() => {
-        axios.get('https://streekey.devtechnosys.tech/crone/change-game-status-to-start')
+        axios.get('https://streekey.com/crone/change-game-status-to-start')
         .then(res => {
                const headerDate = res.headers && res.headers.date ? res.headers.date : 'no response date';
                console.log('Status Code:', res.status);
@@ -180,6 +184,6 @@ io.on('connection', (socket) => {
 });
 
 
-server.listen(17150, function() {
-    console.log('listening on *:17150');
+server.listen(8443, function() {
+    console.log('listening on *:8443');
 });

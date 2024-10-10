@@ -176,7 +176,7 @@
     paypal.use( ['login'], function (login) {
         login.render ({
             "appid":"{{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}",
-            "authend":"sandbox",
+            "authend":"live",
             "scopes":"email",
             "responseType":"code",
             "locale":"en-us",

@@ -36,6 +36,7 @@
 	<link rel="stylesheet" href="{{ asset('css/monthly.css') }}">
 	<!-- //calendar -->
 	<!-- //font-awesome icons -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.14.0/ckeditor.js"></script>
 	<script src="{{ URL::asset('js/jquery2.0.3.min.js') }}" ></script>
 	<script src="{{ URL::asset('js/formValidation.js') }}" ></script>
 
@@ -45,8 +46,6 @@
 	<script src="{{ URL::asset('js/moment.js') }}" ></script>
 	<script src="{{ URL::asset('js/bootstrap-datetimepicker.js') }}"></script>
 	<script src="{{ URL::asset('css/notification/jquery.toastmessage.js') }}" ></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor/4.14.0/ckeditor.js"></script>
-
 	<!-- <script src="https://www.gstatic.com/firebasejs/8.3.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.3.0/firebase-messaging.js"></script>-->
 <script src="{{ URL::asset('firebase-messaging-sw.js') }}"></script> 
@@ -314,14 +313,13 @@
 								</li>
 								<li @if($segment2=='add-new-team-member' || ($segment1=='team-members' || $segment2=='view-team-member' || $segment2=='add-team-member')) class="active" @endif>
 									<a href="{{ route('TeamMember.index')}}"  >Team Management</a>
-								</li>
-								<li @if($segment2=='add-new-testimonial' || ($segment1=='testimonials' || $segment2=='view-testimonial' || $segment2=='add-testimonial')) class="active" @endif>
-									<a href="{{ route('Testimonial.index')}}"  >Testimonials</a>
-								</li>
-
-								<li>
+									</li>
+									<li @if($segment2=='add-new-testimonial' || ($segment1=='testimonials' || $segment2=='view-testimonial' || $segment2=='add-testimonial')) class="active" @endif>
+										<a href="{{ route('Testimonial.index')}}"  >Testimonials</a>
+										</li>
+									<li>
 									<a href="{{ url('admin/delete-policy')}}">Delete Policy</a>
-								</li>
+									</li>	
 							</ul>
 						</li>
 						@endif
@@ -668,9 +666,7 @@
 	startFCM();
 	
 </script> --}}
-
 <script>
-	
 	$(document).on('change', '.pagging', function(e) {
         $(".pagging_form").submit();
     });

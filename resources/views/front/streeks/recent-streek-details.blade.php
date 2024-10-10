@@ -121,7 +121,7 @@
                                         <div class="upcoming-box-main">
                                             <div class="upcoming-box">
                                                 <div class="upcoming-box-L">
-                                                @if(!empty($lostStreek->image))
+                                                    @if(!empty($lostStreek->image))
                                                     <figure><img src="{{ STREEKS_IMAGE_URL . $lostStreek->image }}">
                                                     </figure>
                                                     @else

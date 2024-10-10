@@ -25,7 +25,7 @@
     <script src="{{ asset('css/notification/jquery.toastmessage.js') }}"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script
-        src="https://www.paypal.com/sdk/js?client-id=ATiGTxy50GyIAKNxjHH3_4z3UpA0dNWVFVc4ZxipdDMiI4gKQ6ziWIxhSX0pqFC8dce0VavX4sho2iFr">
+        src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}">
     </script>
     <style type="text/css">
         .modal-inner-head {

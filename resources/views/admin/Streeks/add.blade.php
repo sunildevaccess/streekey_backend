@@ -649,10 +649,6 @@ function assignCategory() {
 </div>
 
 <script>
-
-
-
-
  $('#number_of_contest').on('input', function() {
             var gameValue = $('#number_of_contest').val();
   			

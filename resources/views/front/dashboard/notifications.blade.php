@@ -14,10 +14,10 @@
                   <li>
                      <figure>
                          @if(!empty($notification->image))
-                              <img src="{{STREEKS_IMAGE_URL.$notification->image}}">
-                           @else
-                              <img src="{{WEBSITE_IMG_URL}}cydefav.png">
-                           @endif
+                         <img src="{{STREEKS_IMAGE_URL.$notification->image}}">
+                         @else
+                         <img src="{{WEBSITE_IMG_URL}}cydefav.png">
+                         @endif
 
 
 

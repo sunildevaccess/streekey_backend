@@ -612,7 +612,6 @@ class UserLoginController extends BaseController {
 	{
 			return response()->view('front.layouts.sitemap')->header('Content-Type', 'text/xml');
 	}
-
 	public function deletePolicy(){
 		$data = Cms::where('slug','delete-policy')->first();
 		return View::make('front.layouts.delete_policy',compact('data'));

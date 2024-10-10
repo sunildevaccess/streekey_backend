@@ -93,6 +93,7 @@ class WalletController extends BaseController {
 
 	public function updateCradit(){ 
 		try {
+		
 			$inputGet  =	Request::all();
 		
 			$amount    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('amount')->first();
@@ -125,14 +126,15 @@ class WalletController extends BaseController {
 				Session::flash('success',trans("Credit bonus has been added successfully")); 
 				return Redirect::back();
 			}
-		}catch (\Exception $e) {
+		} catch (\Exception $e) {
             return redirect()->back()->with('error', 'Something went wrong: '.$e->getMessage());
         }
 	}
 	
 	public function updateDabit(){ 
 		try {
-		
+				//code...
+			
 			$inputGet  =	Request::all();
 
 			$amount    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('amount')->first();

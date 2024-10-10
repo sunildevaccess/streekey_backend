@@ -37,7 +37,7 @@ class CmsPagesController extends BaseController {
 			return Redirect::back();
 		}
 
-		$DB							=	Cms::where('slug','!=','delete-policy');
+		$DB							=	Cms::query();
 		$searchVariable				=	array(); 
 		$inputGet					=	Request::all();
 		if((Request::all())){
@@ -164,13 +164,12 @@ class CmsPagesController extends BaseController {
 */	
 	public function editCms($Id){
 		$Cms				=	Cms::find($Id);
-		$imageUrl = CMS_IMAGE_ROOT_PATH;
 		if(empty($Cms)) {
 			return Redirect::to('admin/cms-manager');
 			Session::flash('error', trans("Something went wrong.")); 
 		}
 		
-		return  View::make('admin.Cms.edit',array('adminCmspage' => $Cms,'imageUrl' => $imageUrl));
+		return  View::make('admin.Cms.edit',array('adminCmspage' => $Cms));
 	}
 /**
 * Function for update cms page
@@ -259,7 +258,6 @@ function updateCms($modelId){
 		Session::flash('flash_notice',  $statusMessage); 
 		return Redirect::to('admin/cms-manager');
 	}
-
 	public function deletePolicyEdit(){
 		$data = Cms::where('slug','delete-policy')->first();
 		if($data){
@@ -286,4 +284,5 @@ function updateCms($modelId){
 			return redirect('admin/delete-policy');
 		}
 	}
+
 }

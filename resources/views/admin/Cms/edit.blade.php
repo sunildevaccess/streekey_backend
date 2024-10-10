@@ -66,9 +66,7 @@
 								CKEDITOR.replace('description', {
 								extraAllowedContent: 'div',
 								height: 300,
-								extraPlugins: 'uploadimage,image2',
 								filebrowserUploadUrl : '<?php echo URL::to('base/uploder'); ?>',
-								filebrowserUploadMethod: 'form',
 										// filebrowserImageWindowWidth : '640',
 										// filebrowserImageWindowHeight : '480',
 										enterMode : CKEDITOR.ENTER_BR

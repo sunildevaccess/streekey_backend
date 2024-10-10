@@ -21,10 +21,11 @@
                                     <figcaption>
                                         <h3>
                                         @if($streek_games !=0)
+                                        
                                             @if($participant->status ==3 && isset($participant->streek_id) && !empty($participant->streek_id))
-                                            <a href='{{ route('User.ParticipantsView', ["$participant->streek_id", "$participant->user_id"]) }}'>{{ $participant->username }}</a>
+                                                <a href='{{ route('User.ParticipantsView', ["$participant->streek_id", "$participant->user_id"]) }}'>{{ $participant->username }}</a>
                                             @else
-                                            {{ $participant->username }}
+                                                {{ $participant->username }}
                                             @endif
                                         @else
                                         {{ $participant->username }}

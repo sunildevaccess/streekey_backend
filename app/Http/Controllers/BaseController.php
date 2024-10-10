@@ -214,7 +214,9 @@ class BaseController extends Controller {
 	}
 
 	public function send_push_notification($deviceToken = "",$device_type = "",$data = array()){
+		// echo $deviceToken ; die;
 		$SERVER_API_KEY			=	Config::get("Site.web_notification_server_key");
+		// echo $SERVER_API_KEY; die;
 		$data = [
 			"registration_ids" => $deviceToken,
 			"notification" => $data
@@ -238,8 +240,7 @@ class BaseController extends Controller {
 			
 		$response = curl_exec($ch);
 
-		
-
+		// dd($response); 
 	}
 
 	public function send_push_notification_byadmin($deviceToken = "",$device_type = "",$message = "",$notification_title = ""){
@@ -261,7 +262,7 @@ class BaseController extends Controller {
 		);
 		// dd($fields);
 		$headers = array(
-			'Authorization: key=' . $server_key,
+			'Authorization: key=' . $serverKey,
 			'Content-Type: application/json'
 		);
 		$ch = curl_init();
@@ -443,7 +444,7 @@ public function getVerificationCode(){
 	}
 		
 	public function getDriverID(){
-		$prifix			=	"CYDE#";
+		$prifix			=	"Streekey";
 
 		$lastId 		=    User::orderBy("created_at","DESC")->pluck("id")->first();
 		if(!empty($lastId)){

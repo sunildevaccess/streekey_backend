@@ -535,7 +535,7 @@ class StreeksController extends BaseController {
 
 		if(!empty($formData)){
 			$user_id	= 	Request::get('user_id');
-			$validator = Validator::make(
+			$validator = Validator::make( 
 				Request::all(),
 				array(
 					"user_id"				=> "required"
@@ -1079,7 +1079,7 @@ public function withdrawPayment(){
 				if(!empty($merchantDetails)){
 					$clientId  			=   env('PAYPAL_SANDBOX_API_CLIENT_ID');
 					$secret     		=   env('PAYPAL_SANDBOX_API_CLIENT_SECRET');
-					$paypalUrl   		=   'https://api-m.sandbox.paypal.com';
+					$paypalUrl   		=   'https://api-m.paypal.com';
 
 					//echo '<pre>';print_r($merchantDetails->email); die; 
 					$receiverEmailId 	=	$merchantDetails->email; 

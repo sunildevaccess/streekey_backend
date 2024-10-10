@@ -2,6 +2,7 @@
 @section('content')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    
     <script src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
@@ -31,7 +32,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-2" data-toggle="tab" href="#tab2" role="tab"
-                                    aria-controls="profile" aria-selected="false">Withdraw</a>
+                                    aria-controls="profile" aria-selected="false">Withdraw to bank account</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-3" data-toggle="tab" href="#tab3" role="tab"
@@ -59,10 +60,10 @@
                                         <div class="upcoming-box-main">
                                             <div class="upcoming-box">
                                                 <div class="upcoming-box-L">
-                                                    @if(isset($wonStreek->image) && !empty($wonStreek->image))
+                                                @if(isset($wonStreek->image) && !empty($wonStreek->image))
                                                     <figure><img src="{{ STREEKS_IMAGE_URL . $wonStreek->image }}">
                                                     </figure>
-                                                    @endif
+                                                @endif
                                                 </div>
                                                 <div class="upcoming-box-R">
                                                     <div class="upcoming-box-R-top">
@@ -435,7 +436,7 @@
                 $("#loader_img").show();
                 $.ajax({
                     url: 'withdraw-payment',
-                    data: new FormData($("#withdraw-form")[0]),
+                    data: new FormData($("#withdraw-form")[0]),   
                     dataType: 'json',
                     async: false,
                     type: 'post',
@@ -470,7 +471,7 @@
 paypal.use( ['login'], function (login) {
   login.render ({
     "appid":"{{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}",
-    "authend":"sandbox",
+    "authend":"live",
     "scopes":"email",
     "responseType":"code",
     "locale":"en-us",
