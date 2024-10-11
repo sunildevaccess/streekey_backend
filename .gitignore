@@ -11,3 +11,7 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 /public/socket/node_modules
+.htaccess
+/htaccess
+public/htaccess
+
