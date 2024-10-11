@@ -122,7 +122,8 @@ class CroneController extends BaseController{
                             "image" => $image,
                             'merchant' => 'yes'
                         );
-                        $this->send_push_notification($streek_users_tokens, 'web', $data);
+                        // $this->send_push_notification($streek_users_tokens, 'web', $data);
+                        sendPushNotification($streek_users_tokens, 'web', $data);
 
                         //SAVE NOTIFICATIONS HISTORY
                         foreach ($joined_users as $user_id) {
@@ -198,7 +199,8 @@ class CroneController extends BaseController{
                             "image" => $image,
                             'merchant' => 'yes'  
                         );
-                        $this->send_push_notification($streek_users_tokens, 'web', $data);
+                        // $this->send_push_notification($streek_users_tokens, 'web', $data);
+                        sendPushNotification($streek_users_tokens, 'web', $data);
     
                         foreach ($joined_user as $user_id){
                            $this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $noti_message, $image);
