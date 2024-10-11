@@ -188,6 +188,7 @@ class CroneController extends BaseController{
                                                 ->where('is_verified', 1)
                                                 ->where('device_token', '!=', null)
                                                 ->whereIn('id', $joined_user)->pluck('device_token');
+                                                
                         
                     if(!empty($streeks)){
                             $image = $streeks->image;
