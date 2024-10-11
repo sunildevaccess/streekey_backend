@@ -220,7 +220,7 @@
 									{{ Game_status[$GamesDetail->status] }}
 								</td>
 								<td>
-									@if($GamesDetail->status == 0)
+									@if($GamesDetail->status == 0 && $model->status == 3) 
 									<a title="Click To Release Game" idd="{{$GamesDetail->id}}" data-confirm = 'Are you sure?' class="btn btn-success btn-small status_any_item_game_start"><span class="fa fa-check"></span>
 									</a> 
 									@endif

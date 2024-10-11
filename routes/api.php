@@ -62,7 +62,7 @@ Route::group([ 'namespace'=>'api\v1', 'middleware'   => 'App\Http\Middleware\Aut
 
     Route::post('all-streeks','StreeksController@AllStreeks');
     Route::post('streek-details','StreeksController@streekDetails');
-    Route::post('streek-games','StreeksController@streekGames');
+    Route::post('streek-games','StreeksController@streekGames'); 
     Route::post('streek-participant','StreeksController@streekParticipant');
     Route::post('streek-active-participant','StreeksController@streekActiveParticipant');
     Route::post('join-streek','StreeksController@joinStreek');

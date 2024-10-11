@@ -122,6 +122,8 @@ class StreeksController extends BaseController {
 
 				$streek_details					=	Streeks::where('id',$streek_id)->first();
 
+				// echo strip_tags($streek_details->description); die;	
+
 				
 				if(!empty($streek_details)){ 
 						
@@ -161,6 +163,7 @@ class StreeksController extends BaseController {
 					$response["status"]		=	"success";
 					$response["message"]	=	"Streek Details Found successfully";
 					$response["data"]		=	$streek_details;
+					$response["data"]['description'] = strip_tags($streek_details->description);
 				}else{
 					$response["status"]		=	"error";
 					$response["message"]	=	"Details not found";

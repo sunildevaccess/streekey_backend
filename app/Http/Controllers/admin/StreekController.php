@@ -266,7 +266,7 @@ class StreekController extends BaseController {
 
 			$streek_users_tokens = User::where('is_deleted',0)->where('is_active',1)
 									->where('is_verified',1)->where('device_token','!=',null)
-									->pluck('device_token');
+									->pluck('device_token'); 
 
 			$image 			=	$streekdata->image;
 			$noti_message  	=	$streekdata->name.' Streek has been published and is ready to join. Please login in now and join this New Streek.';
@@ -572,6 +572,7 @@ class StreekController extends BaseController {
 		}
 		return Redirect::back();
 	}// end delete()
+	
 	public function view($modelId = 0){
 		$model	=	Streeks::where('id',"$modelId")->select('streeks.*')->first(); 
 		if(empty($model)) {

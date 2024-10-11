@@ -15,6 +15,11 @@ include(app_path() . '/settings.php');
 Route::get('/base/uploder', 'BaseController@saveCkeditorImages');
 Route::post('/base/uploder', 'BaseController@saveCkeditorImages');
 
+
+// Route::get('/check-noti', function(){
+// 	return sendPushNotification();
+// });
+
 Route::get('/flush', function () {
 	Session::flush();
 });

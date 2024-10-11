@@ -36,7 +36,7 @@ class CroneController extends BaseController{
                 $publishDateTime = strtotime($streeks->publish_date_time);
                 $current_date = strtotime(date('Y-m-d H:i:s'));
 
-            if ($current_date > $publishDateTime) {
+            // if ($current_date > $publishDateTime) {
 
                 //SEND NOTIFICATIONS
                 $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
@@ -56,7 +56,7 @@ class CroneController extends BaseController{
                 // print_r($streek_users_tokens);
                 // echo "</pre>";
                 //  die;
-                $pushnptofication =  $this->send_push_notification($streek_users_tokens, 'web', $data);
+                $pushnptofication = sendPushNotification($streek_users_tokens, 'web', $data);
                 // dd($pushnptofication);
 
                 $streekupdate = Streeks::where('id', $streeks->id)->update(['status' => 2]);
@@ -71,7 +71,7 @@ class CroneController extends BaseController{
                 //publish streeks
               
 
-            }
+            // }
         }
         } catch (\Throwable $th) {
             //throw $th;
