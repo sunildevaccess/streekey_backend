@@ -80,7 +80,7 @@ class PaymentController extends BaseController
 			exit();
 		} else {
 
-			return view::make('front/streeks/payment');
+			return view::make('front/streeks/payment');   
 		}
 	}
 
@@ -339,7 +339,7 @@ class PaymentController extends BaseController
 
 				if ($obj->save()) {
 					$userData = User::find($user->id);
-					$adminEmail 		= 	'streekey369@gmail.com';
+					$adminEmail 		= 	Config::get('Site.admin_email');
 					$subject = "New Withdraw Request";
 					$adminMessageBody = "
 					Hello Admin, 

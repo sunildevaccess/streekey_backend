@@ -27,6 +27,22 @@
 					{{ Form::open(['role' => 'form','url' => 'admin/add-notification','class' => 'mws-form']) }}
 					<div class="mws-panel-body no-padding tab-content">
 
+						<!-- <div class="form-group <?php echo ($errors->first('streeks')?'has-error':''); ?>" >
+							<div class="mws-form-row ">
+								{!! Html::decode( Form::label('streeks', trans("Select Streek").'<span class=""></span>',['class' => 'mws-form-label'])) !!}
+								<div class="mws-form-item"> -->
+									<!-- {{ Form::select("streek_users[]",$streek_users,'', ['class' => 'form-control selectpicker','id'=>'streek_users','multiple' ,'data-live-search'=>"true"]) }} -->
+									<!-- <select class="form-control" name="streeks" id='streeks'>
+										@foreach($allStreeks as $streeks)
+											<option value="{{$streeks['id']}}" class="dynamic_value">{{$streeks['name']}}</option>
+										@endforeach
+									</select>
+									<div class="error-message help-inline">
+										<?php echo $errors->first('streek_users'); ?>
+									</div>
+								</div>
+							</div>
+					   </div> -->
 						
 						<div class="form-group <?php echo ($errors->first('streek_users')?'has-error':''); ?>" >
 							<div class="mws-form-row ">
@@ -86,7 +102,45 @@
 </style>
 <script>
 
-	$('.colorpicker').colorpicker();
-	
+	// $('.colorpicker').colorpicker();
+
+$(document).ready(function () {
+    // Function to fetch users for selected streek
+    function fetchStreekUsers(streekId) {
+        $.ajax({
+            url: 'get-streek-users/' + streekId,
+            type: 'GET',
+            success: function (data) {
+                let $usersDropdown = $('#streek_users');
+                $usersDropdown.empty();
+
+                if (data.length === 0) {
+                    $usersDropdown.append('<option disabled>No users found</option>');
+                } else {
+                    $.each(data, function (key, user) {
+                        $usersDropdown.append('<option value="' + user.id + '">' + user.username + '</option>');
+                    });
+                }
+
+                // Refresh selectpicker if you are using bootstrap-select
+                if ($usersDropdown.hasClass('selectpicker')) {
+                    $usersDropdown.selectpicker('refresh');
+                }
+            }
+        });
+    }
+
+    // On change of streek → fetch users dynamically
+    $('#streeks').on('change', function () {
+        let streekId = $(this).val();
+        if (streekId) {
+            fetchStreekUsers(streekId);
+        } else {
+            // If no streek selected, show all users (reload page or fallback)
+            location.reload(); // reload to get original $streek_users from controller
+        }
+    });
+});
+
 </script>
 @stop

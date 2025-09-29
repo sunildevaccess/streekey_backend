@@ -41,7 +41,7 @@ class UsersController extends BaseController {
 */
 	public function dashboard(){
 		 //echo '<pre>'; print_r($sliderImage); die;
-		return  View::make('front.users.index');
+		return  View::make('front.users.index'); 
 	}
 
 
@@ -113,9 +113,7 @@ class UsersController extends BaseController {
 		$userData = User::find((Auth::user()->id));
 		$avatars = DB::table('avatars')->where('is_active',1)->where('is_deleted',0)->get()->toArray(); 
 
-
-	//echo '<pre>'; print_r($avatar); die;
-		 return View::make('front.dashboard.profile',compact('userData','avatars'));
+		return View::make('front.dashboard.profile',compact('userData','avatars'));
 	}
 	public function contactusSubmit(){
 

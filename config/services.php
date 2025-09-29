@@ -39,11 +39,11 @@ return [
         'redirect' => 'https://streekey.com/google/callback',
     ],
 
-    // 'firebase_new' => [
-    //     'credentials' => [
-    //         'file' => env('FIREBASE_CREDENTIALS_NEW'),
-    //     ],
-    // ],
+    'firebase_new' => [
+        'credentials' => [
+            'file' => env('FIREBASE_CREDENTIALS_NEW'),
+        ],
+    ], 
     
 
 ];

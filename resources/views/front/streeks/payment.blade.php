@@ -32,19 +32,20 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1b1e25;
-            color: #fff;
+            background: #F7760D;
+            color: #fff; 
             padding: 14px 20px;
-            border-top-left-radius: 20px;
-            border-top-right-radius: 20px;
+            /* border-top-left-radius: 20px;
+            border-top-right-radius: 20px; */
         }
 
         .modal-style .modal-body {
             padding: 0;
-            background: #f8f9fb;
+            background: black;
         }
 
         form.modal-style-form {
+            background-color: black;
             padding: 30px 20px;
             text-align: center;
         }
@@ -61,26 +62,26 @@
             border: 0;
             padding: 0;
             height: 50px !important;
-            color: #000;
+            color: white;
             background: transparent;
             font-weight: 700;
         }
 
         input#amount_field::-webkit-input-placeholder {
             /* Edge */
-            color: #b2b2b2;
+            color: white;
             font-weight: 50;
             font-size: 42px;
         }
 
         input#amount_field:-ms-input-placeholder {
             /* Internet Explorer 10-11 */
-            color: #4c4c4c;
+            color: white;
             font-weight: 700;
         }
 
         input#amount_field::placeholder {
-            color: #b4a9a9 !important;
+            color: white !important;
             font-weight: 700;
         }
 
@@ -108,6 +109,8 @@
             align-items: center;
             justify-content: center;
             border: 0;
+            background-color:#25282b;
+            color: white;
         }
 
         .add-button {
@@ -127,14 +130,15 @@
     </style>
 </head>
 
-<body>
+<body style="background-color: black;">
+    
     <div class="modal-dialog " role="document">
-        <div class="modal-content modal-style" style="background: #fff;border-width: 0; padding: 0px;">
+        <div class="modal-content modal-style" style="background-color: black; padding: 0px;">
             {{-- <div class="modal-head"   >
 					<h5 class="modal-title">Add Keys</h5>
 				</div> --}}
             <div class="modal-body">
-                <div class="modal-inner-head mt-3">
+                <div class="modal-inner-head">
                     <h5>Current Total Balance:</h5>
                     <?php $user_id = Request::segment(2);
                     if (!empty($user_id)) {
@@ -151,8 +155,8 @@
                 </div>
                 <form class="modal-style-form">
                     <div class="form-group mb-0">
-                        <label style="color:#000;">Enter keys to add</label>
-                        <input type="number" name="" id="amount_field" placeholder="$20.00" class="form-control"
+                        <label style="color:white;">Enter Money to add</label>
+                        <input type="number" name="" id="amount_field" placeholder="$0.00" class="form-control"
                             limit='8'>
                         <span class="help-block error_msg" style="color: red;">&nbsp;</span>
                     </div>

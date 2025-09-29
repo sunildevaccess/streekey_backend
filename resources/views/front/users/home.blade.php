@@ -250,9 +250,9 @@
                   </div>
                   --}}
                   <div class="video-box">
-                     <video width="560" height="506" controls>
+                     <!-- <video width="560" height="506" controls>
                         <source src="{{asset('public/front/StreekeyHowToPlayVideo.mov')}}" type="video/mp4">
-                     </video>
+                     </video> -->
                   </div>
                </div>
             </div>

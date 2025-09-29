@@ -12,7 +12,7 @@
          <div class="accounts-page-box-right profile-L">
             <span class="green-shape-top"><img src="{{WEBSITE_FRONT_IMG_URL}}shape-green.png"></span>
             <span class="green-shape-bottom"><img src="{{WEBSITE_FRONT_IMG_URL}}shape-green.png"></span>
-            <span class="green-shape-left"><img src="{{WEBSITE_FRONT_IMG_URL}}green-circle-img.png"></span>
+            <span class="green-shape-left"><img src="{{WEBSITE_FRONT_IMG_URL}}green-circle-img.png"></span> 
             <div class="avatar-upload">
                <div class="avatar-edit">
                   <input type="file" id="imageUpload" accept=".png, .jpg, .jpeg">
@@ -22,9 +22,9 @@
                <div class="avatar-preview">
                 <?php $image = Auth::user()->image;
                 if(empty($image)){
-                  $image = AVATAR_IMAGE_URL.'default-avatar.jpeg';
+                  $image = AVATAR_IMAGE_URL.'default-avatar.png';
                }else{
-                  $image = AVATAR_IMAGE_URL.$image;
+                  $image = AVATAR_IMAGE_URL.$image; 
                }
                 ?>  
                   <div id="imagePreview" style="background-image: url({{$image}});">

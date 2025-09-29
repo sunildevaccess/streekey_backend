@@ -27,66 +27,66 @@
 					<table class="table table-striped table-responsive">
 						<tbody>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Id</th>
+								<th width="30%" class="text-right txtFntSze">Id : </th>
 								<td data-th='Name' class="txtFntSze">
-									{{ isset($model->id) ? $model->id : '' }}
+									 {{ isset($model->id) ? $model->id : '' }}
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Name</th>
+								<th width="30%" class="text-right txtFntSze">Name : </th>
 								<td data-th='Name' class="txtFntSze">
-									{{ isset($model->name) ? $model->name : '' }}
+									 {{ isset($model->name) ? $model->name : '' }}
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Entry Fee</th>
-								<td data-th='entry fee' class="txtFntSze">{{ $model->entry_fee }}</td>
+								<th width="30%" class="text-right txtFntSze">Entry Fee : </th>
+								<td data-th='entry fee' class="txtFntSze"> ${{ $model->entry_fee }}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Minimum Users</th>
-								<td data-th='Minimum users' class="txtFntSze">{{ $model->minimum_users }}</td>
+								<th width="30%" class="text-right txtFntSze">Minimum Users : </th>
+								<td data-th='Minimum users' class="txtFntSze"> {{ $model->minimum_users }}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Maximum Users</th>
+								<th width="30%" class="text-right txtFntSze">Maximum Users : </th>
 								<td data-th='Maxmimum users' class="txtFntSze">{{ $model->maximum_users }}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Publish Date</th>
+								<th width="30%" class="text-right txtFntSze">Publish Date : </th>
 								<td data-th='publish date' class="txtFntSze">
-									{{ $model->publish_date_time }}
+									 {{ $model->publish_date_time }}
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Live date</th>
+								<th width="30%" class="text-right txtFntSze">Live date : </th>
 								<td data-th='live date' class="txtFntSze">{{ $model->live_date_time }}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Position Paid</th>
-								<td data-th='paid position' class="txtFntSze">{{ $model->paid_position }}</td>
+								<th width="30%" class="text-right txtFntSze">Position Paid : </th>
+								<td data-th='paid position' class="txtFntSze"> {{ $model->paid_position }}</td>
 							</tr>
 							{{-- 
 							<tr>
 								<table>
 									@foreach($paid_position as $position)
 									<th width="30%" class="text-right txtFntSze">{{ $model->position }}</th>
-									<td data-th='paid position' class="txtFntSze">{{ $model->amount }}</td>
+									<td data-th='paid position' class="txtFntSze"> {{ $model->amount }}</td>
 									@endforeach
 								</table>
 							</tr>
 							--}}
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Number of Games</th>
+								<th width="30%" class="text-right txtFntSze">Number of Games : </th>
 								<td data-th='paid position' class="txtFntSze">{{$GamesCount}}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Number Of Contest</th>
+								<th width="30%" class="text-right txtFntSze">Number Of Contest : </th>
 								<td data-th='number of content' class="txtFntSze">
-									{{ $model->number_of_contest }}
+									 {{ $model->number_of_contest }}
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Description</th>
-								<td data-th='number of content' class="txtFntSze">{!! $model->description !!} </td>
+								<th width="30%" class="text-right txtFntSze">Description : </th>
+								<td data-th='number of content' class="txtFntSze"> {!! $model->description !!} </td>
 							</tr>
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Icon</th>
@@ -99,15 +99,15 @@
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Registered On</th>
+								<th width="30%" class="text-right txtFntSze">Registered On : </th>
 								<td data-th='register on' class="txtFntSze">
-									{{ date(Config::get('Reading.date_format'), strtotime($model->created_at)) }}
+									 {{ date(Config::get('Reading.date_format'), strtotime($model->created_at)) }}
 								</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Status</th>
+								<th width="30%" class="text-right txtFntSze">Status : </th>
 								<td  style="font-weight: bolder;color:black;" data-th='Status' class="txtFntSze">
-									<b> {{ streek_status[$model->status] }}</b>
+									 <b> {{ streek_status[$model->status] }}</b>
 								</td>
 							</tr>
 						</tbody>
@@ -139,7 +139,7 @@
 								@foreach($paid_position as $position)
 								<tr class="items-inner">
 									<td>{{$position->position}}</td>
-									<td>{{$position->amount}}</td>
+									<td>${{$position->amount}}</td>
 								</tr>
 								@endforeach
 							@endif
@@ -158,7 +158,7 @@
 				<div class="col-md-6">
 					<button  type="submit"  name="submit" class="btn btn-success pull-right release_selected_games" title="Release Selected Games" id="release_selected_games"> Release Selected Games </button> 
 				</div>
-			</div>
+			</div> 
 			<div class="row">
 				<div class="col-md-12 col-sm-6">
 					<div id="info1"></div>
@@ -166,7 +166,7 @@
 					<table class="table table-striped table-responsive">
 						<thead>
 							<tr>
-							<th width=:15%;>  <input type="checkbox" id="checkAll"  class='check_box_all' >All</th>
+							<th width=:15%;>  <input type="checkbox" id="checkAll"  class='check_box_all' >All</th> 
 								<th>{{ trans("Sr.") }}</th>
 								{{-- 
 								<th>{{ trans("Game") }}</th>
@@ -217,11 +217,16 @@
 									$game_end_time =  strtotime($GamesDetail->end_time);
 									?>
 								<td data-th='' style="font-weight: bolder;color:black;">
-									{{ Game_status[$GamesDetail->status] }}
+									{{ Game_status[$GamesDetail->status] }}        
 								</td>
-								<td>
-									@if($GamesDetail->status == 0)
-									<a title="Click To Release Game" idd="{{$GamesDetail->id}}" data-confirm = 'Are you sure?' class="btn btn-success btn-small status_any_item_game_start"><span class="fa fa-check"></span>
+								<?php
+								$disable = $model->status != 3 ? "disabled" : "";
+								// echo $disable; die;
+								?>
+								<td> 
+									@if($GamesDetail->status == 0 ) 
+									<a title="Click To Release Game" idd="{{$GamesDetail->id}}" data-confirm = 'Are you sure?' class="btn btn-success btn-small status_any_item_game_start"  style="{{ $disable ? 'pointer-events: none; opacity: 0.5; cursor: not-allowed;' : '' }}" 
+									onclick="{{ $disable ? 'return false;' : '' }}"><span class="fa fa-check"></span>
 									</a> 
 									@endif
 									@if($GamesDetail->status == 1)
@@ -234,7 +239,7 @@
 									@if($GamesDetail->status == 2 && $model->status == 3) 
 									<button id="answerRelease" onclick="answerRelease({{ $GamesDetail->id }})" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"> </span></button> 
 									@endif
-								</td>
+								</td> 
 							</tr>
 							@endforeach
 							@endif
@@ -250,13 +255,15 @@
 				<h3 class="box-title">User's List</h3>
 			</div>
 			<div class="row">
-				<div class="col-md-12 col-sm-6">
+				<div class="col-md-12 col-sm-6 table-responsive table-res-common" >
 					<div id="info1"></div>
 					<table class="table table-striped table-responsive">
 						<thead>
 							<tr>
 								<th width="5%">{{ trans("Sr.") }}</th>
-								<th width="15%">{{ trans("Username") }}</th>
+								<!-- <th width="5%">{{ trans("Rank") }}</th> -->
+								<th width="15%">{{ trans("Username") }}</th> 
+								<!-- <th width="15%">{{ trans("user Id") }}</th> -->
 								<th width="15%">{{ trans("email") }}</th>
 								<th width="15%">{{ trans("Status") }}</th>
 								<th width="15%">{{ trans("Won Amount") }}</th>
@@ -265,20 +272,23 @@
 						<tbody id="powerwidgets">
 							<?php  $number  =  1;  ?> 
 							@if(!empty($streek_participants))
-							@foreach($streek_participants as $UserDetail)
+							@foreach($streek_participants as $UserDetail) 
 				
 							<tr class="items-inner">
 								<td>{{$number++}}</td>
+								<!-- <td>{{ $UserDetail->rank }}</td> -->
 								<td>{{$UserDetail->username}}</td>
+								<!-- <td>{{ $UserDetail->id }}</td> -->
 								<td>{{$UserDetail->email}}</td>
 								<td>{{streek_participant[$UserDetail->status]}}</td>
-								<td>{{number_format($UserDetail->won_amount,2)}}</td>
+								<?php $formattedAmount = floor($UserDetail->won_amount * 100) / 100; ?>
+								<td>${{number_format($formattedAmount, 2)}}</td>
 							</tr>
 							@endforeach
 							@endif
 					</table>
 				</div>
-			</div>
+			</div>  
 		</div>
 	</div>
 	<!-- Modal edit game-->
@@ -363,9 +373,9 @@
 							</div>
 						</div>
 						<div class="mws-button-row">
-							<input type="button" value="{{ trans('Save') }}" onclick="storeReleaseAnswer();" class="btn btn-danger" id="answer_submit">
+							<input type="button" value="{{ trans('Save') }}" onclick="storeReleaseAnswer();" class="btn btn-danger" id="answer_submit"> 
 							<div class="loader" style="display:none;"><img src="<?php echo WEBSITE_IMG_URL.'loderimage.gif';?>"></div>
-						</div>
+						</div> 
 						{{ Form::close() }} 
 					</div>
 				</div>
@@ -558,7 +568,7 @@
 
             hasError = true;
 
-		}else{
+		}else{ 
 			$('#answer_submit').prop('disabled', true);
 			$(".loader").css("display", "block");
 			var dataString = $("#releaseAnswerForm").serialize();
@@ -566,7 +576,7 @@
 		 	url: '{{ url("admin/games/release-answer") }}',
 		 	type:'post',
 		 	data: dataString,
-		 	headers: {
+		 	headers: { 
 		 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 		 	},
 		 	success: function(r){
@@ -630,10 +640,11 @@
 	    url = $(this).attr('href');
 		var game_id = $(this).attr('idd'); 
 
-	    bootbox.confirm("Are you sure want to release this game ?",
+	    bootbox.confirm("Are you sure want to release this game?",
 	        function(result) {
+				if (result) {
 				$.ajax({
-					url: "{{url('admin/games/gameReleased')}}",
+					url: "{{url('admin/games/gameReleased')}}", 
 					type: 'get',
 					data: {
 						'game_id': game_id,
@@ -646,9 +657,10 @@
 
 					}
 				});
+			}
 	        });
 	    e.preventDefault();
-	});
+		});
 	});
 	
 	

@@ -15,7 +15,7 @@
                      @else
                        <figure><img src="{{WEBSITE_FRONT_IMG_URL}}logo.png"></figure>
                      @endif
-                  </div>
+                  </div> 
                   <div class="upcoming-box-R">
                      <div class="upcoming-box-R-top">
                         <div class="upcoming-box-R-top-left">

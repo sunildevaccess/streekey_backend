@@ -54,17 +54,12 @@ class WalletController extends BaseController {
 			}
 			foreach($searchData as $fieldName => $fieldValue){
 				if($fieldValue != ""){
-					// if($fieldName == "name"){
-					// 	$DB->where("avatars.name",'like','%'.$fieldValue.'%');
-					// }
-					// if($fieldName == "question"){
-					// 	$DB->where("avatars.question",'like','%'.$fieldValue.'%');
-					// }
-					// if($fieldName == "id"){
-					// 	$DB->where("avatars.id",'like','%'.$fieldValue.'%');
-					// }
 					if($fieldName == "fullname"){
 						$DB->where("users.fullname",'like','%'.$fieldValue.'%');
+					} else if($fieldName == "username"){
+						$DB->where("users.username",'like','%'.$fieldValue.'%');
+					} else if($fieldName == "email"){
+						$DB->where("users.email",'like','%'.$fieldValue.'%');
 					}
 				}
 				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
@@ -84,101 +79,152 @@ class WalletController extends BaseController {
 		unset($complete_string["order"]);
 		$query_string			=	http_build_query($complete_string);
 		$results->appends(Request::all())->render();
-		//echo '<pre>'; print_r($results); die;
 
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string'));
-	}// end index()
+		$total_holding = DB::table("users")->where("is_deleted", 0)->where("is_verified", 1)->where("user_role_id", CUSTOMER_ROLE_ID)->sum('amount');
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding'));
+	}// end index() 
 
 
 
-	public function updateCradit(){ 
+	public function updateCradit()
+	{
 		try {
-		
-			$inputGet  =	Request::all();
-		
-			$amount    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('amount')->first();
-			$cradit_bonus  = $inputGet['cradit_bonus'];	
-			
-			if(empty($cradit_bonus)){
-				Session::flash('error',trans("Something went wrong.")); 
-				return Redirect::back();
-			}else{
-				$new_amount = $cradit_bonus+$amount;
-				User::where('id',$inputGet['user_id'])->update(array('amount'=>$new_amount));
-
-
-				$date = date('Y/m/d H:i:s');
-
-				DB::table('transactions')->insert(
-					array(
-							'user_id'     =>  $inputGet['user_id'], 
-							'amount'      =>   $cradit_bonus,
-							'status'      =>   'done',
-							'reason'      =>  'Admin Deposit',
-							'type'       =>  'Deposit',
-							'transaction_id'   =>   '',
-							'created_at'   =>   $date,
-							'updated_at'   =>   $date,
-					)
-				);
-
-
-				Session::flash('success',trans("Credit bonus has been added successfully")); 
+			$inputGet  = Request::all();
+			$userIds = explode(',', $inputGet['user_id']);
+			$cradit_bonus  = $inputGet['cradit_bonus'];
+ 
+			// echo $cradit_bonus; die;
+			if (!is_numeric($cradit_bonus) || $cradit_bonus <= 0) {
+				Session::flash('error', trans("Please enter an amount greater than 0 to add to the wallet."));
 				return Redirect::back();
 			}
-		} catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Something went wrong: '.$e->getMessage());
-        }
-	}
-	
-	public function updateDabit(){ 
-		try {
-				//code...
-			
-			$inputGet  =	Request::all();
 
-			$amount    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('amount')->first();
-			$dabit_bonus  = $inputGet['dabit_bonus'];	
-			
+			$date = date('Y/m/d H:i:s');
 
-			if($dabit_bonus>$amount){
-				Session::flash('error',trans("Something went wrong.")); 
-				return Redirect::back();
-			}else{
-				if(empty($dabit_bonus)){
-					Session::flash('error',trans("Something went wrong.")); 
-					return Redirect::back();
-				}else{
-					$new_amount = $amount-$dabit_bonus;
-					User::where('id',$inputGet['user_id'])->update(array('amount'=>$new_amount));
-					$date = date('Y/m/d H:i:s');
+			foreach ($userIds as $userId) {
+				$user = User::find($userId);
 
-					DB::table('transactions')->insert(
-						array(
-								'user_id'     =>  $inputGet['user_id'], 
-								'amount'      =>   $dabit_bonus,
-								'status'      =>   'done',
-								'reason'      =>  'Admin Withdrawal',
-								'type'       =>  'Withdrawal',
-								'transaction_id'   =>   '',
-								'created_at'   =>   $date,
-								'updated_at'   =>   $date,
-						)
-					);
-					// $streek_users_tokens    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('token')->first();
-					// $image		 	=	$streekdata->image;
-					// $noti_message  	=	'$'.$dabit_bonus.'subtracted from your account.';
-					// $data 			= 	array('title'=>'amount subtracted from your account','body'=>$noti_message,"image"=>$image,'merchant'=>'yes');
-					// $this->send_push_notification($streek_users_tokens,'web',$data);
+				if ($user) {
+					// Update user amount
+					$new_amount = $user->amount + $cradit_bonus;
+					$user->amount = $new_amount;
+					$user->save();
 
-
-
-					Session::flash('success',trans("Amount has been subtracted successfully")); 
-					return Redirect::back();
+					// Insert into transactions table
+					DB::table('transactions')->insert([
+						'user_id'        => $userId,
+						'amount'         => $cradit_bonus,
+						'status'         => 'done',
+						'reason'         => 'Admin Deposit',
+						'type'           => 'Deposit',
+						'transaction_id' => '',
+						'created_at'     => $date,
+						'updated_at'     => $date,
+					]);
 				}
 			}
+
+			Session::flash('success', trans("Credit bonus has been added successfully."));
+			return Redirect::back();
 		} catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Something went wrong: '.$e->getMessage());
-        }
+			return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
+		}
+	}
+	
+	// public function updateDabit(){ 
+	// 	try {
+	// 			//code...
+			
+	// 		$inputGet  =	Request::all();
+
+	// 		$amount    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('amount')->first();
+	// 		$dabit_bonus  = $inputGet['dabit_bonus'];	
+			
+	// 		if (!is_numeric($dabit_bonus) || $dabit_bonus <= 0) {
+	// 			Session::flash('error', trans("Please enter a valid amount greater than 0."));
+	// 			return Redirect::back();
+	// 		}
+
+	// 		if($dabit_bonus>$amount){
+	// 			Session::flash('error',trans("This user does not have enough balance.")); 
+	// 			return Redirect::back();
+	// 		}else{
+	// 			// if(empty($dabit_bonus)){
+	// 			// 	Session::flash('error',trans("Something went wrong.")); 
+	// 			// 	return Redirect::back();
+	// 			// }else{
+	// 				$new_amount = $amount-$dabit_bonus;
+	// 				User::where('id',$inputGet['user_id'])->update(array('amount'=>$new_amount));
+	// 				$date = date('Y/m/d H:i:s');
+
+	// 				DB::table('transactions')->insert(
+	// 					array(
+	// 							'user_id'     =>  $inputGet['user_id'], 
+	// 							'amount'      =>   $dabit_bonus,
+	// 							'status'      =>   'done',
+	// 							'reason'      =>  'Admin Withdrawal',
+	// 							'type'        =>  'Withdrawal',
+	// 							'transaction_id'   =>   '',
+	// 							'created_at'   =>   $date,
+	// 							'updated_at'   =>   $date,
+	// 					)
+	// 				);
+	// 				// $streek_users_tokens    =   DB::table('users')->where('id',$inputGet['user_id'])->pluck('token')->first();
+	// 				// $image		 	=	$streekdata->image;
+	// 				// $noti_message  	=	'$'.$dabit_bonus.'subtracted from your account.';
+	// 				// $data 			= 	array('title'=>'amount subtracted from your account','body'=>$noti_message,"image"=>$image,'merchant'=>'yes');
+	// 				// $this->send_push_notification($streek_users_tokens,'web',$data);
+
+	// 				Session::flash('success',trans("Amount has been subtracted successfully")); 
+	// 				return Redirect::back();
+	// 			// }
+	// 		}
+	// 	} catch (\Exception $e) {
+    //         return redirect()->back()->with('error', 'Something went wrong: '.$e->getMessage());
+    //     }
+	// }
+	public function updateDabit()
+	{
+		try {
+			$input = Request::all();
+
+			$userIds = explode(',', $input['user_id']);
+			$dabit_bonus = $input['dabit_bonus'];
+
+			// Validate amount
+			if (!is_numeric($dabit_bonus) || $dabit_bonus <= 0) {
+				return redirect()->back()->with('error', trans("Please enter a valid amount greater than 0."));
+			}
+
+			foreach ($userIds as $userId) {
+				$user = User::find($userId);
+
+				if (!$user) continue;
+
+				if ($user->amount < $dabit_bonus) {
+					return redirect()->back()->with('error', "User ID {$user->username} does not have enough balance.");
+				}
+
+				// Subtract amount
+				$user->amount -= $dabit_bonus;
+				$user->save();
+
+				// Insert transaction
+				DB::table('transactions')->insert([
+					'user_id'        => $user->id,
+					'amount'         => $dabit_bonus,
+					'status'         => 'done',
+					'reason'         => 'Admin Withdrawal',
+					'type'           => 'Withdrawal',
+					'transaction_id' => '',
+					'created_at'     => now(),
+					'updated_at'     => now(),
+				]);
+			}
+
+			return redirect()->back()->with('success', trans("Amount has been subtracted successfully."));
+		} catch (\Exception $e) {
+			return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
+		}
 	}
 }// end BrandsController

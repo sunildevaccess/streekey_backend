@@ -128,3 +128,11 @@ define('Game_status',array('0'=>'Waiting','1'=>'Released','2' => 'Started', '3' 
 define('streek_participant',array('1'=>'Join','2' => 'Lost', '3' => 'Won','4' => 'Amount Refunded'));
 
 
+define('STREEK_ACTIVE_STATUS',3);
+define('STREEK_PUBLISH_STATUS',2);
+define('STREEK_COMPELETE_STATUS',6); 
+
+
+
+define('GAME_OPTION_IMAGE_URL', WEBSITE_UPLOADS_URL . 'game_option_images/');
+define('GAME_OPTION_IMAGE_ROOT_PATH', WEBSITE_UPLOADS_ROOT_PATH .  'game_option_images' . DS);

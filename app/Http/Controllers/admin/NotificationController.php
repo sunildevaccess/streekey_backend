@@ -7,6 +7,7 @@ use App\Model\Notification;
 use App\Model\CmsDescription;
 use App\Model\Language;
 use App\Model\User;
+use App\Model\Streeks;
 
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Redirect, Request, Response, Session, URL, View, Validator;
 
@@ -231,10 +232,28 @@ class NotificationController extends BaseController
 	public function NotificationPush(){
 
 		$streek_users = User::where('is_deleted',0)->where('is_active',1)->where('is_verified',1)->where('user_role_id','!=',1)->select('id','username')->get();
-		// echo"<pre>"; print_r($streek_users);die;
-		return  View::make('admin.Notification.push',compact('streek_users'));
+		$allStreeks = Streeks::select('id','name')->get();
+		// echo"<pre>"; print_r($allStreeks->toArray());die;
+		return  View::make('admin.Notification.push',compact('streek_users','allStreeks'));
 
 	}
+
+	public function getStreekUsers($id = null)
+	{
+		$query = User::where('is_deleted', 0)
+					->where('is_active', 1)
+					->where('is_verified', 1)
+					->where('user_role_id', '!=', 1);
+
+		if ($id) {
+			$query->whereHas('streekParticipants', function ($q) use ($id) {
+				$q->where('streek_id', $id);
+			});
+		}
+
+		return response()->json($query->select('id', 'username')->get());
+	}
+
 
 	public function Notificationsend(){
 
@@ -253,39 +272,22 @@ class NotificationController extends BaseController
                 ->withErrors($validator)->withInput();
         }else{
             $select_users_list = Request::input('streek_users');
+			
+			// pr($select_users_list); die;
 
             $firebaseToken = User::where('is_deleted', 0)->where('is_active', 1)
                 ->where('is_verified', 1)
                 ->where('device_token', '!=', null)
                 ->whereIn('id', $select_users_list)->pluck('device_token');
 
-				// dd($firebaseToken); 
-				$SERVER_API_KEY			=	Config::get("Site.web_notification_server_key");
-				$data = [
-					"registration_ids" => $firebaseToken,
-					"notification" => [
-						"title" => $formData['subject'],
-						"body" =>  $formData['message'],
-					]
-				];
-				$dataString = json_encode($data);
+				// pr($firebaseToken); die;
+				$data = array(
+					'title' => $formData['subject'],
+					'body' => $formData['message'],
+				);
+
+				sendPushNotification($firebaseToken, 'web', $data);
 			
-				$headers = [
-					'Authorization: key=' . $SERVER_API_KEY,
-					'Content-Type: application/json',
-				];
-			
-				$ch = curl_init();
-			
-				curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
-				curl_setopt($ch, CURLOPT_POST, true);
-				curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-				curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-				curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-				curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
-					
-				$response = curl_exec($ch);
 			Session::flash('flash_notice', 'Notification send successfully');
             return Redirect::to('admin/send-notification');
         }

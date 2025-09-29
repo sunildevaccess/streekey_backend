@@ -41,7 +41,7 @@
 
         .modal-style .modal-body {
             padding: 0;
-            background: #f8f9fb;
+            background: black;
         }
 
         form.modal-style-form {
@@ -124,10 +124,14 @@
             border-radius: 8px;
         }
 
+
+        .inner_text{
+            color:white;
+        }
     </style>
 </head>
 
-<body>
+<body style="background:black;">
     <div class="modal-dialog " role="document">
         <div class="modal-content modal-style" style="background: #fff;border-width: 0; padding: 0px;">
             {{-- <div class="modal-head"   >
@@ -138,10 +142,10 @@
                     <div id="cwppButton"></div>
         
                     @if (empty($data->paypal_email))
-                        <p> No paypal account added</p>
+                        <p class="inner_text mt-2"> No paypal account added</p>
                     @else
-                        <p>Paypal Account:</p>
-                        <p> {{$data->paypal_email}}</p> 
+                        <p class="inner_text mt-2">Paypal Account:</p>
+                        <p class="inner_text mt-2"> {{$data->paypal_email}}</p> 
                     @endif
                 </div>
                 {{-- <form class="modal-style-form">

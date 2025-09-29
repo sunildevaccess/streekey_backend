@@ -75,4 +75,11 @@ class User extends Eloquent implements AuthenticatableContract,
 		}
 	}
  
+
+	// User.php
+	public function streekParticipants()
+	{
+		return $this->hasMany(\App\Model\StreekParticipant::class, 'user_id');
+	}
+
 }

@@ -17,6 +17,7 @@ use App\Model\Address;
 use App, Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, mongoDate, Redirect, Request, Response, Session, URL, View, Validator, Carbon;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
+use App\Model\AppVersion;
 
 
 
@@ -25,9 +26,7 @@ class GlobleUserController extends BaseController
 
 	public function CmsPage()
 	{
-
 		$CmsPage	=	DB::table("cms_pages")->where("is_active", 1)->get()->toArray();
-
 		if ($CmsPage) {
 			$response["status"]			=	"success";
 			$response["message"]		=	"Cms details found successfully";
@@ -102,7 +101,6 @@ class GlobleUserController extends BaseController
 				$validator = Validator::make(
 					Request::all(),
 					array(
-
 						"subject" 				=> "required",
 						"issue" 				=> "required",
 					)
@@ -177,6 +175,8 @@ class GlobleUserController extends BaseController
 				foreach ($notifications as $notification) {
 					if ($notification->image != "" && File::exists(STREEKS_IMAGE_ROOT_PATH . $notification->image)) {
 						$notification->image = STREEKS_IMAGE_URL . $notification->image;
+					}else {
+						$notification->image = WEBSITE_FRONT_IMG_URL.'logo.png';
 					}
 				}
 
@@ -209,6 +209,7 @@ class GlobleUserController extends BaseController
 			$response["status"]			=	"success";
 			$response["message"]		=	"Cms details found successfully";
 			$response["data"]			=	$CmsPage;
+			
 		} else {
 			$response["status"]			=	"error";
 			$response["message"]		=	"Plsease try after some time";
@@ -236,4 +237,190 @@ class GlobleUserController extends BaseController
 		}
 		return json_encode($response);
 	}
+
+	public function CmsPageTermsAndConditon(){
+		// echo 1; die;
+		$CmsTermsAndContionPage	=	DB::table("cms_pages")->where("is_active", 1)->where('slug', 'streekey-terms-section-on-land')->first();
+		
+		$CmsTermsAndContionPage->image = CMS_IMAGE_URL . $CmsTermsAndContionPage->image;
+
+		if ($CmsTermsAndContionPage) {
+			$response["status"]			=	"success";
+			$response["message"]		=	"Cms details found successfully";
+			$response["data"]			=	$CmsTermsAndContionPage;
+		} else {
+			$response["status"]			=	"error";
+			$response["message"]		=	"Plsease try after some time";
+			$response["data"]			=	array();
+		}
+		return json_encode($response);
+
+	}
+
+
+	public function getLastActiveUser(){
+		$formData	=	Request::all();
+		\Log::info("form data last active api", $formData);
+
+		if($formData['last_active'] != ""){
+			User::where('id',$formData['user_id'])->update(['last_active' => $formData['last_active'],'last_active_on'=>'App']);
+			$response["status"]			=	"success";
+			$response["message"]		=	"Time update successfully.";
+			$response["data"]			=	 array();
+		}else {
+			$response["status"]			=	"error";
+			$response["message"]		=	"Plsease try after some time";
+			$response["data"]			=	array();
+		}
+		return json_encode($response);
+	}
+
+
+	public function userNotificationNew()
+	{
+		$formData = Request::all();
+		$response = [];
+
+		if (!empty($formData)) {
+			$validator = Validator::make(
+				$formData,
+				[
+					"user_id" => "required",
+				]
+			);
+
+			if ($validator->fails()) {
+				$response["status"]  = "error";
+				$response["message"] = $validator->errors();
+				$response["data"]    = null;
+			} else {
+				$user_id = $formData['user_id'];
+
+				$notifications = DB::table("notifications")
+					->where("user_id", $user_id)
+					->where("is_read", 0)
+					->orderBy("created_at", "desc")
+					->get();
+
+				$data = [
+					'today' => [],
+					'yesterday' => [],
+				];
+
+				foreach ($notifications as $notification) {
+					// Handle image
+					if (!empty($notification->image) && File::exists(STREEKS_IMAGE_ROOT_PATH . $notification->image)) {
+						$notification->image = STREEKS_IMAGE_URL . $notification->image;
+					} else {
+						$notification->image = WEBSITE_FRONT_IMG_URL . 'logo.png';
+					}
+
+					// Categorize by date
+					$createdDate = \Carbon\Carbon::parse($notification->created_at);
+					if ($createdDate->isToday()) {
+						$data['today'][] = $notification;
+					} elseif ($createdDate > $createdDate->isToday()) {
+						$data['yesterday'][] = $notification;
+					}
+				}
+
+				if (!empty($data['today']) || !empty($data['yesterday'])) {
+					$response["status"]  = "success";
+					$response["message"] = "Notification details found successfully";
+					$response["data"]    = $data;
+				} else {
+					$response["status"]  = "error";
+					$response["message"] = "No new notifications";
+					$response["data"]    = [];
+				}
+			}
+		} else {
+			$response["status"]  = "error";
+			$response["message"] = "Invalid Request.";
+			$response["data"]    = [];
+		}
+
+		return response()->json($response);
+	}
+
+
+
+	public function checkVersionUpdate()
+	{
+		$formData = Request::all();
+		$platform = $formData['platform']; // 'android' or 'ios'
+		$version  = $formData['version'];  // e.g. '1.8'
+		$build    = $formData['build'];    // e.g. 31
+	
+		$record = DB::table('settings')
+			->where('key', 'App.version')
+			->first();
+
+		$isValid = true;
+	
+		if (!$record) {
+			// No record, insert baseline
+			DB::table('settings')->where('key', 'App.version')->insert([
+				'value'    => $version,
+			]);
+			$message = 'Baseline version stored.';
+		} else {
+			// Compare versions
+			$isValid = version_compare($version, (float)$record->value, '>=');
+			$message = $isValid ? 'App version is valid.' : 'Force update required.';
+	
+			// Always update with the latest version from app
+			DB::table('settings')
+				->where('key', 'App.version')
+				->update([
+					'value'    => $version,
+				]);
+		}
+	
+		return response()->json([
+			'success'   => true,
+			'is_valid'  => $isValid,
+			'message'   => $message,
+		]);
+	}
+
+
+	public function CmsPageRulesAndScoring(){
+		$CmsRulesAndScoringPage	=	DB::table("cms_pages")->where("is_active", 1)->where('slug', 'rules-scoring')->first();
+		
+		$CmsRulesAndScoringPage->image = CMS_IMAGE_URL . $CmsRulesAndScoringPage->image;
+		
+		if ($CmsRulesAndScoringPage) {
+			$response["status"]			=	"success";
+			$response["message"]		=	"Cms details found successfully";
+			$response["data"]			=	$CmsRulesAndScoringPage;
+		} else {
+			$response["status"]			=	"error";
+			$response["message"]		=	"Plsease try after some time";
+			$response["data"]			=	array();
+		}
+		return json_encode($response);
+
+	}
+
+
+	public function CmsPageHowToPlay(){
+		$CmsHowToPlayPage	=	DB::table("cms_pages")->where("is_active", 1)->where('slug', 'how-to-play')->first();
+		
+		$CmsHowToPlayPage->image = CMS_IMAGE_URL . $CmsHowToPlayPage->image;
+		
+		if ($CmsHowToPlayPage) {
+			$response["status"]			=	"success";
+			$response["message"]		=	"Cms details found successfully";
+			$response["data"]			=	$CmsHowToPlayPage;
+		} else {
+			$response["status"]			=	"error";
+			$response["message"]		=	"Plsease try after some time";
+			$response["data"]			=	array();
+		}
+		return json_encode($response);
+		
+	}
+
+
 }// end ApisController class

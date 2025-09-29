@@ -2856,7 +2856,7 @@ ul.key-list {
 }
 
 ul.key-list li span {
-    border: 1px solid #e3e3e3;
+    border: 10px solid #000000; 
     border-radius: 10px;
     padding: 8px 16px;
     background: #fff;
