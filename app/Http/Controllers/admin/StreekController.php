@@ -658,6 +658,7 @@ class StreekController extends BaseController {
 		return Redirect::back();
 	}// end delete()
 	
+	
 	public function view($modelId = 0){
 		$model	=	Streeks::where('id',"$modelId")->select('streeks.*')->first(); 
 		if(empty($model)) {
