@@ -14844,3 +14844,81 @@ Stack trace:
 [stacktrace]
 #0 {main}
 "} 
+[2025-10-08 04:45:41] local.ERROR: Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\Foundation\Bootstrap\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\Autoload\{closure}()
+#4 [internal function]: Composer\Autoload\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\\Foundation\\Bootstrap\\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\\Autoload\\{closure}()
+#4 [internal function]: Composer\\Autoload\\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown at /var/www/html/streekey/app/global_constants.php:3)
+[stacktrace]
+#0 {main}
+"} 
+[2025-10-08 04:46:12] local.ERROR: Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\Foundation\Bootstrap\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\Autoload\{closure}()
+#4 [internal function]: Composer\Autoload\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\\Foundation\\Bootstrap\\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\\Autoload\\{closure}()
+#4 [internal function]: Composer\\Autoload\\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown at /var/www/html/streekey/app/global_constants.php:3)
+[stacktrace]
+#0 {main}
+"} 
+[2025-10-08 04:46:41] local.ERROR: Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\Foundation\Bootstrap\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\Autoload\{closure}()
+#4 [internal function]: Composer\Autoload\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Uncaught ErrorException: Constant FFMPEG_CONVERT_COMMAND already defined in /var/www/html/streekey/app/global_constants.php:3
+Stack trace:
+#0 [internal function]: Illuminate\\Foundation\\Bootstrap\\HandleExceptions->handleError()
+#1 /var/www/html/streekey/app/global_constants.php(3): define()
+#2 /var/www/html/streekey/vendor/composer/ClassLoader.php(576): include('...')
+#3 /var/www/html/streekey/vendor/composer/ClassLoader.php(427): Composer\\Autoload\\{closure}()
+#4 [internal function]: Composer\\Autoload\\ClassLoader->loadClass()
+#5 Command line code(1): class_exists()
+#6 [internal function]: {closure}()
+#7 Command line code(1): array_filter()
+#8 {main}
+  thrown at /var/www/html/streekey/app/global_constants.php:3)
+[stacktrace]
+#0 {main}
+"} 
