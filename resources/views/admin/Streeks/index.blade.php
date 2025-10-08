@@ -283,6 +283,9 @@
                                         ],
                                     ) }}
                                 </th>
+                                <th>{{ trans('Toatal Max Game') }}</th>
+                                <th>{{ trans('Total Game') }}</th>
+                                <th>{{ trans('Total Active Game') }}</th>
                                 <th class="action-th">
                                     {{ link_to_route(
                                         "$modelName.index",
@@ -340,6 +343,9 @@
                                                 {{ 'N/A' }}
                                             </td>
                                         @endif
+                                        <td>{{ $result->number_of_contest }}</td>
+                                        <td>{{ getAddedGameCount($result->id) }}</td>
+                                        <td>{{ getAddedGameCount($result->id, 'active_games') }}</td>
                                         <td data-th=''>
                                             <p style="font-weight: bolder;color:black;"> 
                                                 {{ streek_status[$result->status] }}</p>
@@ -425,6 +431,8 @@
                                             @endif
                                             <a href='{{ route("$modelName.view", "$result->id") }}'
                                                 class="btn btn-info" title="View"> <span class="fa fa-eye"></span></a>
+
+                                                <a href='{{ route("$modelName.ActiveGame", "$result->id") }}' class="btn btn-success" title="Release Answer"><span class="fa fa-gamepad"></span></a>
 
                                             @if ($result->status < 2)
                                                 <a href='{{ route("$modelName.delete", "$result->id") }}'

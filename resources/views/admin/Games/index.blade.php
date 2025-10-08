@@ -3,6 +3,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <script>
 	jQuery(document).ready(function() {
 		$('#start_from').datetimepicker({
@@ -274,7 +275,7 @@
 							@endif
 
 							@if($result->status == 2 && $result->status != 3)
-							<button id="answerRelease" onclick="answerRelease({{ $result->id }})" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"> </span></button>
+							<button id="answerRelease" onclick="answerRelease({{ $result->id }}, '{{ $result->option_one }}', '{{ $result->option_two }}')" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"> </span></button>
 							@endif
 						</td>
 					</tr>
@@ -317,9 +318,9 @@
 										{!! Html::decode( Form::label('answer', trans("Release Answer").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
 										<br>
 										<label class="radio-inline">
-											<input type="radio" id="option_one" name="answer" value="option_one" onchange="answerSelect()"><b>Option A</b></label>
+											<input type="radio" id="option_one" name="answer" value="option_one" onchange="answerSelect()"><b id="option_one_label"></b></label>
 										<label class="radio-inline">
-											<input type="radio" id="option_two" name="answer" value="option_two" onchange="answerSelect()"><b>Option B</b></label>
+											<input type="radio" id="option_two" name="answer" value="option_two" onchange="answerSelect()"><b id="option_two_label"></b></label>
 									</div>
 									<div id="answer_val"></div>
 
@@ -357,54 +358,121 @@
 	//     });
 
 
-	function answerRelease(game_id){
+	function answerRelease(game_id,option_one,option_two){
 		$('#gameid').val(game_id);
+		$("#option_one_label").text(option_one);
+    	$("#option_two_label").text(option_two);
 		$("#AnswerRelease").modal('show');
 	}
 
 	function answerSelect(){
 		$("#answer_val").hide();
 	}
-	function storeReleaseAnswer(){
-		$(".error").hide();
-        var hasError = false;
-		var answer = $("input[name='answer']:checked").val();
-		if(answer == undefined){
+	// function storeReleaseAnswer(){
+	// 	$(".error").hide();
+    //     var hasError = false;
+	// 	var answer = $("input[name='answer']:checked").val();
+	// 	if(answer == undefined){
 			
-            $("#answer_val").html('<span class="error" style="color:red;">Please select answer.</span>');
+    //         $("#answer_val").html('<span class="error" style="color:red;">Please select answer.</span>');
 
-            hasError = true;
+    //         hasError = true;
 
-		}else{
-			$('#answer_submit').prop('disabled', true);
-			$(".loader").css("display", "block");
-			var dataString = $("#releaseAnswerForm").serialize();
-			$.ajax({
-		 	url: '{{ url("admin/games/release-answer") }}',
-		 	type:'post',
-		 	data: dataString,
-		 	headers: { 
-		 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-		 	},
-		 	success: function(r){
-				
-		 		error_array 	= 	JSON.stringify(r);
-		 		data			=	JSON.parse(error_array);
-		 		if(data['status'] == 'error') {
-		 			toastr.success('Invalid Request.');
-				}else{
-					var data = JSON.parse(r);
-					// socket.emit("answerRelease", data['message']);
-					location.reload();
-					$('#AnswerRelease').modal('hide');
-					toastr.success('Answer has been Released successfully');
-				
-					}
-		 	}
-		 	});
-		}
-        if(hasError == true) { return false; }
+	// 	}else{
+			
+	// 		$('#answer_submit').prop('disabled', true);
+	// 		$(".loader").css("display", "block");
+	// 		var dataString = $("#releaseAnswerForm").serialize();
+	// 		$.ajax({
+	// 			url: '{{ url("admin/games/release-answer") }}',
+	// 			type:'post',
+	// 			data: dataString,
+	// 			headers: { 
+	// 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+	// 			},
+	// 			success: function(r){
+					
+	// 				error_array 	= 	JSON.stringify(r);
+	// 				data			=	JSON.parse(error_array);
+	// 				if(data['status'] == 'error') {
+	// 					toastr.success('Invalid Request.');
+	// 				}else{
+	// 					var data = JSON.parse(r);
+	// 					// socket.emit("answerRelease", data['message']);
+	// 					location.reload();
+	// 					$('#AnswerRelease').modal('hide');
+	// 					toastr.success('Answer has been Released successfully');
+	// 				}
+	// 			}
+	// 	 	});
+	// 	}
+    //     if(hasError == true) { return false; }
 		
+	// }
+
+
+	function storeReleaseAnswer() {
+		$(".error").hide();
+		var hasError = false;
+		var answer = $("input[name='answer']:checked").val();
+		if(answer == undefined) {
+			$("#answer_val").html('<span class="error" style="color:red;">Please select answer.</span>');
+			hasError = true;
+		} else {
+			swal({
+				title: "Are you sure?",
+				text: "Are you sure you want to release the answer?",
+				icon: "warning",
+				buttons: {
+					cancel: {
+						text: "No",
+						value: false,
+						visible: true,
+						className: "btn btn-danger",  // Red button for No
+						closeModal: true,
+					},
+					confirm: {
+						text: "Yes",
+						value: true,
+						visible: true,
+						className: "btn btn-success",  // Green button for Yes
+						closeModal: true,
+					}
+				},
+				dangerMode: true,
+			}).then(function(isConfirmed){
+				if(isConfirmed) {
+					$('#answer_submit').prop('disabled', true);
+					$(".loader").css("display", "block");
+					var dataString = $("#releaseAnswerForm").serialize();
+					$.ajax({
+						url: '{{ url("admin/games/release-answer") }}',
+						type:'post',
+						data: dataString,
+						headers: { 
+							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+						},
+						success: function(r){
+							
+							error_array 	= 	JSON.stringify(r);
+							data			=	JSON.parse(error_array);
+							if(data['status'] == 'error') {
+								toastr.success('Invalid Request.');
+							}else{
+								var data = JSON.parse(r);
+								// socket.emit("answerRelease", data['message']);
+								location.reload();
+								$('#AnswerRelease').modal('hide');
+								toastr.success('Answer has been Released successfully');
+							}
+						}
+					});
+				} else {
+					$('#AnswerRelease').modal('hide');
+				}
+			});
+		}
+		if(hasError == true) { return false; }
 	}
 
 	$(function() {

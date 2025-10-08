@@ -444,10 +444,14 @@ class GamesController extends BaseController{
     public function view($modelId = 0){
         $model = Games::where('id', "$modelId")->select('games.*')
             ->first();
+
+            // echo $modelId; die;
+        $streekId = StreekGames::where('game_id',$modelId)->pluck('streek_id');
+        $streeks = Streeks::whereIn('id',[$streekId])->select('id','name')->get();
         if (empty($model)) {
             return Redirect::route($this->model . ".index");
         }
-        return View::make("admin.$this->model.view", compact('model'));
+        return View::make("admin.$this->model.view", compact('model','streeks'));
     } // end view()
     
     /**

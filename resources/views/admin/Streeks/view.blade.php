@@ -2,6 +2,9 @@
 @section('content')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
+
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
 <section class="content-header">
 	<h1>
 		View {{ $sectionNameSingular }}
@@ -42,6 +45,10 @@
 								<th width="30%" class="text-right txtFntSze">Entry Fee : </th>
 								<td data-th='entry fee' class="txtFntSze"> ${{ $model->entry_fee }}</td>
 							</tr>
+							<!-- <tr>
+								<th width="30%" class="text-right txtFntSze">Entry Coins <i class="fas fa-dollar-sign"></i> : </th>
+								<td data-th='entry fee' class="txtFntSze">{{ $model->entry_coins }}</td>
+							</tr> -->
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Minimum Users : </th>
 								<td data-th='Minimum users' class="txtFntSze"> {{ $model->minimum_users }}</td>
@@ -98,6 +105,7 @@
 								@endif	
 								</td>
 							</tr>
+							
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Registered On : </th>
 								<td data-th='register on' class="txtFntSze">
@@ -237,7 +245,7 @@
 									</a> 
 									@endif 
 									@if($GamesDetail->status == 2 && $model->status == 3) 
-									<button id="answerRelease" onclick="answerRelease({{ $GamesDetail->id }})" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"> </span></button> 
+									<button onclick="answerRelease({{ $GamesDetail->id }}, '{{ $GamesDetail->option_one }}', '{{ $GamesDetail->option_two }}')" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"></span></button>
 									@endif
 								</td> 
 							</tr>
@@ -355,7 +363,7 @@
 					<div class="box-body">
 						{{ Form::open(['role' => 'form','url' => '','class' => 'mws-form','id'=>'releaseAnswerForm','files' => true,"autocomplete"=>"off"]) }}
 						<div class="row">
-							<div class="col-md-6">
+							<div class="col-md-12">
 								<div class="form-group <?php echo ($errors->first('answer')?'has-error':''); ?>">
 									{{ Form::hidden('game_id','',  ['class' => 'form-control','id'=>'gameid']) }}
 									{{ Form::hidden('streek_id', $model->id,  ['class' => 'form-control','id'=>'streek_id']) }}
@@ -363,12 +371,11 @@
 										{!! Html::decode( Form::label('answer', trans("Release Answer").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
 										<br>
 										<label class="radio-inline">
-										<input type="radio"  id="option_one" name="answer" value="option_one" onchange="answerSelect()" {{ ($model->answer=="option_one")? "checked" : "" }} > <b>Option A</b></label>
+										<input type="radio"  id="option_one" name="answer" value="option_one" onchange="answerSelect()" {{ ($model->answer=="option_one")? "checked" : "" }} > <b id="option_one_label"></b></label>
 										<label class="radio-inline">
-										<input type="radio" id="option_two" name="answer" value="option_two" onchange="answerSelect()" {{ ($model->answer=="option_two")? "checked" : "" }} ><b>Option B</b></label>
+										<input type="radio" id="option_two" name="answer" value="option_two" onchange="answerSelect()" {{ ($model->answer=="option_two")? "checked" : "" }} ><b id="option_two_label"></b></label>
 									</div>
 									<div id="answer_val"></div>
-
 								</div>
 							</div>
 						</div>
@@ -550,55 +557,78 @@
 	
 	
 	
-	function answerRelease(game_id){
+	function answerRelease(game_id,option_one,option_two){
 		$('#gameid').val(game_id);
+		$("#option_one_label").text(option_one);
+    	$("#option_two_label").text(option_two);
 		$("#AnswerRelease").modal('show');
 	}
 	
 	function answerSelect(){
 		$("#answer_val").hide();
 	}
-	function storeReleaseAnswer(){
+	function storeReleaseAnswer() {
 		$(".error").hide();
-        var hasError = false;
+		var hasError = false;
 		var answer = $("input[name='answer']:checked").val();
-		if(answer == undefined){
-			
-            $("#answer_val").html('<span class="error" style="color:red;">Please select answer.</span>');
-
-            hasError = true;
-
-		}else{ 
-			$('#answer_submit').prop('disabled', true);
-			$(".loader").css("display", "block");
-			var dataString = $("#releaseAnswerForm").serialize();
-			$.ajax({
-		 	url: '{{ url("admin/games/release-answer") }}',
-		 	type:'post',
-		 	data: dataString,
-		 	headers: { 
-		 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-		 	},
-		 	success: function(r){
-				
-		 		error_array 	= 	JSON.stringify(r);
-		 		data			=	JSON.parse(error_array);
-		 		if(data['status'] == 'error') {
-		 			toastr.success('Invalid Request.');
-				}else{
-					var data = JSON.parse(r);
-					socket.emit("answerRelease", data['message']);
-					location.reload();
-					$('#AnswerRelease').modal('hide');
-					toastr.success('Answer has been Released successfully');
-				
+		if(answer == undefined) {
+			$("#answer_val").html('<span class="error" style="color:red;">Please select answer.</span>');
+			hasError = true;
+		} else {
+			swal({
+				title: "Are you sure?",
+				text: "Are you sure you want to release the answer?",
+				icon: "warning",
+				buttons: {
+					cancel: {
+						text: "No",
+						value: false,
+						visible: true,
+						className: "btn btn-danger",  // Red button for No
+						closeModal: true,
+					},
+					confirm: {
+						text: "Yes",
+						value: true,
+						visible: true,
+						className: "btn btn-success",  // Green button for Yes
+						closeModal: true,
 					}
-		 	}
-		 	});
+				},
+				dangerMode: true,
+			}).then(function(isConfirmed){
+				if(isConfirmed) {
+					$('#answer_submit').prop('disabled', true);
+					$(".loader").css("display", "block");
+					var dataString = $("#releaseAnswerForm").serialize();
+					$.ajax({
+						url: '{{ url("admin/games/release-answer") }}',
+						type:'post',
+						data: dataString,
+						headers: { 
+							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+						},
+						success: function(r){
+							error_array = JSON.stringify(r);
+							data = JSON.parse(error_array);
+							if(data['status'] == 'error') {
+								toastr.success('Invalid Request.');
+							} else {
+								socket.emit("answerRelease", data['message']);
+								location.reload();
+								$('#AnswerRelease').modal('hide');
+								toastr.success('Answer has been Released successfully');
+							}
+						}
+					});
+				} else {
+					$('#AnswerRelease').modal('hide');
+				}
+			});
 		}
-        if(hasError == true) { return false; }
-		
+		if(hasError == true) { return false; }
 	}
+
 	
 	
 	$(function() {

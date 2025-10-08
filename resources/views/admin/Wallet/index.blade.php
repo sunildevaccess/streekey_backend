@@ -92,15 +92,16 @@
         </div>
     </div>
     <br>
-
+   
     <div class="table-responsive table-res-common">
-    <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding}}</h1> 
+        <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding + $AdminHousingAmount}}</h1>
+    <!-- <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
         <table class="table table-hover table-striped">
             <thead>
                 <tr>
-                    <th width=:20%;> <input type="checkbox" id="checkAll" class='check_box_all'>All</th>
-                    <th width="15%">{{ trans('Sr.') }}</th>
-                    <th width="20%">
+                    <th width="10%"> <input type="checkbox" id="checkAll" class='check_box_all'>All</th>
+                    <th width="10%">{{ trans('Sr.') }}</th>
+                    <th width="10%">
                         {{ link_to_route(
                             "$modelName.index",
                             trans('Fullname'),
@@ -119,7 +120,7 @@
                             ],
                         ) }}
                     </th>
-                    <th width="15%">
+                    <th width="10%">
                         {{ link_to_route(
                             "$modelName.index",
                             trans('Username'),
@@ -138,7 +139,7 @@
                             ],
                         ) }}
                     </th>
-                    <th>
+                    <th width="10%">
                         {{ link_to_route(
                                 "$modelName.index",
                                 trans('Email'),
@@ -158,7 +159,27 @@
                             ) }}
                     </th>
 
-                    <th width="30%">
+                    <th width="10%">
+                        {{ link_to_route(
+                                "$modelName.index",
+                                trans('Status'),
+                                [
+                                    'sortBy' => 'is_active',
+                                    'order' => $sortBy == 'is_active' && $order == 'desc' ? 'asc' : 'desc',
+                                    $query_string,
+                                ],
+                                [
+                                    'class' =>
+                                        $sortBy == 'is_active' && $order == 'desc'
+                                            ? 'sorting desc'
+                                            : ($sortBy == 'is_active' && $order == 'asc'
+                                                ? 'sorting asc'
+                                                : 'sorting'),
+                                ],
+                            ) }}
+                    </th>
+
+                    <th width="10%">
                         {{ link_to_route(
                             "$modelName.index",
                             trans('Current Wallet Balance'),
@@ -191,7 +212,7 @@
                                     )
                                 }}
                     </th> --}}
-                    <th>{{ trans('Credit Amount') }}</th>
+                    <th width="10%"x>{{ trans('Credit Amount') }}</th>
                 </tr>
             </thead>
             <tbody id="powerwidgets">
@@ -212,6 +233,15 @@
                     <td data-th='Name'>{{ $result->fullname }}</td>
                     <td data-th='Name'>{{ $result->username }}</td>
                     <td>{{ $result->email }}</td>
+                    <td>
+                        @if($result->is_active == 1)
+                                <span class="label label-success">{{ trans("Activated") }}</span>
+                                @elseif($result->is_deleted == 1)
+                                <span class="label label-danger">{{ trans('Deleted') }}</span>
+                                @else
+                                <span class="label label-warning">{{ trans("Deactivated") }}</span>
+                                @endif
+                    </td>
                     {{-- @if (@getimagesize($result->image))
                                             <img src="{{$result->image }}" width="50" height="50">
 

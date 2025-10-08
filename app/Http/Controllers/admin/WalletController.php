@@ -5,6 +5,7 @@ use App\Model\Avatar;
 use App\Model\User;
 use App\Model\EmailTemplate;
 use App\Model\EmailAction;
+use App\Model\AdminHousingAmount;
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Response,Session,URL,View,Validator;
 
 /**
@@ -65,8 +66,8 @@ class WalletController extends BaseController {
 				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
 			}
 		}
-		$DB->where("is_deleted",0);
-		$DB->where('is_verified',1);
+		// $DB->where("is_deleted",0);
+		// $DB->where('is_verified',1);
 		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
 	    $order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
 		if(isset($inputGet['paging']) && !empty($inputGet['paging'])){
@@ -80,8 +81,10 @@ class WalletController extends BaseController {
 		$query_string			=	http_build_query($complete_string);
 		$results->appends(Request::all())->render();
 
+		// echo "<pre>"; print_r($results->toArray()); die;
+		$AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
 		$total_holding = DB::table("users")->where("is_deleted", 0)->where("is_verified", 1)->where("user_role_id", CUSTOMER_ROLE_ID)->sum('amount');
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding'));
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','AdminHousingAmount'));
 	}// end index() 
 
 

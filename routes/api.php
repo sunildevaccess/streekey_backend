@@ -115,4 +115,5 @@ Route::group([ 'namespace'=>'api\v1', 'middleware'   => 'App\Http\Middleware\Aut
     // 09/07/2025   
 
     Route::post('validate-user-email-phone', 'UsersController@validateUserEmailPhone');
+    Route::post('request-for-referral-code','UsersController@referralCodeRequest');
 });

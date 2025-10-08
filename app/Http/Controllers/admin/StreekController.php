@@ -17,9 +17,6 @@ use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Resp
 *
 */
 class StreekController extends BaseController {
-
-
-
 	public $model		=	'Streeks';
 	public $sectionName	=	'Streeks';
 	public $sectionNameSingular	=	'Streeks';
@@ -110,7 +107,7 @@ class StreekController extends BaseController {
 		}
 		$complete_string		=	Request::query();
 		unset($complete_string["sortBy"]); 
-		unset($complete_string["order"]);
+		unset($complete_string["order"]);     
 		$query_string			=	http_build_query($complete_string);
 		$results->appends(Request::all())->render();
 		//	echo '<pre>'; print_r($formData); die;
@@ -123,7 +120,7 @@ class StreekController extends BaseController {
 	*
 	* @param null
 	*
-	* @return view page. 
+	* @return view page.    
 	*/
 	public function add(){  
 		
@@ -157,6 +154,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required', 
 					'number_of_contest' => 'required|numeric|gt:0',
 					// 'image' 			=> 'required|mimes:jpeg,jpg,png,gif',
+					// 'entry_coins'       => 'required',
 				),
 				array(
 					
@@ -217,6 +215,7 @@ class StreekController extends BaseController {
 				$obj->live_date_time 	= Request::get('live_date_time');  
 				$obj->number_of_contest = Request::get('number_of_contest');
 				$obj->description   	= Request::get('description'); 
+				// $obj->entry_coins                       = Request::get('entry_coins');
 				$obj->status							=  1;
 				if(Request::hasFile('image')){
 					$extension 	=	 Request::file('image')->getClientOriginalExtension();
@@ -404,7 +403,7 @@ class StreekController extends BaseController {
 				}
 			}
 		
-			
+			 
 
 
 		}elseif($status==4){
@@ -508,6 +507,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required',
 				//	'number_of_contest' => 'numeric|gt:0',
 					'image' 			=> 'nullable|mimes:jpeg,jpg,png,gif',
+					//  'entry_coins'       => 'required',
 				),
 				array(
 					
@@ -552,6 +552,7 @@ class StreekController extends BaseController {
 				$obj->publish_date_time	 				= Request::get('publish_date_time');
 			//	$obj->number_of_contest	 				= Request::get('number_of_contest');
 				$obj->description   					= Request::get('description');
+				// $obj->entry_coins                       = Request::get('entry_coins');
 
 				if(Request::hasFile('image')){
 					$extension 	=	 Request::file('image')->getClientOriginalExtension();
@@ -692,6 +693,24 @@ class StreekController extends BaseController {
 
 		return  View::make("admin.$this->model.view",compact('model','GamesDetails','GamesCount','streek_participants','paid_position'));
 	} // end view() 
+
+
+
+	public function ActiveGame($streek_id){
+		$model	=	Streeks::where('id',"$streek_id")->select('streeks.*')->first();
+		$Games = StreekGames::where('streek_id',$streek_id)->pluck('game_id');
+		
+		if(!empty($Games)){
+			$GamesDetails = Games::whereIn('id',$Games)->where('status',2)->orderBy('end_time', 'Asc')->get();
+		}else{
+			$GamesDetails = array();
+		}
+		// echo "<pre>"; print_r($model->name); die;
+
+		return  View::make("admin.$this->model.active_games_streeks",compact('GamesDetails','streek_id','model'));
+	}
+
+
 	
 	public function moveStatus(){
 

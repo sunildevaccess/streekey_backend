@@ -13,6 +13,7 @@ use App\Model\Payment;
 use App\Model\StreekPayout;
 use App\Model\User;
 use App\Model\OptionChooseByUsers;
+use App\Model\AdminHousingAmount;
 
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 use Carbon\Carbon;
@@ -100,6 +101,8 @@ class CroneController extends BaseController{
                         $user_amount    = User::where('id', $key)->pluck('amount')->first();
                         $payAmountBack  = User::where('id', $key)->update(['amount' => $user_amount + $value]);
                     }
+
+                    AdminHousingAmount::where('streek_id',$streeks->id)->update(['amount'=> 0]);
 
                     //SEND NOTIFICATIONS
                     $joined_users = StreekParticipant::where('streek_id', $streeks->id)->pluck('user_id');
@@ -983,6 +986,15 @@ class CroneController extends BaseController{
                 foreach ($availableSpots as $pos) {
                     $totalAmount += (float) $payoutStructure[$pos];
                 }
+
+               $AdminHA = AdminHousingAmount::where('streek_id', $streek_id)->first();
+
+                if ($AdminHA) {
+                    $deductedAmount = $AdminHA->amount - $totalAmount;
+                    $AdminHA->amount = $deductedAmount;
+                    $AdminHA->save();
+                }
+
 
                 // Split among all users at this rank
                 $userCount = max(1, count($users));

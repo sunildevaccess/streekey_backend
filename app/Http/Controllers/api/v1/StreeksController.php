@@ -30,7 +30,7 @@ class StreeksController extends BaseController
 
 	public function AllStreeks()
 	{
-
+		// echo 1; die;
 		$formData	=	Request::all();
 		$response	=	array();
 		if (!empty($formData)) {
@@ -688,7 +688,7 @@ class StreeksController extends BaseController
 	}
 
 	public function joinStreek()
-	{
+	{ 
 		$formData	=	Request::all();
 		$response	=	array();
 		if (!empty($formData)) {
@@ -755,6 +755,27 @@ class StreeksController extends BaseController
 								//  DB::table('notifications')->insert(["user_id"=>$user_id,'is_send'=>1,"created_at"=>date("Y-m-d H:i:s"),"updated_at"=>date("Y-m-d H:i:s"),'image'=>$image,'title'=>$data['title'],'message'=>$noti_message]);
 								// }
 
+								 // Calculate total joined amount for this streek
+								$totalJoinedAmount = DB::table('streek_participant')
+									->where('streek_id', $streek_id)
+									->sum('amount');
+
+								// Update or insert into admin_housing_amount table
+								$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+
+								if ($adminHousingEntry) {
+									DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+										'amount' => $totalJoinedAmount,
+										'updated_at' => now(),
+									]);
+								} else {
+									DB::table('admin_housing_amount')->insert([
+										'streek_id' => $streek_id,
+										'amount' => $totalJoinedAmount,
+										'created_at' => now(),
+										'updated_at' => now(),
+									]);
+								}
 
 								$date = date('Y/m/d H:i:s');
 								DB::table('transactions')->insert(
@@ -982,35 +1003,80 @@ class StreeksController extends BaseController
 
 	public function leaveStreeks()
 	{
-		$formData	=	Request::all();
-		$response	=	array();
-		if (!empty($formData)) {
-			$streek_id	= 	Request::get('streek_id');
-			$user_id	= 	Request::get('user_id');
-			$amount	= 	Request::get('amount');
+		$formData = Request::all();
+		$response = [];
 
-			$result = StreekParticipant::where('user_id', $user_id)->where('streek_id', $streek_id)->delete();
-			$UserAmount = User::where('id', $user_id)->pluck('amount')->first(); //161
-
-			$RemainingBalance = $UserAmount + $amount;
-			$Leavetransactions = DB::table('transactions')->where('streek_id', $streek_id)->where('user_id', $user_id)->delete();
-			// $LeaveAnswers = DB::table('answers')->where('streek_id', $streek_id)->where('user_id', $user_id)->delete();
-			$updateTotalAmount = User::where('id', $user_id)->update(['amount' => $RemainingBalance]);
-			if ($result) {
-				$response["status"]			=	"success";
-				$response["message"]		=	"Streeks leaved successfully.";
-				$response["data"]			=	array();
-			} else {
-				$response["status"]			=	"error";
-				$response["message"]		=	"Details not found.";
-				$response["data"]			=	array();
-			}
-		} else {
-			$response["status"]			=	"error";
-			$response["message"]		=	"Invalid Request.";
-			$response["data"]			=	array();
+		if (empty($formData)) {
+			return response()->json([
+				"status" => "error",
+				"message" => "Invalid Request.",
+				"data" => []
+			]);
 		}
-		return json_encode($response);
+
+		$streek_id = Request::get('streek_id');
+		$user_id = Request::get('user_id');
+
+		$participant = StreekParticipant::where('user_id', $user_id)
+			->where('streek_id', $streek_id)
+			->first();
+
+		if (!$participant) {
+			return response()->json([
+				"status" => "error",
+				"message" => "Details not found.",
+				"data" => []
+			]);
+		}
+
+		// Refund coins if present
+		if (!empty($participant->join_coins) && is_numeric($participant->join_coins)) {
+			$userCoins = User::where('id', $user_id)->value('coins_balance');
+			$newCoinsBalance = $userCoins + $participant->join_coins;
+			User::where('id', $user_id)->update(['coins_balance' => $newCoinsBalance]);
+
+			$adminHAmount = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+			if ($adminHAmount) {
+				$newAdminHoldingCoins = $adminHAmount->admin_holding_coins - $participant->join_coins;
+				DB::table('admin_housing_amount')->where('streek_id', $streek_id)
+					->update(['admin_holding_coins' => $newAdminHoldingCoins, 'updated_at' => now()]);
+			}
+		}
+		// Refund amount if present
+		else if (!empty($participant->amount) && is_numeric($participant->amount)) {
+			$userAmount = User::where('id', $user_id)->value('amount');
+			$newAmountBalance = $userAmount + $participant->amount;
+			User::where('id', $user_id)->update(['amount' => $newAmountBalance]);
+
+			$adminHAmount = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+			if ($adminHAmount) {
+				$newAdminAmount = $adminHAmount->amount - $participant->amount;
+				DB::table('admin_housing_amount')->where('streek_id', $streek_id)
+					->update(['amount' => $newAdminAmount, 'updated_at' => now()]);
+			}
+		}
+
+		// Delete participant
+		$result = StreekParticipant::where('user_id', $user_id)
+			->where('streek_id', $streek_id)
+			->delete();
+
+		// Cleanup transactions for user in this streek
+		DB::table('transactions')->where('user_id', $user_id)->where('streek_id', $streek_id)->delete();
+
+		if ($result) {
+			return response()->json([
+				"status" => "success",
+				"message" => "Streek left successfully.",
+				"data" => []
+			]);
+		} else {
+			return response()->json([
+				"status" => "error",
+				"message" => "Something went wrong.",
+				"data" => []
+			]);
+		}
 	}
 
 	public function wonStreeks()

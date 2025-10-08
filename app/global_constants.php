@@ -136,3 +136,8 @@ define('STREEK_COMPELETE_STATUS',6);
 
 define('GAME_OPTION_IMAGE_URL', WEBSITE_UPLOADS_URL . 'game_option_images/');
 define('GAME_OPTION_IMAGE_ROOT_PATH', WEBSITE_UPLOADS_ROOT_PATH .  'game_option_images' . DS);
+
+
+define('ACTIVE',1);
+define('INACTIVE',0);
+define('PENDING',2);

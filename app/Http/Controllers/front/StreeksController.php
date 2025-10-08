@@ -14,6 +14,7 @@ use App\Model\BankDetail;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 use Carbon\Carbon;
 use App\Model\OptionChooseByUsers;
+use App\Model\AdminHousingAmount;
 /**
  * AvatarController Controller
  *
@@ -203,7 +204,7 @@ class StreeksController extends BaseController {
             $response["message"] = "error";
             Session::flash('error', trans("Sorry! the streek is live now."));
             return json_encode($response);
-        }else{
+        } else {
             $already_check = DB::table('streek_participant')->where('streek_id', $streek_id)->where('user_id', Auth::id())->first();
 
             if (!empty($already_check)) {
@@ -211,57 +212,92 @@ class StreeksController extends BaseController {
                 $response["message"] = "error";
                 Session::flash('error', trans("Sorry! You have already joined this streek."));
                 return json_encode($response);
-            }else{
-
-            //userid,amount,streekid
-            $BuyStreekAmount = Request::input('amount');
-            $UserId = Auth::user()->id;
-            $UserAmount = User::where('id', $UserId)->pluck('amount')->first();
-            $RemainingBalance = $UserAmount - $BuyStreekAmount;
+            } else {
+                //userid,amount,streekid
+                $BuyStreekAmount = Request::input('amount');
+                $UserId = Auth::user()->id;
+                $UserAmount = User::where('id', $UserId)->pluck('amount')->first();
+                $RemainingBalance = $UserAmount - $BuyStreekAmount;
                 if ($UserAmount < $BuyStreekAmount) {
                     $response["status"] = 0;
                     $response["message"] = "error";
                     Session::flash('error', trans("You don't have sufficient balance"));
                     return json_encode($response);
                 } else {
-                    
                     $updateTotalAmount = User::where('id', $UserId)->update(['amount' => $RemainingBalance]);
-                    $streek_id = Request::input('id');
                     if (!empty($streek_id)) {
                         $obj = new StreekParticipant;
-                        $obj->streek_id = Request::input('id');
+                        $obj->streek_id = $streek_id;
                         $obj->user_id = Auth::id();
                         $obj->status = 1;
                         $obj->amount = $BuyStreekAmount;
                         $obj->save();
+
+                        // Calculate total joined amount for this streek
+                        $totalJoinedAmount = DB::table('streek_participant')
+                            ->where('streek_id', $streek_id)
+                            ->sum('amount');
+
+                        // Update or insert into admin_housing_amount table
+                        $adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+
+                        if ($adminHousingEntry) {
+                            DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+                                'amount' => $totalJoinedAmount,
+                                'updated_at' => now(),
+                            ]);
+                        } else {
+                            DB::table('admin_housing_amount')->insert([
+                                'streek_id' => $streek_id,
+                                'amount' => $totalJoinedAmount,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+
                         $response["status"] = 1;
                         $response["message"] = "success";
-                        //return response()->json(['id' => $obj->id]);
-                        
+
+                        //save transactions history
+                        $date = date('Y/m/d H:i:s');
+                        DB::table('transactions')->insert([
+                            'streek_id' => $streek_id,
+                            'user_id' => Auth::id(),
+                            'amount' => $BuyStreekAmount,
+                            'status' => 'done',
+                            'reason' => 'Join Streek',
+                            'type' => 'Withdrawal',
+                            'transaction_id' => !empty(Request::input('transaction_id')) ? Request::input('transaction_id') : '',
+                            'created_at' => $date,
+                            'updated_at' => $date,
+                        ]);
+
+                        //send notification
+                        $streeks = DB::table('streeks')->where('id', $streek_id)->first();
+                        $image = $streeks->image;
+                        $noti_message = 'You have successfully joined our ' . $streeks->name . ' streek.';
+                        $user_token = DB::table('users')->where('id', $UserId)->select('device_id', 'device_type', 'device_token')->first();
+                        $data = array('title' => 'Joined Streek', 'message' => $noti_message, "image" => $image, 'merchant' => 'yes');
+                        if ($user_token->device_token != '' && $user_token->device_type != '') {
+                            $this->send_push_notification($user_token->device_token, $user_token->device_type, $data);
+                            DB::table('notifications')->insert([
+                                "user_id" => $UserId,
+                                'is_send' => 1,
+                                "created_at" => date("Y-m-d H:i:s"),
+                                "updated_at" => date("Y-m-d H:i:s"),
+                                'image' => $image,
+                                'title' => $data['title'],
+                                'message' => $noti_message
+                            ]);
+                        }
+                        Session::flash('success', trans("Streek has been joined successfully"));
                     }
-                    //save transactions history
-                    $date = date('Y/m/d H:i:s');
-                    DB::table('transactions')
-                    ->insert(array('streek_id' => $streek_id, 'user_id' => Auth::id(), 'amount' => $BuyStreekAmount, 'status' => 'done', 'reason' => 'Join Streek', 'type' => 'Withdrawal', 'transaction_id' => !empty(Request::input('transaction_id')) ? Request::input('transaction_id') : '', 'created_at' => $date, 'updated_at' => $date,));
-                    //send notification
-                    $streeks = DB::table('streeks')->where('id', $streek_id)->first();
-                    $image = $streeks->image;
-                    //dd($image);
-                    $noti_message = 'You have successfully joined our ' . $streeks->name . ' streek.';
-                    $user_token = DB::table('users')->where('id', $UserId)->select('device_id', 'device_type', 'device_token')->first();
-                    $data = array('title' => 'Joined Streek', 'message' => $noti_message, "image" => $image, 'merchant' => 'yes');
-                    if ($user_token->device_token != '' && $user_token->device_type != '') {
-                        $this->send_push_notification($user_token->device_token, $user_token->device_type, $data);
-                        DB::table('notifications')->insert(["user_id" => $UserId, 'is_send' => 1, "created_at" => date("Y-m-d H:i:s"), "updated_at" => date("Y-m-d H:i:s"), 'image' => $image, 'title' => $data['title'], 'message' => $noti_message]);
-                    }
-                    $response["status"] = 1;
-                    $response["message"] = "success";
-                    Session::flash('success', trans("Streek has been joined successfully"));
                 }
             }
         }
         return json_encode($response);
     }
+
 
     public function CheckMaxUser() {
         $Streek_id = Request::input('id');
@@ -289,8 +325,15 @@ class StreeksController extends BaseController {
             $UserId = Auth::user()->id;
             $UserAmount = User::where('id', $UserId)->pluck('amount')->first(); //161
             $RemainingBalance = $UserAmount + $LeaveStreekAmount;
-            $updateTotalAmount = User::where('id', $UserId)->update(['amount' => $RemainingBalance]);
-          
+            $updateTotalAmount = User::where('id', $UserId)->update(['amount' => $RemainingBalance]);  
+			$adminHAmount = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+			if ($adminHAmount) {
+				$newAmount = $adminHAmount->amount - Request::input('amount');
+				DB::table('admin_housing_amount')
+					->where('streek_id', $streek_id)
+					->update(['amount' => $newAmount, 'updated_at' => now()]);
+			}
+
             $LeaveStreek = StreekParticipant::where('streek_id', $streek_id)->where('user_id', Auth::id())->delete();
             $Leavetransactions = DB::table('transactions')->where('streek_id', $streek_id)->where('user_id', Auth::id())->delete();
             // $LeaveAnswers = DB::table('answers')->where('streek_id', $streek_id)->where('user_id', Auth::id())->delete();
