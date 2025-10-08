@@ -131,45 +131,52 @@
                     });
                 } else {
                     // Populate with new users
+                    $('#ms-list-1').hide();
+
+                    // Add "Select All" option
+                    // $usersDropdown.append('<option value="all" class="dynamic_value">Select All</option>');
+
                     $.each(users, function(key, user) {
                         $usersDropdown.append('<option value="' + user.id + '" class="dynamic_value">' +
                             user.username + '</option>');
                     });
                 }
 
-                // Refresh selectpicker to update the UI
-                $usersDropdown.selectpicker('refresh');
             }
 
-            // Function to fetch users for selected streek
-            function fetchStreekUsers(streekId) {
-                $.ajax({
-                    url: 'get-streek-users/' + streekId,
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function(data) {
-                        // Populate users dropdown, fallback to original users if data is empty
-                        populateUsers(data.length ? data : []);
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error fetching users:', error);
-                        // On error, populate with original users
-                        populateUsers(originalUsers);
-                        alert('Error fetching users. Showing default users.');
-                    }
-                });
-            }
+            // Refresh selectpicker to update the UI
+            $usersDropdown.selectpicker('refresh');
+        }
 
-            // On change of streek dropdown
-            $('#streeks').on('change', function() {
-                let streekId = $(this).val();
-                if (streekId) {
-                    fetchStreekUsers(streekId);
-                } else {
-                    // If no streek selected, restore original users
+        // Function to fetch users for selected streek
+        function fetchStreekUsers(streekId) {
+            $.ajax({
+                url: 'get-streek-users/' + streekId,
+                type: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    // Populate users dropdown, fallback to original users if data is empty
+                    populateUsers(data.length ? data : []);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching users:', error);
+                    // On error, populate with original users
                     populateUsers(originalUsers);
+                    alert('Error fetching users. Showing default users.');
                 }
             });
+        }
+
+        // On change of streek dropdown
+        $('#streeks').on('change', function() {
+            let streekId = $(this).val();
+            if (streekId) {
+                fetchStreekUsers(streekId);
+            } else {
+                // If no streek selected, restore original users
+                populateUsers(originalUsers);
+            }
+        });
         });
     </script>
 @stop
