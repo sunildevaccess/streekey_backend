@@ -183,7 +183,7 @@
 							</a>
 						</li>
 						<li class="sub-menu">
-							<a href="javascript:;"  class="{{ in_array($segment1 ,array('payment','wallet','transaction-history','join-streek-transaction-history')) ? 'active' : '' }}" >
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('payment','wallet','transaction-history','join-streek-transaction-history','admin-housing-amount-history')) ? 'active' : '' }}" >
 							<i class="fas fa-wallet"></i>
 							<span>Wallet & Payment Management</span>
 							</a>
@@ -194,22 +194,28 @@
 							</ul>
 							<ul class="sub" style="{{ in_array($segment1 ,array('payment')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment2=='add-new-payment' || ($segment1=='payment' || $segment2=='view-payment' || $segment2=='edit-payment')) class="active" @endif>
-								<a href="{{ route('Payment.index')}}"  >Payment Management</a>
+								<a href="{{ route('Payment.index')}}">Payment Management</a>
 								</li>
 							</ul>
 							<ul class="sub" style="{{ in_array($segment1 ,array('transaction-history')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment2=='add-new-payment' || ($segment1=='transaction-history' || $segment2=='view-payment' || $segment2=='edit-payment')) class="active" @endif>
-								<a href="{{ route('TransactionHistory.index')}}"  >Transactions Management</a>
+								<a href="{{ route('TransactionHistory.index')}}">Transactions Management</a>
 								</li>
 							</ul>
-							<ul class="sub" style="{{ in_array($segment1 ,array('join-streek-transaction-history')) ? 'display:block;' : 'display:none;' }}">
+							<!-- <ul class="sub" style="{{ in_array($segment1 ,array('join-streek-transaction-history')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment2=='add-new-payment' || ($segment1=='join-streek-transaction-history' || $segment2=='view-payment' || $segment2=='edit-payment')) class="active" @endif>
-								<a href="{{ route('TransactionHistory.joinStreek')}}"  >Join Streek Transactions Management</a>
+								<a href="{{ route('TransactionHistory.joinStreek')}}">Join Streek Transactions Management</a>
 								</li>
-							</ul>
+							</ul> -->
 							<ul class="sub" style="{{ in_array($segment1 ,array('withdraw-request')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment1=='withdraw-request') class="active" @endif>
-								<a href="{{ route('payment.withdraw_request')}}"  >Withdraw Request</a>
+								<a href="{{ route('payment.withdraw_request')}}">Withdraw Request</a>
+								</li>
+							</ul>
+
+							<ul class="sub" style="{{ in_array($segment1 ,array('admin-housing-amount-history')) ? 'display:block;' : 'display:none;' }}">
+								<li @if($segment1=='admin-housing-amount-history') class="active" @endif>
+								<a href="{{ route('AdminHAmount.index')}}">Admin Housing Amount Management</a>
 								</li>
 							</ul>
 						</li>

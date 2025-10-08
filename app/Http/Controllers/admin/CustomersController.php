@@ -8,6 +8,8 @@ use App\Model\Games;
 use App\Model\StreekGames;
 use App\Model\EmailTemplate;
 use App\Model\EmailAction;
+use App\Model\AdminHousingAmount;
+
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Response,Session,URL,View,Validator;
 
 /**
@@ -112,8 +114,11 @@ class CustomersController extends BaseController {
 		// echo "</pre>"; 
 		// die;
 
+		$AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
 
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding'));
+		// echo $AdminHousingAmount; die;
+
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','AdminHousingAmount'));
 	}// end index()
 
 	

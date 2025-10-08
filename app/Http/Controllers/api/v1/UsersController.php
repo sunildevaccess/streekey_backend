@@ -30,7 +30,7 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Http\Controllers\Controller;
-
+use App\Model\AdminHousingAmount;
 
 class UsersController extends BaseController {
 
@@ -1685,6 +1685,14 @@ class UsersController extends BaseController {
 			$currentUser->email = $email;
 			$currentUser->mobile_number = $mobile_number;
 			$currentUser->username = $username;
+
+			$obj = new AdminHousingAmount;
+			$obj->user_id = $user_id;
+			$obj->amount = $currentUser->amount;
+			$obj->reason = "Delete Account";
+			$obj->save();
+
+			User::where('id',$user_id)->update(['amount' => 0]);
 			if($currentUser->save()){
 
 				if ($walletAmount > 0) {
@@ -1807,5 +1815,49 @@ class UsersController extends BaseController {
 		]);
 	}
 
+
+	public function referralCodeRequest()
+	{
+		$formData = Request::all();
+		$userExist = User::where('id', $formData['user_id'])->first();
+		$response = array();
+
+		if ($userExist == null) {
+			$validator = Validator::make(
+				$formData,
+				[
+					'user_id' => 'required|integer|exists:users,id',
+					'type'    => 'required|string',
+				]
+			);
+
+			if ($validator->fails()) {
+				return response()->json([
+					'status'  => 'error',
+					'message' => $validator->errors(),
+					'data'    => null,
+				], 422);
+			}
+
+			$referralRequest = new ReferralRequestByUsers();
+			$referralRequest->user_id = $formData['user_id'];
+			$referralRequest->type    = $formData['type'];
+			$referralRequest->save();
+
+			$data = ReferralRequestByUsers::find($referralRequest->id);
+
+			return response()->json([
+				'status'  => 'success',
+				'message' => 'Request sent to Admin.',
+				'data'    => $data,
+			], 200);
+		} else {
+			return response()->json([
+				'status'  => 'error',
+				'message' => 'User Not Found.',
+				'data'    => [],
+			], 200);
+		}
+	}
 
 }// end ApisController class

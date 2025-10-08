@@ -167,6 +167,12 @@
                         <li class="enterkey" value="{{ 100 }}"><span>$100.00</span></li>
                     </ul>
                     {{-- <img src="{{WEBSITE_FRONT_IMG_URL}}PayPal-Logo.png"></button> --}}
+
+                    <!-- <div class="form-group mb-3">
+                        <label style="color:white;">Have an Affiliate Code?</label>
+                        <input type="text" id="affiliate_code" placeholder="Enter your code (optional)" 
+                            class="form-control" style="text-align:center; background:#25282b; color:white; border:0;">
+                    </div> -->
                     <div id="paypal-button-container"></div>
                 </form>
             </div>
@@ -243,7 +249,8 @@
                         data: {
                             'total_amount': order_amount,
                             'status': payment_status,
-                            'transaction_id': payment_id
+                            'transaction_id': payment_id,
+                            // 'affiliate_code': $('#affiliate_code').val()
                         },
                         headers: {
                             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

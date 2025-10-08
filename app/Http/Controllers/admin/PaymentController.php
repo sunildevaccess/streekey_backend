@@ -166,7 +166,9 @@ class PaymentController extends BaseController {
 				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
 			}
 		}
-		$DB->where('reason','!=','Join Streek');
+		// $DB->where('reason','!=','Join Streek');
+
+		$DB->whereNotIn('reason',['Join Streek','Lost Streek','Won Streek']);
 		
 		
 		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';

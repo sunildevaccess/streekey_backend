@@ -91,7 +91,35 @@ function gettransactionDetails($transactionId){
 
 
 
+function getAddedGameCount($streek_id, $type = ""){
+    $Games = StreekGames::where('streek_id',$streek_id)->pluck('game_id');
+		
+    if(!empty($Games)){
+        if($type == "active_games"){
+            $GamesDetails = Games::whereIn('id',$Games)->where('status',2)->orderBy('end_time', 'Asc')->count();    
+        }else{
+            $GamesDetails = Games::whereIn('id',$Games)->orderBy('end_time', 'Asc')->count();
+        }
+    }else{
+        $GamesDetails = 0;
+    }
+    return $GamesDetails;
+}
 
+
+function getstreekParticipantsCounts($streekId){
+    $streekcount = StreekParticipant::where('streek_id',$streekId)->count();
+
+    return $streekcount;
+}
+
+
+
+function getTotalPayouts($streekId){
+    $StreekPayout = StreekPayout::where('streek_id',$streekId)->sum('amount');
+
+    return $StreekPayout;
+}
 
 // function wonStreekHelper()
 // {

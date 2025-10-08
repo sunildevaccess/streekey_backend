@@ -74,12 +74,12 @@ jQuery(document).ready(function() {
         <div class="box-body">
             <div class="box-header with-border pd-custom">
                 <h1 class="box-title">{{ $sectionName }}'s List</h1>
-                <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding}}</h1> 
+                <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding + $AdminHousingAmount}}</h1>
+                <!-- <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
                 <div class="listing-btns">
                     <a href='{{route("$modelName.add")}}' class="btn btn-success btn-small pull-right">
                         {{ trans("Add New ") }}{{ $sectionNameSingular }} </a>
                 </div>
-                
             </div>
             <div class="box-body">
             {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}
