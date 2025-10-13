@@ -22,13 +22,13 @@ jQuery(document).ready(function() {
     <li class="active"> {{ $sectionName }}</li>
 </ol>
 
-<section class="content">
+<section class="content"> 
     <div class="box search-panel ">
 
         <div class="box-body  form-dash-box ">
             {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'row mws-form']) }}
             {{ Form::hidden('display') }}
-            <div class="col-md-2 col-sm-2">
+            <div class="col-md-2 col-sm-2"> 
 
                 <div class="form-group ">
                     {!! Html::decode( Form::label('Select Status', trans("Select Status").'<span class="requireRed">
@@ -60,11 +60,8 @@ jQuery(document).ready(function() {
                     {{ Form::text('mobile_number',((isset($searchVariable['mobile_number'])) ? $searchVariable['mobile_number'] : ''), ['class' => ' form-control','placeholder'=>'Mobile Number']) }}
                 </div>
             </div>
-           
-  
-
+    
     <div class="col-md-3 col-sm-3 paddingtop btn-dash-group">
-
         <button class="btn btn-primary"><i class='fa fa-search '></i> Search</button>
         <a href='{{ route("$modelName.index")}}' class="btn btn-primary"> <i class="fa fa-refresh "></i>
             {{ trans('Clear Search') }}</a>
@@ -77,12 +74,12 @@ jQuery(document).ready(function() {
         <div class="box-body">
             <div class="box-header with-border pd-custom">
                 <h1 class="box-title">{{ $sectionName }}'s List</h1>
-                <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding}}</h1>
+                <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding + $AdminHousingAmount}}</h1>
+                <!-- <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
                 <div class="listing-btns">
                     <a href='{{route("$modelName.add")}}' class="btn btn-success btn-small pull-right">
                         {{ trans("Add New ") }}{{ $sectionNameSingular }} </a>
                 </div>
-                
             </div>
             <div class="box-body">
             {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}
@@ -108,6 +105,20 @@ jQuery(document).ready(function() {
                                 {{
 								link_to_route(
 									"$modelName.index",
+									trans("User ID"),
+									array(
+									'sortBy' => 'user_id',
+									'order' => ($sortBy == 'user_id' && $order == 'desc') ? 'asc' : 'desc',
+									$query_string
+									),
+									array('class' => (($sortBy == 'user_id' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'user_id' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+								)
+							}}
+                            </th>
+                            <th>
+                                {{
+								link_to_route(
+									"$modelName.index",
 									trans("Full Name"),
 									array(
 									'sortBy' => 'fullname',
@@ -115,6 +126,20 @@ jQuery(document).ready(function() {
 									$query_string
 									),
 									array('class' => (($sortBy == 'fullname' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'fullname' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+								)
+							}}
+                            </th>
+                            <th>
+                                {{
+								link_to_route(
+									"$modelName.index",
+									trans("User Name"),
+									array(
+									'sortBy' => 'username',
+									'order' => ($sortBy == 'username' && $order == 'desc') ? 'asc' : 'desc',
+									$query_string
+									),
+									array('class' => (($sortBy == 'username' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'username' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
 								)
 							}}
                             </th>
@@ -176,6 +201,21 @@ jQuery(document).ready(function() {
                             </th>
 
                             <th>
+                                {{
+								link_to_route(
+									"$modelName.index",
+									trans("Last Active"),
+									array(
+									'sortBy' => 'last_active',
+									'order' => ($sortBy == 'last_active' && $order == 'desc') ? 'asc' : 'desc',
+									$query_string
+									),
+									array('class' => (($sortBy == 'last_active' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'last_active' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+								)
+							}}
+                            </th>
+
+                            <th>
                             {{
 								link_to_route(
 									"$modelName.index",
@@ -219,11 +259,14 @@ jQuery(document).ready(function() {
                         @foreach($results as $result)
                         <tr class="items-inner">
                             <td data-th='Name'>{{ $number++ }}</td>
+                            <td data-th="User Id">{{ $result->user_id ?? 'N/A' }}</td>
                             <td data-th='Name'>{{ $result->fullname }}</td>
+                            <td>{{ $result->username }}</td>
                             <td data-th='Email'>{{ $result->email }}</td>
                             <td data-th='Mobile Number'>{{ $result->mobile_number }}</td>
-							<td data-th='Mobile Number'>{{ $result->amount }}</td>
+							<td data-th='Mobile Number'>${{ $result->amount}}</td> 
                             <td data-th='lastlogin'>{{ $result->last_login }}</td>
+                            <td>{{ $result->last_active ? date(Config::get("Reading.date_format"),strtotime($result->last_active))  : 'N/A' }}</td>
                             <td>{{ date(Config::get("Reading.date_format"),strtotime($result->created_at)) }}</td>
                             <td data-th=''>
                                 @if($result->is_active == 1)
@@ -252,15 +295,14 @@ jQuery(document).ready(function() {
 
                                 <a href='{{route("$modelName.delete","$result->id")}}' data-delete="delete"
                                     class="delete_any_item btn btn-danger" title="Delete" data-confirm='Are you sure?'>
-                                    <span class="fas fa-trash-alt   "></span>
+                                    <span class="fas fa-trash-alt   "></span> 
                                 </a>
-                            </td>
+                            </td> 
                         </tr>
-
                         @endforeach
                         @else
                         <tr>
-                            <td colspan="8" class="alignCenterClass"> {{ trans("Record not found.") }}</td>
+                            <td colspan="13" class="alignCenterClass"> {{ trans("Record not found.") }}</td>
                         </tr>
                         @endif
                     </tbody>

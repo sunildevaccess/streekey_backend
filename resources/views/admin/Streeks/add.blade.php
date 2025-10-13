@@ -59,6 +59,17 @@
 							</div>
 						</div>
 					</div>
+					<!-- <div class="form-group <?php echo ($errors->first('entry_coins')?'has-error':''); ?>">
+						<div class="mws-form-row">
+						{!! Html::decode( Form::label('entry_coins', trans("Entry Coins").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::text('entry_coins','', ['class' => 'form-control small','maxlength'=>"10",'oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
+								<div class="error-message help-inline">
+									<?php echo $errors->first('entry_coins'); ?>
+								</div>
+							</div>
+						</div>
+					</div> -->
 					<div class="form-group <?php echo ($errors->first('minimum_users')?'has-error':''); ?>">
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('minimum_users', trans("Minimum Users").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
@@ -66,7 +77,7 @@
 								{{ Form::text('minimum_users','', ['class' => 'form-control small','maxlength'=>"10",'id'=>'minimum_users','oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
 								<div class="error-message help-inline">
 									<?php echo $errors->first('minimum_users'); ?>
-								</div>
+								</div> 
 							</div>
 						</div>
 					</div>
@@ -220,7 +231,13 @@
 							var description = 
 							CKEDITOR.replace('description', {
 							extraAllowedContent: 'div',
-							height: 300
+							height: 300,
+							autoParagraph: false , // Disable automatic <p> wrapping
+							enterMode: CKEDITOR.ENTER_BR, // Insert <br> instead of <p> tags
+							shiftEnterMode: CKEDITOR.ENTER_BR,
+							autoParagraph: false, // Disable automatic paragraph creation
+							allowedContent: true, // Allow all content without modification
+							fillEmptyBlocks: false, // Prevent CKEditor from filling empty blocks with &nbsp;
 							});
 							
 						</script>

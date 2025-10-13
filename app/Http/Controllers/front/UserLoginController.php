@@ -54,7 +54,7 @@ class UserLoginController extends BaseController {
 	
 		Request::replace($this->arrayStripTags(Request::all()));
 		$formData					=	Request::all();
-	  //	echo '<pre>'; print_r($formData); die;
+	  	// echo '<pre>'; print_r($formData); die;
 		 $response	=	array();
 			if(!empty($formData)){
 			Validator::extend('custom_password', function($attribute, $value, $parameters) {
@@ -108,21 +108,27 @@ class UserLoginController extends BaseController {
 					return  Response::json($response); 
 					die;
 			}else {
+				$userUniqueId = generateUniqueUserCode();
 				$obj 					=  new User;
 				$validateString			=  md5(time() . Request::get('email'));
 				$obj->validate_string	=  $validateString;		
 				$obj->first_name 		=  Request::get('first_name');
 				$obj->last_name 		=  Request::get('last_name');	
 				$first_name = Request::get("first_name");
-					$last_name = Request::get("last_name");
-					$fullname = $first_name. " " .$last_name;	
-					$obj->fullname							=  $fullname;
+				$last_name = Request::get("last_name");
+				$fullname = $first_name. " " .$last_name;	
+				$obj->fullname							=  $fullname;
 				$obj->username 			=  Request::get('username');
+
+				// create random user id for users 
+				$obj->user_id 							=  $userUniqueId;
+				
 				$obj->mobile_number 	=  Request::get('mobile_number');
 				$obj->email 			=  Request::get('email');
 				$obj->password          =  Hash::make(Request::get('password'));
 				$obj->is_accept			=  Request::get('checkbox');
-				$obj->is_verified		=  0; 
+				$obj->is_accept			=  Request::get('checkbox');
+				$obj->amount			=  0.00; 
 				$obj->is_active			=  1;
 				$obj->user_role_id		=  CUSTOMER_ROLE_ID;
 				$image = Request::get('image');
@@ -193,7 +199,25 @@ class UserLoginController extends BaseController {
 				$mail			= 	$this->sendMail($email,$full_name,$subject,$messageBody,$settingsEmail);	
 
 
-				 Session::flash('success',trans("We have sent a verification code on your registered email please enter to verify. "));
+
+				// send new user registration info to admin on email 
+				$emailActions2	= 	EmailAction::where('action','=','user_registration_info_to_admin')->get()->toArray();
+				
+				$emailTemplates2	= 	EmailTemplate::where('action','=','user_registration_info_to_admin')->get(array('name','subject','action','body'))->toArray();
+				
+				$adminEmail 		= 	Config::get('Site.admin_email');
+				$cons1 			= 	explode(',',$emailActions2[0]['options']);
+				$constants1 		= 	array();
+				foreach($cons1 as $key1 => $val1){
+					$constants1[] = '{'.$val1.'}';
+				} 
+				$subject1 		= 	$emailTemplates2[0]['subject']; 
+				$rep_Array1			= 	array($full_name,$email); 
+				$messageBody1	= 	str_replace($constants1, $rep_Array1, $emailTemplates2[0]['body']); 
+				$this->sendMail($adminEmail, $full_name, $subject1, $messageBody1, $settingsEmail);
+
+
+				Session::flash('success',trans("We have sent a verification code on your registered email please enter to verify. "));
 
 				$response	=	array(
 					'success' 	=>	'0',

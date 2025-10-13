@@ -40,20 +40,30 @@
 								<td data-th='Category Name' class="txtFntSze">{{ $model->username }}</td>
 							</tr> 
 							<tr>
+								<th width="30%" class="text-right txtFntSze">User ID</th>
+								<td data-th='User Id' class="txtFntSze">{{ $model->user_id ?? "N/A"}}</td>
+							</tr>
+							<tr>
 								<th  width="30%" class="text-right txtFntSze">Mobile Number</th>
 								<td data-th='Category Name' class="txtFntSze">{{ $model->mobile_number }}</td>
 							</tr>
-							<tr>
+							<tr> 
 								<th  width="30%" class="text-right txtFntSze">Image</th>
 								<td data-th='Category Name' class="txtFntSze">
-									@if($model->image != "")	
-										<img height="50" width="50" src="{{$model->image }}" />
+									@if($model->image != "")
+										<img height="50" width="50" src="{{ AVATAR_IMAGE_URL.$model->image }}" />
+										@else 
+										<img height="50" width="50" src="{{ asset('/public/avatar_images/av05@2x.png') }}" />
 									@endif
 								</td>
 							</tr>
 							<tr>
 								<th  width="30%" class="text-right txtFntSze">Last login</th>
-								<td data-th='Category Name' class="txtFntSze">{{$model->last_login}}</td>
+								<td data-th='Category Name' class="txtFntSze">{{ date(Config::get("Reading.date_format"),strtotime($model->created_at))}}</td>
+							</tr>
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Last Active</th>
+								<td data-th='Category Name' class="txtFntSze">{{ $model->last_active ?? 'N/A'}} ({{ $model->last_active_on ?? 'N/A' }})</td>
 							</tr>
 							<tr>
 								<th  width="30%" class="text-right txtFntSze">Registered On</th>
@@ -62,7 +72,7 @@
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Status</th>
 								<td data-th='Status' class="txtFntSze">
-									@if($model->is_active	==1)
+									@if($model->is_active==1)
 									<span class="label label-success" >{{ trans("Activated") }}</span>
 									@else
 									<span class="label label-warning" >{{ trans("Deactivated") }}</span>
@@ -73,9 +83,9 @@
 								<th  width="30%" class="text-right txtFntSze">Amount Balance:</th>
 								<td data-th='Category Name' class="txtFntSze">
 									@if(!empty($model->amount))
-									{{$model->amount}}
+									${{$model->amount}}
 									@else
-									0
+									$0.00
 									@endif
 								</td>
 							</tr>
@@ -83,9 +93,9 @@
 								<th  width="30%" class="text-right txtFntSze">Total Amount Won:</th>
 								<td data-th='Category Name' class="txtFntSze">
 								@if(!empty($won_amount))
-									{{$won_amount}}
+									${{ number_format($won_amount, 2) }}
 									@else
-									0
+									$0.00
 									@endif
 								</td>
 							</tr>
@@ -93,9 +103,9 @@
 								<th  width="30%" class="text-right txtFntSze">Total Amount Invested:</th>
 								<td data-th='Category Name' class="txtFntSze">
 									@if(!empty($UserInvestAmount))
-									{{$UserInvestAmount}}
+									${{$UserInvestAmount}}
 									@else
-									0
+									$0.00
 									@endif
 								</td>
 							</tr>
@@ -133,14 +143,20 @@
                         <td>{{ $number++ }}</td>
                         <td>{{$streek->streek_id}}</td>
                         <td>{{$streek->name}}</td>
-                        <td><img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streek->image }}" /></td>
+                        <td> 
+							@if($streek->image != "")
+							<img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streek->image }}" />
+							@else 
+							<img height="50" width="50" src="{{WEBSITE_FRONT_IMG_URL.'logo.png' }}" />
+							@endif
+						</td>
 						  <td>{{streek_status[$streek->status]}}</td>
                         <td><a href='{{route("Users.detailActiveStreeks","$streek->streek_id")}}' class="btn btn-info" title="View"> <span class="fa fa-eye"> </span></a> </td>
                      </tr>
 					 @endforeach
 					 @else
 							<tr>
-								<td colspan="8" class="alignCenterClass"> {{ trans("Record not found.") }}</td>
+								<td colspan="8" class="alignCenterClass text-center" > {{ trans("Record not found.") }}</td>
 							</tr>
 						@endif 
 
@@ -177,7 +193,13 @@
                         <td>{{$number++}}</td>
                         <td>{{$streek->streek_id}}</td>
                         <td>{{$streek->name}}</td>
-                        <td><img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streek->image }}" /></td>
+                        <td>
+							@if($streek->image != "")
+							<img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streek->image }}" />
+							@else 
+							<img height="50" width="50" src="{{WEBSITE_FRONT_IMG_URL.'logo.png' }}" />
+							@endif
+						</td>
 						<td>{{streek_status[$streek->status]}}</td>
                         <td><a href='{{route("Users.detailHistoryStreeks","$streek->streek_id")}}' class="btn btn-info" title="View"> <span class="fa fa-eye"> </span></a> </td>
                      </tr>

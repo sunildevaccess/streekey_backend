@@ -128,6 +128,42 @@
 							
 						</script> --}}
 					</div>	
+					<div class="form-group <?php echo ($errors->first('option_one_image')?'has-error':''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_one_image', trans("Option One Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_one_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_one_image"]) }}
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+									</p>
+									<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+									</p>
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_one_image'); ?>
+								</div>
+							</div>
+						</div>
+					</div> 
+					<div class="form-group <?php echo ($errors->first('option_two_image')?'has-error':''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_two_image', trans("Option Two Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_two_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_two_image"]) }}
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+									</p>
+									<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+									</p>
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_two_image'); ?>
+								</div>
+							</div>
+						</div>
+					</div> 
 				</div>
 			</div>
 			<div class="mws-button-row">

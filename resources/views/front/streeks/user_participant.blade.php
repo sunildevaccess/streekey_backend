@@ -41,7 +41,7 @@
 						?>
 					@if (!$streek_games->isEmpty())
 						@foreach ($streek_games as  $streek_game)
-							<div class="questions-b-box set_{{ $streek_game->id }}">
+							<div class="questions-b-box set_{{ $streek_game->id }}"> 
 								<span class="questions-blog"><b>Q-{{ $i }}.</b> {{ $streek_game->question }}
 								<i class="fas fa-info-circle fa-1x" title="{{ $streek_game->hint }}"></i>
 								</span>

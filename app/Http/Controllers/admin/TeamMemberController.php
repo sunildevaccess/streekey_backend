@@ -118,7 +118,7 @@ class TeamMemberController extends BaseController {
 				Request::all(),
 				array(
 					'name' 			=> 'required',
-					'designation' 			=> 'required',
+					'designation' 		=> 'required',
 					'image' 			=> 'required|mimes:jpeg,jpg,png,gif',
 					
 				),
@@ -127,7 +127,7 @@ class TeamMemberController extends BaseController {
 				)
 			);
 			if ($validator->fails()){
-				return Redirect::back()->withErrors($validator)->withInput();
+				return Redirect::back()->withErrors($validator)->withInput(); 
 			}else{ 
 				$obj 									= new TeamMember;
 				$obj->name   		= Request::get('name');

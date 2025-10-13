@@ -60,6 +60,33 @@
 								<td data-th='Conditions' class="txtFntSze">{!! $model->hint !!}</td>
 							</tr>
 							<tr>
+								<th width="30%" class="text-right txtFntSze">Option One Images</th>
+								<td data-th='Option One Images'>
+									<img src="{{GAME_OPTION_IMAGE_URL . $model->option_one_image}}" alt="" srcset="" height="40px" width="50px">
+								</td>
+							</tr>
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Option Two Images</th>
+								<td data-th='Option One Images'>
+									<img src="{{GAME_OPTION_IMAGE_URL . $model->option_two_image}}" alt="" srcset="" height="40px" width="50px">
+								</td>
+							</tr>
+							<?php
+							// echo "<pre>"; print_r($streeks); 
+
+							// foreach ($streeks as $key => $value) {
+							// 	# code...
+							// 	echo $value->name; 
+							// }
+							// die;
+							?>
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Game Assign In Streeks</th>
+								@foreach($streeks as $key => $value)
+								<td class="txtFntSze">{{ $value->name }} , </td>
+								@endforeach
+							</tr>
+							<tr>
 								<th  width="30%" class="text-right txtFntSze">Registered On</th>
 								<td data-th='Category Name' class="txtFntSze">{{ date(Config::get("Reading.date_format"),strtotime($model->created_at)) }}</td>
 							</tr>

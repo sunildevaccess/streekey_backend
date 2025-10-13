@@ -55,7 +55,7 @@
 									<ul class="header-info-icon">
 										<?php $image = Auth::user()->image;
 											if(empty($image)){
-												$image = AVATAR_IMAGE_URL.'default-avatar.jpeg';
+												$image = AVATAR_IMAGE_URL.'default-avatar.png';
 											}else{
 												$image = AVATAR_IMAGE_URL.$image;
 											}
@@ -82,7 +82,7 @@
 										
 										<li class="comm-bg-circle notifiy-btn"><a><i class="ri-notification-line"></i>
 											@if($notificationCount > 0)
-											<small class="notification-icon">{{$notificationCount}}</small>
+											<small class="notification-icon">{{$notificationCount}}</small> 
 											@endif
 											</a>
 										</li>
@@ -368,9 +368,9 @@
 		messagingSenderId: "1075701674227",
 		appId: "1:1075701674227:web:99e227ec0efd9fa7af4786",
 		measurementId: "G-N2T2MDVTY9"
-    };
+    }; 
       
-    firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig); 
     const messaging = firebase.messaging();
   
     function initFirebaseMessagingRegistration() {

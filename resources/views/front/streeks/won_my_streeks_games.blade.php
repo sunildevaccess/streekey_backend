@@ -19,13 +19,21 @@
 					@else
 					<img src="{{WEBSITE_FRONT_IMG_URL}}logo.png">
 					@endif
-				</figure>
+				</figure> 
                   <figcaption>
                      <h3>{{$streek_detail->name}}</h3>
                   </figcaption>
                </div>
                <div class="user-name-blog-R">
-                  <figure><img src="{{AVATAR_IMAGE_URL.Auth::user()->image}}"></figure>
+
+			   <?php $image = Auth::user()->image;
+                if(empty($image)){
+                  $image = AVATAR_IMAGE_URL.'default-avatar.png';
+               }else{
+                  $image = AVATAR_IMAGE_URL.$image; 
+               }
+                ?> 
+                  <figure><img src="{{$image}}"></figure>
                   <figcaption>
                      <h3><a>{{Auth::user()->username}}</a></h3>
                   </figcaption>

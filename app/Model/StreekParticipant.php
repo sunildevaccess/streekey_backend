@@ -23,4 +23,8 @@ class StreekParticipant extends Eloquent  {
 	// 	}
 	// }
 
+	public function getUsers(){
+		return $this->belongsTo(User::class, 'user_id','id')->select('id', 'first_name','last_name','fullname','username','email','image');
+	}
+
 }// end VehicleType class

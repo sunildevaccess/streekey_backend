@@ -70,11 +70,23 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 							</div>
 						</div>
 					</div> 
+
+					<!-- <div class="form-group <?php echo ($errors->first('entry_coins')?'has-error':''); ?>">
+						<div class="mws-form-row">
+						{!! Html::decode( Form::label('entry_coins', trans("Entry Coins").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::text('entry_coins',$model->entry_coins, ['class' => 'form-control small','maxlength'=>"10",'oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
+								<div class="error-message help-inline">
+									<?php echo $errors->first('entry_coins'); ?>
+								</div>
+							</div>
+						</div>
+					</div> -->
 					<div class="form-group <?php echo ($errors->first('minimum_users')?'has-error':''); ?>">
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('minimum_users', trans("Minimum Users").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
 							<div class="mws-form-item">
-								{{ Form::text('minimum_users',$model->minimum_users, ['class' => 'form-control small','oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
+								{{ Form::text('minimum_users',$model->minimum_users, ['class' => 'form-control small','maxlength'=>"10",'oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
 								<div class="error-message help-inline">
 									<?php echo $errors->first('minimum_users'); ?>
 								</div>
@@ -85,7 +97,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('maximum_users', trans("Maximum Users").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
 							<div class="mws-form-item">
-								{{ Form::text('maximum_users',$model->maximum_users, ['id'=>'maximum_users','class' => 'form-control small','oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
+								{{ Form::text('maximum_users',$model->maximum_users, ['id'=>'maximum_users','maxlength'=>"10",'class' => 'form-control small','oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
 								<div class="error-message help-inline">
 									<?php echo $errors->first('maximum_users'); ?>
 								</div>
@@ -336,10 +348,14 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 							</span>
 						</div>
 						<script>
-							var description = 
-							CKEDITOR.replace('description', {
-							extraAllowedContent: 'div',
-							height: 300
+							  var description = CKEDITOR.replace('description', {
+								extraAllowedContent: 'div',
+								height: 300,
+								enterMode: CKEDITOR.ENTER_BR, // No <p> tags, use <br> instead
+								shiftEnterMode: CKEDITOR.ENTER_BR, 
+								autoParagraph: false, // Disable auto-paragraph creation
+								fillEmptyBlocks: false, // Avoid auto-filling empty blocks with &nbsp;
+								allowedContent: true // Retain all HTML formatting as entered
 							});
 							
 						</script>
@@ -436,7 +452,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 							</tr>
 						</thead>
 						<?php  $number  =  1;  ?> 
-							@foreach ($allgames as $game )		
+							@foreach ($allgames as $game )		  
 							<tr class="items-inner">
 								<td>{{$number++}}</td>
 								{{-- <td data-th='Email'>{{ substr($game->question,0,50) }}</td> --}}
@@ -470,7 +486,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
       </div>
       <div class="modal-body">
        <div class="box-body">
-			{{ Form::open(['role' => 'form','url' => '','class' => 'mws-form','id'=>'addGameform','files' => true,"autocomplete"=>"off"]) }}
+			{{ Form::open(['role' => 'form','url' => '','class' => 'mws-form','id'=>'addGameform','files' => true,"autocomplete"=>"off",'enctype'=>'multipart/form-data']) }}
 			<div class="row">
 				<div class="col-md-12">	
 				
@@ -563,10 +579,47 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 							
 						</script> --}}
 					</div>	
+
+					<div class="form-group <?php echo ($errors->first('option_one_image') ? 'has-error' : ''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_one_image', trans("Option One Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_one_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_one_image"]) }}
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_one_image'); ?>
+								</div>
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+								</p>
+								<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+								</p>
+							</div>
+						</div>
+					</div>
+					<div class="form-group <?php echo ($errors->first('option_two_image') ? 'has-error' : ''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_two_image', trans("Option Two Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_two_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_two_image"]) }}
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_two_image'); ?>
+								</div>
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+								</p>
+								<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+								</p>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 			<div class="mws-button-row">
-				<input type="button" value="{{ trans('Save') }}" onclick="storeGame();" class="btn btn-danger">
+				<input type="button" value="{{ trans('Save') }}" onclick="storeGame();" class="btn btn-danger storeGame">
 				
 			</div>
 			{{ Form::close() }} 
@@ -715,11 +768,19 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
    	function storeGame(){
 		$('.help-inline').removeClass('error');
 		$('.help-inline').html('');
-		var dataString = $("#addGameform").serialize();
+		var saveButton = $(".storeGame");  
+		saveButton.prop('disabled', true);
+		// var dataString = $("#addGameform").serialize(); 
+
+		var form = document.getElementById("addGameform");
+		var formData = new FormData(form);
+		
 		$.ajax({
-			url: '{{ url("admin/games/store-new-game") }}',
+			url: '{{ url("admin/games/store-new-game") }}', 
 			type:'post',
-			data: dataString,
+			data: formData,
+			contentType: false,
+			processData: false,
 			headers: {
 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 			},
@@ -734,6 +795,8 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 						$("input[name = "+index+"]").next().html(html);
 					
 					});
+
+					saveButton.prop('disabled', false);
 				}else{
 					 myArr = JSON.parse(r);
 					
@@ -750,6 +813,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 
 				}
 			}
+			
 		});
 	
 	}
@@ -860,7 +924,7 @@ function editgametime(game_id,streek_id,start_time,end_time,number_of_contest,ad
 			$('#game_id').val(game_id);
 			$('#streek_id').val(streek_id);
 			$('#start_time_game').val(start_time);
-			$('#end_time_game').val(end_time);
+			$('#end_time_game').val(end_time); 
 			$('#number_of').val(number_of_contest);
 
 			$("#editGamemodel").modal('show');
@@ -903,14 +967,14 @@ function editgametime(game_id,streek_id,start_time,end_time,number_of_contest,ad
 	 
       //$("#loader_img").show();
       $.ajax({
-			url: '{{ url("admin/games/change-time") }}',
-			type:'post',
-			data: dataString,
+			url: '{{ url("admin/games/change-time") }}', 
+			type:'post', 
+			data: dataString, 
 			headers: {
 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 			},
             success:function(r){
-            
+             
             error_array    =  JSON.stringify(r);
             data        =  JSON.parse(error_array);
 
@@ -950,7 +1014,7 @@ function editgametime(game_id,streek_id,start_time,end_time,number_of_contest,ad
        <div class="box-body">
 			{{ Form::open(['role' => 'form','url' => '','class' => 'mws-form','id'=>'editGameform','files' => true,"autocomplete"=>"off"]) }}
 			<div class="row">
-				<div class="col-md-6">	
+				<div class="col-md-6">	 
 					<div class="form-group <?php echo ($errors->first('start_time')?'has-error':''); ?>">
 						<div class="mws-form-row " >
 							{{ Form::hidden('game_id','',  ['class' => 'form-control','id'=>'game_id']) }}

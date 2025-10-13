@@ -1,110 +1,110 @@
-
 @extends('admin.layouts.default')
 
 @section('content')
 <!-- //market-->
-        <div class="market-updates">
-        	
-			<a href="{{ route('Users.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-1">
-						<div class="col-md-4 market-update-right">
-							<i class="fa fa-users" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Users</h4>
-							<h3>{{$totalCustomers}}</h3>
-							<p>Other hand, we denounce</p>
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+<div class="market-updates">
+
+	<a href="{{ route('Users.index')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-1">
+				<div class="col-md-4 market-update-right">
+					<i class="fa fa-users"></i>
 				</div>
-			</a>
-			<a href="{{ route('Games.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-3">
-						<div class="col-md-4 market-update-right">
-							<i class="fas fa-gamepad" style="font-size: 3em;color: #fff;text-align: left;" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Games</h4>
-							<h3>{{$totalGames}}</h3>
-							<p>Other hand, we denounce</p>
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Users</h4>
+					<h3>{{$totalCustomers}}</h3>
 				</div>
-			</a>
-			<a href="{{ route('Streeks.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-1">
-						<div class="col-md-4 market-update-right">
-							<i class="fa fa-gift" style="font-size: 3em;color: #fff;text-align: left;" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Streeks</h4>
-							<h3>{{$totalStreeks}}</h3>
-							<p>Other hand, we denounce</p>
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+	<a href="{{ route('Games.index')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-3">
+				<div class="col-md-4 market-update-right">
+					<i class="fas fa-gamepad" style="font-size: 3em;color: #fff;text-align: left;"></i>
 				</div>
-			</a>
-		   <div class="clearfix"> </div>
-		</div>	
-		<div class="market-updates">
-        	
-			<a href="{{ route('Users.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-1">
-						<div class="col-md-4 market-update-right">
-							<i class="fa fa-users" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Wallet Balance</h4>
-							<h3>{{$total_wallet_amount}}</h3>
-							<!-- <p>Other hand, we denounce</p> -->
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Games</h4>
+					<h3>{{$totalGames}}</h3>
 				</div>
-			</a>
-			<a href="{{ route('Games.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-3">
-						<div class="col-md-4 market-update-right">
-							<i class="fas fa-gamepad" style="font-size: 3em;color: #fff;text-align: left;" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Credit Payment</h4>
-							<h3>{{$total_credit_amount}}</h3>
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+	<a href="{{ route('Streeks.activeStreeks')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-2">
+				<div class="col-md-4 market-update-right">
+					<i class="fa fa-gift" style="font-size: 3em;color: #fff;text-align: left;"></i>
 				</div>
-			</a>
-			<a href="{{ route('Streeks.index')}}"  >
-				<div class="col-md-4 market-update-gd">
-					<div class="market-update-block clr-block-1">
-						<div class="col-md-4 market-update-right">
-							<i class="fa fa-gift" style="font-size: 3em;color: #fff;text-align: left;" ></i>
-						</div>
-						<div class="col-md-8 market-update-left">
-						<h4>Total Transaction</h4>
-							<h3>{{$total_transaction}}</h3>
-						</div>
-					  <div class="clearfix"> </div>
-					</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Active Streeks</h4>
+					<!-- <h3>{{$totalStreeks}}</h3> -->
+					<h3>{{ $totalActiveStreek }}</h3>
 				</div>
-			</a>
-		   <div class="clearfix"> </div>
-		</div>	
-		<!-- //market-->
-		<div class="row">
-			<div class="panel-body">
-				<div class="col-md-12 w3ls-graph">
-					<!--agileinfo-grap-->
-						<!-- <div class="agileinfo-grap">
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+	<div class="clearfix"> </div>
+</div>
+<div class="market-updates">
+	<a href="{{ route('Streeks.publishStreeks')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-4">
+				<div class="col-md-4 market-update-right">
+					<i class="fa fa-gift" style="font-size: 3em;color: #fff;text-align: left;"></i>
+				</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Publish Streeks</h4>
+					<!-- <h3>{{$totalStreeks}}</h3> -->
+					<h3>{{ $totalPublishStreek }}</h3>
+				</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+
+	<a href="{{ route('Streeks.PayoutComplete')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-6">
+				<div class="col-md-4 market-update-right">
+					<i class="fa fa-gift" style="font-size: 3em;color: #fff;text-align: left;"></i>
+				</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Complete Streeks</h4>
+					<!-- <h3>{{$totalStreeks}}</h3> -->
+					<h3>{{ $totalPaymentCompleteStreek }}</h3>
+				</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+	<a href="{{ route('Wallet.index')}}">
+		<div class="col-md-4 market-update-gd">
+			<div class="market-update-block clr-block-5">
+				<div class="col-md-4 market-update-right">
+					<i class="fas fa-dollar-sign" style="font-size: 3em;color: #fff;text-align: left;"></i>
+				</div>
+				<div class="col-md-8 market-update-left">
+					<h4>Total Wallet Balance</h4>
+					<!-- <h3>{{$total_wallet_amount}}</h3> -->
+					<h3>{{ $total_holding }}</h3>
+					<!-- <p>Other hand, we denounce</p> -->
+				</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+	</a>
+	<div class="clearfix"> </div>
+</div>
+<!-- //market-->
+<div class="row">
+	<div class="panel-body">
+		<div class="col-md-12 w3ls-graph">
+			<!--agileinfo-grap-->
+			<!-- <div class="agileinfo-grap">
 							<div class="agileits-box">
 								<header class="agileits-box-header clearfix">
 									<h3>Visitor Statistics</h3>
@@ -120,48 +120,46 @@
 						</div> -->
 
 
-						<div class="floatcharts_w3layouts_top">
-							<header class="agileits-box-header clearfix">
-										<h3>Users Statistics</h3>
-										
-							</header>
-							<div class="floatcharts_w3layouts_bottom">
-								<div id="graph6"></div>
-								<script>
-	
-									let allUsers = ' <?= $allUsers ?>';
-								// Use Morris.Bar
-							
-								Morris.Bar({
-								element: 'graph6',
-								data: JSON.parse(allUsers),
-								xkey: 'month',
-								ykeys: ['customer','games','streeks'],
-								labels: ['customer','games','streeks'],
-								
-								barColors: function (row, series, type) {
-									if (type === 'bar') {
+			<div class="floatcharts_w3layouts_top">
+				<header class="agileits-box-header clearfix">
+					<h3>Users Statistics</h3>
+
+				</header>
+				<div class="floatcharts_w3layouts_bottom">
+					<div id="graph6"></div>
+					<script>
+						let allUsers = ' <?= $allUsers ?>';
+						// Use Morris.Bar
+
+						Morris.Bar({
+							element: 'graph6',
+							data: JSON.parse(allUsers),
+							xkey: 'month',
+							ykeys: ['customer', 'games', 'streeks'],
+							labels: ['customer', 'games', 'streeks'],
+
+							barColors: function(row, series, type) {
+								if (type === 'bar') {
 									var red = Math.ceil(255 * row.y / this.ymax);
 									return 'rgb(' + red + ',0,0)';
-									}
-									else {
+								} else {
 									return '#000';
-									}
 								}
-								});
-								</script>
-	
-							</div>
-						</div>
-	<!--//agileinfo-grap-->
+							}
+						});
+					</script>
 
 				</div>
 			</div>
+			<!--//agileinfo-grap-->
+
 		</div>
-		<div class="agil-info-calendar">
-		
-			<!-- tasks -->
-			<!-- <div class="agile-last-grids">
+	</div>
+</div>
+<div class="agil-info-calendar">
+
+	<!-- tasks -->
+	<!-- <div class="agile-last-grids">
 				<div class="col-md-4 agile-last-left">
 					<div class="agile-last-grid">
 						<div class="area-grids-heading">
@@ -250,7 +248,7 @@
 				</div>
 				<div class="clearfix"> </div>
 			</div> -->
-		</div>
-		<!-- //tasks -->
+</div>
+<!-- //tasks -->
 
-        @endsection
+@endsection
