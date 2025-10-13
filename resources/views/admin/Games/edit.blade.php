@@ -12,14 +12,13 @@
 		<li class="active">Edit {{ $sectionNameSingular }}</li>
 	</ol>
 </section>
-
 <br>
 <section class="content"> 
 	<div class="box">
 		<div class="box-body">
 			{{ Form::open(['role' => 'form','url' =>  route("$modelName.edit",$model->id),'class' => 'mws-form', 'files' => true,"autocomplete"=>"off"]) }}
 			<div class="row">
-				<div class="col-md-6">	
+				<div class="col-md-6">	 
 					<!-- <div class="form-group <?php echo ($errors->first('name')?'has-error':''); ?>">
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('name', trans("Name").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
@@ -138,7 +137,7 @@
 										<?php echo $errors->first('end_time'); ?>
 									</div>
 								</div>
-							</div>
+							</div> 
 						</div>
 						
 					@endif
@@ -161,6 +160,51 @@
 							
 						</script> --}}
 					</div>	
+
+					<div class="form-group <?php echo ($errors->first('option_one_image')?'has-error':''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_one_image', trans("Option One Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_one_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_one_image"]) }}
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+									</p>
+									<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+									</p>
+									@if($model->option_one_image != "")	
+										<br />
+										<img height="50" width="50" src="{{ GAME_OPTION_IMAGE_URL .$model->option_one_image }}" />
+									@endif
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_one_image'); ?>
+								</div>
+							</div>
+						</div>
+					</div> 
+					<div class="form-group <?php echo ($errors->first('option_two_image')?'has-error':''); ?>">
+						<div class="mws-form-row">
+
+							{!! HTML::decode( Form::label('option_two_image', trans("Option Two Image").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+							<div class="mws-form-item">
+								{{ Form::file('option_two_image', ['class' => '' ,'accept'=>"image/*" ,'data-type'=>'image','id'=>"option_two_image"]) }}
+								<p id="error1" style="display:none; color:#FF0000;">
+									Invalid Image Format! Image Format Must Be JPG, JPEG OR PNG .
+									</p>
+									<p id="error2" style="display:none; color:#FF0000;">
+									Maximum File Size Limit is 10MB.
+									</p>
+									@if($model->option_two_image != "")	
+										<br />
+										<img height="50" width="50" src="{{ GAME_OPTION_IMAGE_URL .$model->option_two_image }}" />
+									@endif
+								<div class="error-message help-inline">
+									<?php echo $errors->first('option_two_image'); ?>
+								</div>
+							</div>
+						</div>
+					</div> 	
 				</div>
 			</div>
 			<div class="mws-button-row">

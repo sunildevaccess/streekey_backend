@@ -44,9 +44,9 @@
 		    
 			<div class="box-header with-border pd-custom">
 				<h1 class="box-title">{{ $sectionName }}'s List</h1>
-				<div class="listing-btns">
+				<!-- <div class="listing-btns">
 					<a href="{{URL::to('admin/email-manager/add-template')}}" class="btn btn-success btn-small  pull-right">{{ trans("Add Email Template") }} </a>
-				</div>
+				</div> -->
 			</div>
 			<div class="box-body">
                     {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}

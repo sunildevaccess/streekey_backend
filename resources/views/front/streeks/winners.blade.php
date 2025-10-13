@@ -9,7 +9,14 @@
                         @foreach ($winners as $winner)
                             <div class="col-md-6">
                                 <div class="participants-box" style="pointer-events: none;">
-                                    <figure><img src="{{AVATAR_IMAGE_URL.$winner->image }}"></figure>
+                                <?php $image = $winner->image;
+                                    if(empty($image)){
+                                        $image = AVATAR_IMAGE_URL.'default-avatar.png';
+                                    }else{
+                                        $image = AVATAR_IMAGE_URL.$image; 
+                                    }
+                                ?> 
+                                    <figure><img src="{{$image }}"></figure>
                                     <figcaption>
                                         <h3><a>{{ $winner->username }}(${{number_format($winner->won_amount,2)}})</a></h3>
                                     </figcaption>

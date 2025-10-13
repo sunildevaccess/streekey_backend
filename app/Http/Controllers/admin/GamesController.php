@@ -9,6 +9,7 @@ use App\Model\StreekGames;
 use App\Model\EmailTemplate;
 use App\Model\EmailAction;
 use App\Model\Answers;
+use App\Model\OptionChooseByUsers;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 /**
  * GamesController Controller
@@ -33,7 +34,7 @@ class GamesController extends BaseController{
      *
      * @return view page.
      */
-    public function index(){
+    public function index(){ 
         $DB = Games::query();
         $searchVariable = array();
         $inputGet = Request::all();
@@ -61,9 +62,10 @@ class GamesController extends BaseController{
                     if ($fieldName == "id") {
                         $DB->where("games.id", 'like', '%' . $fieldValue . '%');
                     }
-                    if ($fieldName == "is_active"){
-                        $DB->where("games.is_active", $fieldValue);
+                    if ($fieldName == "status"){
+                        $DB->where("games.status", $fieldValue);
                     }
+
                 }
                 $searchVariable = array_merge($searchVariable, array(
                     $fieldName => $fieldValue
@@ -90,6 +92,8 @@ class GamesController extends BaseController{
 
             $game_names = Games::where("is_deleted", 0)->pluck('question')->toArray();
             $game_names = implode(', ', $game_names);
+
+            // echo "<pre>"; print_r($results->toArray()); die;
         return View::make("admin.$this->model.index", compact('results', 'searchVariable', 'sortBy', 'order', 'query_string', 'StreekStatus','game_names'));
     } // end index()
     
@@ -126,7 +130,8 @@ class GamesController extends BaseController{
                 'end_time' => 'required',
                 // 'answer' 			=> 'required',
                 'hint' 	=> 'max:39',
-                
+                'option_one_image' => 'nullable|image|max:2048',
+                'option_two_image' => 'nullable|image|max:2048'
             ) , array(
                 "first_name.required" => trans("The name field is required.") ,
                 "start_time.required" => trans("The game release time field is required.") ,
@@ -149,6 +154,25 @@ class GamesController extends BaseController{
                 $obj->is_active = 1;
                 $obj->status = 0;
                 $obj->is_deleted = 0;
+
+
+                if (Request::hasFile('option_one_image')) {
+					$extension 	=	 Request::file('option_one_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_one_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_one_image')->move($folderPath, $fileName)) {
+						$obj->option_one_image	=	 $fileName;
+					}
+				}
+
+                if (Request::hasFile('option_two_image')) {
+					$extension 	=	 Request::file('option_two_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_two_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_two_image')->move($folderPath, $fileName)) {
+						$obj->option_two_image	=	 $fileName; 
+					}
+				}
                 $obj->save();
                 Session::flash('success', trans($this->sectionNameSingular . " has been added successfully"));
                 return Redirect::route($this->model . ".index");
@@ -170,25 +194,31 @@ class GamesController extends BaseController{
             $streek_id = DB::table('streeks_games')->where('game_id', $game_id)->pluck('streek_id')->first();
             $streeks = DB::table('streeks')->where('id', $streek_id)->first();
             //SEND NOTIFICATIONS
-            $joined_users = StreekParticipant::where('streek_id', $streeks->id)->pluck('user_id');
-            $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
-                                    ->where('is_verified', 1)
-                                    ->where('device_token', '!=', null)
-                                    ->whereIn('id', $joined_users)->pluck('device_token');
-            $image = $streeks->image;
-            $noti_message = 'A New Game has been released!!! '.$game->question.' for '. $streeks->name.' Streek has been released.  Please login in NOW and make your selections!';
-
-            $data = array(
-                'title' => 'Game has been released',
-                'body' => $noti_message,
-                "image" => $image,
-                'merchant' => 'yes'
-            );
-            $this->send_push_notification($streek_users_tokens, 'web', $data);
-
-            //SAVE NOTIFICATIONS HISTORY
-            foreach ($joined_users as $user_id) {
-                $this->send_notification_History($user_id, $data, $streek_id = "", $game_id = "", $noti_message, $image);
+            if($streeks){
+                $joined_users = StreekParticipant::where('streek_id', $streeks->id)->pluck('user_id');
+                $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
+                                        ->where('is_verified', 1)
+                                        ->where('device_token', '!=', null)
+                                        ->whereIn('id', $joined_users)->pluck('device_token');
+                $image = $streeks->image;
+                $noti_message = 'A New Game has been released!!! '.$game->question.' for '. $streeks->name.' Streek has been released.  Please login in NOW and make your selections!';
+    
+                $data = array(
+                    'title' => 'Game has been released',
+                    'body' => $noti_message,
+                    "image" => $image,
+                    'merchant' => 'yes'
+                );
+                // $this->send_push_notification($streek_users_tokens, 'web', $data);
+                // sendPushNotification($streek_users_tokens, 'web', $data);
+     
+                //SAVE NOTIFICATIONS HISTORY
+                foreach ($joined_users as $user_id) {
+                    $this->send_notification_History($user_id, $data, $streek_id = "", $game_id = "", $noti_message, $image);
+                }
+            } else {
+                // Optionally log the issue or handle gracefully
+                \Log::warning("No streek assigned to game ID {$game_id}");
             }
 
         }
@@ -215,21 +245,24 @@ class GamesController extends BaseController{
                                     ->where('is_verified', 1)
                                     ->where('device_token', '!=', null)
                                     ->whereIn('id', $joined_user)->pluck('device_token');
-        $image = $streeks->image;
+        $image = $streeks->image ?? "";
         $noti_message = $game->question . ' Game of ' . $streeks->name . ' Streek has just started. Please follow the immersive experience live on your TV!'; 
         $data = array(
             'title' => 'Game has been started',
             'body' => $noti_message,
             "image" => $image,
-            'merchant' => 'yes'
+            'merchant' => 'yes' 
         );
-        $this->send_push_notification($streek_users_tokens, 'web', $data);
+        // $this->send_push_notification($streek_users_tokens, 'web', $data);
+        sendPushNotification($streek_users_tokens, 'web', $data);
 
-        foreach ($joined_user as $user_id){
-            $this->send_notification_History($user_id, $data, $current_streek_id = "", $current_game_id = "", $noti_message, $image);
+        $streekjoinUsers = StreekParticipant::where('streek_id', $streek_id)->get();
+
+        foreach ($streekjoinUsers as $user_id){
+            $this->send_notification_History($user_id->user_id, $data, $current_streek_id = "", $current_game_id = "", $noti_message, $image);
             ;
-            if($status == 2 && !empty($streek_id)){
-                $user_game_answer = Answers::where('streek_id',$streek_id)->where('user_id',$user_id)->where('game_id',$game_id)->first();
+            if($status == 2 && !empty($streek_id) && $user_id->knockout_status != 2){
+                $user_game_answer = Answers::where('streek_id',$streek_id)->where('user_id',$user_id->user_id)->where('game_id',$game_id)->first();
 
                 if(empty($user_game_answer)){
 
@@ -253,11 +286,25 @@ class GamesController extends BaseController{
                     $answers = new Answers();
                     $answers->streek_id = $streek_id;
                     $answers->game_id = $game_id;
-                    $answers->user_id = $user_id;
+                    $answers->user_id = $user_id->user_id;
                     $answers->answer = $answer;
                     $answers->created_at = date('Y-m-d H:i:s');
                     $answers->updated_at = date('Y-m-d H:i:s');
-                    $insert = $answers->save();       
+                    $insert = $answers->save();   
+                    
+                    
+                    $choosen = OptionChooseByUsers::where('streek_id', $streek_id)->where('game_id', $game_id)->where('user_id', $user_id->user_id)->first();
+
+                    if (!empty($choosen)) {
+                        OptionChooseByUsers::where('streek_id', $streek_id)->where('game_id', $game_id)->where('user_id', $user_id->user_id)->update(['options' => $answer]);
+                    } else {
+                        $obj = new OptionChooseByUsers();
+                        $obj->streek_id = $streek_id;
+                        $obj->game_id   = $game_id;
+                        $obj->user_id   = $user_id->user_id;
+                        $obj->options    = $answer;
+                        $obj->save();
+                    }
                 }
 
             }
@@ -313,6 +360,13 @@ class GamesController extends BaseController{
                 "start_time.required" => trans("The game release time field is required.") ,
                 "end_time.required" => trans("The game start time field is required.") ,
             ));
+
+            $validator->sometimes('option_one_image', 'image|max:2048', function ($input) {
+                return Request::hasFile('option_one_image');
+            });
+            $validator->sometimes('option_two_image', 'image|max:2048', function ($input) {
+                return Request::hasFile('option_two_image');
+            });
             if ($validator->fails()) {
                 return Redirect::back()
                     ->withErrors($validator)->withInput();
@@ -334,7 +388,27 @@ class GamesController extends BaseController{
                         'valid_answer' => Request::get('answer')
                     ));
                 }
+
+                if (Request::hasFile('option_one_image')) {
+					$extension 	=	 Request::file('option_one_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_one_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_one_image')->move($folderPath, $fileName)) {
+						$obj->option_one_image	=	 $fileName;
+					}
+				}
+
+                if (Request::hasFile('option_two_image')) {
+					$extension 	=	 Request::file('option_two_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_two_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_two_image')->move($folderPath, $fileName)) {
+						$obj->option_two_image	=	 $fileName;
+					}
+				}
                 $obj->save();
+ 
+                
                 $game_id = $obj->id;
                 if (!$game_id){
                     Session::flash('error', trans("Something went wrong."));
@@ -370,10 +444,14 @@ class GamesController extends BaseController{
     public function view($modelId = 0){
         $model = Games::where('id', "$modelId")->select('games.*')
             ->first();
+
+            // echo $modelId; die;
+        $streekId = StreekGames::where('game_id',$modelId)->pluck('streek_id');
+        $streeks = Streeks::whereIn('id',[$streekId])->select('id','name')->get();
         if (empty($model)) {
             return Redirect::route($this->model . ".index");
         }
-        return View::make("admin.$this->model.view", compact('model'));
+        return View::make("admin.$this->model.view", compact('model','streeks'));
     } // end view()
     
     /**
@@ -398,6 +476,8 @@ class GamesController extends BaseController{
                 'end_time'      => 'required',
                 // 'answer' 			=> 'required',
                 'hint' 	=> 'max:39',
+                'option_one_image' => 'required|image|max:2048',
+                'option_two_image' => 'required|image|max:2048'
                 
             ));
             if ($validator->fails()){
@@ -421,6 +501,25 @@ class GamesController extends BaseController{
                 $obj->is_active     = 1;
                 $obj->status        = 0;
                 $obj->is_deleted    = 0;
+
+
+                if (Request::hasFile('option_one_image')) {
+					$extension 	=	 Request::file('option_one_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_one_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_one_image')->move($folderPath, $fileName)) {
+						$obj->option_one_image	=	 $fileName;
+					}
+				}
+
+                if (Request::hasFile('option_two_image')) {
+					$extension 	=	 Request::file('option_two_image')->getClientOriginalExtension();
+					$fileName	=	time() . '-game_option_two_image.' . $extension;
+					$folderPath			=	GAME_OPTION_IMAGE_ROOT_PATH;
+					if (Request::file('option_two_image')->move($folderPath, $fileName)) {
+						$obj->option_two_image	=	 $fileName;
+					}
+				}
                 $obj->save();
                 $game_id = $obj->id;
                 if(!empty($game_id)){
@@ -430,7 +529,7 @@ class GamesController extends BaseController{
                     if(!empty($delete_game_id) && !empty($streek_id)){
                         $this->deleteGame($game_id,$delete_game_id,$streek_id);
                         $response["status"]     = "delete";
-                        $response["messasge"]   = "You have sucessfully submit";
+                        $response["messasge"]   = "You have sucessfully submit"; 
                         $response["game_id"]    = $game_id;
                         $response["game_name"]  = $game_name;
                     }else{
@@ -553,18 +652,20 @@ class GamesController extends BaseController{
                         ->where('device_token', '!=', null)
                         ->whereIn('id', $streeks_user)->pluck('device_token');
                     
+                        \Log::info("ChangeGameTime ", $streek_users_tokens->toArray());
                     $streek_name = Streeks::where('id',Request::get('streek_id'))->select('name')->first();
 
                     $image   = '';
                     $message = 'A New Game has been added to this '. $streek_name->name. ' streek.';
-                    $data = array(
+                    $data = array( 
                         'title'     => 'Game Added',
                         'body'      => $message,
                         "image"     => $image,
                         'merchant'  => 'yes'
-                    );
+                    ); 
                             
-                    $this->send_push_notification($streek_users_tokens, 'web', $data);
+                    // $this->send_push_notification($streek_users_tokens, 'web', $data);
+                    // sendPushNotification($streek_users_tokens, 'web', $data); 
     
                     foreach ($streeks_user as $user_id){
                             $this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $message, $image);
@@ -590,126 +691,317 @@ class GamesController extends BaseController{
     }
 
     //release-answer
-    function releaseAnswer(){
+    // function releaseAnswer(){
 
-        $formData   = Request::all();
-        $game_id    = Request::input('game_id');
-        $games      = games::findorFail($game_id);
-        if (empty($games)){
+    //     $formData   = Request::all();
+    //     $game_id    = Request::input('game_id');
+    //     $games      = games::findorFail($game_id);
+    //     if (empty($games)){
+    //         return Redirect::back();
+    //     }
+    //     $response = array();
+    //     $obj = $games;
+    //     $obj->answer = Request::get('answer');
+    //     if (!empty(Request::get('answer'))){
+    //         $obj->status = 3;
+    //         DB::table('answers')
+    //         ->where('game_id', $game_id)->update(array(
+    //             'valid_answer' => Request::get('answer')
+    //         ));
+    //     }
+    //     if ($obj->save()){
+            
+    //         //send notification to user release user
+    //         $streeks_user =     DB::table('streeks_games')
+    //         ->join('streek_participant', 'streeks_games.streek_id', "=", 'streek_participant.streek_id')
+    //         ->where('streeks_games.game_id', $game_id)->pluck('streek_participant.user_id');
+            
+            
+            
+    //         $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
+    //         ->where('is_verified', 1)
+    //         ->where('device_token', '!=', null)
+    //         ->whereIn('id', $streeks_user)->pluck('device_token');
+            
+    //         $streek_id      =   DB::table('streeks_games')->where('game_id', $game_id)->pluck('streek_id')->first();
+    //         $user_streek_id = $streek_id;
+    //         $game_name      =   Games::where('id', $game_id)->first();
+    //         $streek         =   DB::table('streeks')->where('id', $streek_id)->first();
+    //         $notification_title = 'Released Answer';
+    //         $image   = '';
+    //         $message = 'The Answer for ' .$game_name->question. ' for ' . $streek->name . ' Streek has been released!  Please login in to see how you Faired!';
+
+    //         $data = array(
+    //             'title'     => 'Released Answer',
+    //             'body'      => $message,
+    //             "image"     => $image,
+    //             'merchant'  => 'yes'
+    //         );
+            
+    //         // $this->send_push_notification($streek_users_tokens, 'web', $data);
+    //         // sendPushNotification($streek_users_tokens, 'web', $data);
+            
+    //         foreach ($streeks_user as $user_id){
+    //             // $this->send_notification_History($user_id, $data, $user_streek_id = "", $Game_id = "", $message, $image);
+            
+                
+    //             $get_all_right_answer = DB::table('answers')->where('streek_id',$streek_id)->where('user_id',$user_id)
+    //             ->whereColumn('valid_answer','answer')->pluck('id')->toArray();
+                
+    //             $get_all_wrong_answer = DB::table('answers')->where('streek_id',$streek_id)->where('user_id',$user_id)
+    //             ->whereColumn([ ['valid_answer', '!=', 'answer']])->pluck('id')->toArray();
+                
+                
+                
+    //             if(!empty($get_all_wrong_answer)){
+                    
+    //                 $current_time  = date('Y-m-d H:i:s');
+    //                 $checkAlreadyKnockout 	= DB::table('knockouts')->where('streek_id',$streek_id)->where('user_id',$user_id)->first();
+                    
+    //                 if(empty($checkAlreadyKnockout)){
+    //                     $knockout_status = DB::table('knockouts')->insert(['streek_id' => $streek_id,'user_id' => $user_id,'knockout_status' => 1,'knockout_time' => $current_time, "created_at" => date("Y-m-d H:i:s") , "updated_at" => date("Y-m-d H:i:s")]);
+    //                 }	
+                    
+    //                 $users = DB::table('streek_participant')->where('streek_id', $streek_id)->where('user_id', $user_id)->update((['knockout_status' => 2,'knockout_time' => $current_time]));
+                    
+    //                 $notifications = DB::table('notifications')->where('streek_id', $streek_id)->where('user_id', $user_id)->where('title', 'Knocked Out')->first();
+    //                 if (empty($notifications)){
+                        
+    //                     $streeks = DB::table('streeks')->where('id', $streek_id)->first();
+    //                         //knocout notification code
+    //                         $image = $streeks->image;
+    //                         $noti_message = 'Sorry but you have been knocked out of our ' . $streeks->name . ' Streek.';
+    //                         $user_token = DB::table('users')->where('id', $user_id)->select('device_id', 'device_type', 'device_token')
+    //                             ->first();
+    //                         $data = array(
+    //                             'title' => 'Knocked Out', 
+    //                             'message' => $noti_message,
+    //                             "image" => $image,
+    //                             'merchant' => 'yes'
+    //                         );
+                    
+    //                         if ($user_token->device_token != '' && $user_token->device_type != '') {
+    //                             // $this->send_push_notification($user_token->device_token, $user_token->device_type, $data);
+    //                             sendPushNotification($streek_users_tokens, 'web', $data);
+                                
+    //                             DB::table('notifications')->insert(["user_id" => $user_id, "streek_id" => $streek_id, 'is_send' => 1, "created_at" => date("Y-m-d H:i:s") , "updated_at" => date("Y-m-d H:i:s") , 'image' => $image, 'title' => $data['title'], 'message' => $noti_message]);
+    //                         }
+    //                         //End knocout notification code
+                            
+    //                     } 
+
+                        
+    //                     $final_answer =  array_merge($get_all_right_answer,$get_all_wrong_answer);
+                        
+    //                     $knockout_stat = DB::table('streek_participant')->where('streek_id', $streek_id)->where('user_id', $user_id)->pluck('knockout_status')->first();
+                        
+	// 				    if($knockout_stat == 2){
+    //                         $knockout = DB::table('answers')->whereNotIn('id',$final_answer)->where('streek_id', $streek_id)->where('user_id', $user_id)->delete();
+    //                     }
+    //                 }
+    //             }
+                        
+    //          //End send notification
+    //         $response["status"] = "1";
+    //         $response["message"] = $game_id;
+    //     }else{
+    //         $response["status"] = "error";
+    //         $response["message"] = "Invalid Request";
+    //     }
+    //     // Session::flash('success', trans("Answer has been released successfully"));
+    //     return json_encode($response);
+    // } //end save()
+    function releaseAnswer()
+    {
+        $formData = Request::all();
+        $game_id = Request::input('game_id');
+        $answer = Request::get('answer');
+
+        $game = games::find($game_id);
+        if (!$game) {
             return Redirect::back();
         }
-        $response = array();
-        $obj = $games;
-        $obj->answer = Request::get('answer');
-        if (!empty(Request::get('answer'))){
-            $obj->status = 3;
-            DB::table('answers')
-            ->where('game_id', $game_id)->update(array(
-                'valid_answer' => Request::get('answer')
-            ));
-        }
-        if ($obj->save()){
-            
-            //send notification to user release user
-            $streeks_user =     DB::table('streeks_games')
-            ->join('streek_participant', 'streeks_games.streek_id', "=", 'streek_participant.streek_id')
-            ->where('streeks_games.game_id', $game_id)->pluck('streek_participant.user_id');
-            
-            
-            
-            $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
-            ->where('is_verified', 1)
-            ->where('device_token', '!=', null)
-            ->whereIn('id', $streeks_user)->pluck('device_token');
-            
-            $streek_id      =   DB::table('streeks_games')->where('game_id', $game_id)->pluck('streek_id')->first();
-            $user_streek_id = $streek_id;
-            $game_name      =   Games::where('id', $game_id)->first();
-            $streek         =   DB::table('streeks')->where('id', $streek_id)->first();
-            $notification_title = 'Released Answer';
-            $image   = '';
-            $message = 'The Answer for ' .$game_name->question. ' for ' . $streek->name . ' Streek has been released!  Please login in to see how you Faired!';
 
-            $data = array(
-                'title'     => 'Released Answer',
-                'body'      => $message,
-                "image"     => $image,
-                'merchant'  => 'yes'
-            );
-            
-            $this->send_push_notification($streek_users_tokens, 'web', $data);
-            
-            foreach ($streeks_user as $user_id){
-                $this->send_notification_History($user_id, $data, $user_streek_id = "", $Game_id = "", $message, $image);
-            
-                
-                $get_all_right_answer = DB::table('answers')->where('streek_id',$streek_id)->where('user_id',$user_id)
-                ->whereColumn('valid_answer','answer')->pluck('id')->toArray();
-                
-                $get_all_wrong_answer = DB::table('answers')->where('streek_id',$streek_id)->where('user_id',$user_id)
-                ->whereColumn([ ['valid_answer', '!=', 'answer']])->pluck('id')->toArray();
-                
-                
-                
-                if(!empty($get_all_wrong_answer)){
-                    
-                    $current_time  = date('Y-m-d H:i:s');
-                    $checkAlreadyKnockout 	= DB::table('knockouts')->where('streek_id',$streek_id)->where('user_id',$user_id)->first();
-                    
-                    if(empty($checkAlreadyKnockout)){
-                        $knockout_status = DB::table('knockouts')->insert(['streek_id' => $streek_id,'user_id' => $user_id,'knockout_status' => 1,'knockout_time' => $current_time, "created_at" => date("Y-m-d H:i:s") , "updated_at" => date("Y-m-d H:i:s")]);
-                    }	
-                    
-                    $users = DB::table('streek_participant')->where('streek_id', $streek_id)->where('user_id', $user_id)->update((['knockout_status' => 2,'knockout_time' => $current_time]));
-                    
-                    $notifications = DB::table('notifications')->where('streek_id', $streek_id)->where('user_id', $user_id)->where('title', 'Knocked Out')->first();
-                    if (empty($notifications)){
-                        
-                        $streeks = DB::table('streeks')->where('id', $streek_id)->first();
-                            //knocout notification code
-                            $image = $streeks->image;
-                            $noti_message = 'Sorry but you have been knocked out of our ' . $streeks->name . ' Streek.';
-                            $user_token = DB::table('users')->where('id', $user_id)->select('device_id', 'device_type', 'device_token')
-                                ->first();
-                            $data = array(
-                                'title' => 'Knocked Out',
-                                'message' => $noti_message,
-                                "image" => $image,
-                                'merchant' => 'yes'
-                            );
-                    
-                            if ($user_token->device_token != '' && $user_token->device_type != '') {
-                                $this->send_push_notification($user_token->device_token, $user_token->device_type, $data);
-                                
-                                DB::table('notifications')->insert(["user_id" => $user_id, "streek_id" => $streek_id, 'is_send' => 1, "created_at" => date("Y-m-d H:i:s") , "updated_at" => date("Y-m-d H:i:s") , 'image' => $image, 'title' => $data['title'], 'message' => $noti_message]);
-                            }
-                            //End knocout notification code
-                            
-                        }
+        DB::beginTransaction();
+        try {
+            // Update game answer and status
+            $game->answer = $answer;
+            if (!empty($answer)) {
+                $game->status = 3;
+                DB::table('answers')->where('game_id', $game_id)
+                    ->update(['valid_answer' => $answer]);
+            }
+            $game->save();
 
-                        
-                        $final_answer =  array_merge($get_all_right_answer,$get_all_wrong_answer);
-                        
-                        $knockout_stat = DB::table('streek_participant')->where('streek_id', $streek_id)->where('user_id', $user_id)->pluck('knockout_status')->first();
-                        
-					    if($knockout_stat == 2){
-                            $knockout = DB::table('answers')->whereNotIn('id',$final_answer)->where('streek_id', $streek_id)->where('user_id', $user_id)->delete();
-                            //echo '<pre>'; print_r($knockout); die;
+            // Get all related user IDs
+            $streeks_user = DB::table('streeks_games')
+                ->join('streek_participant', 'streeks_games.streek_id', '=', 'streek_participant.streek_id')
+                ->where('streeks_games.game_id', $game_id)
+                ->pluck('streek_participant.user_id');
+
+            if ($streeks_user->isEmpty()) {
+                DB::commit();
+                return json_encode(['status' => 1, 'message' => $game_id]);
+            }
+
+            $streek_id = DB::table('streeks_games')->where('game_id', $game_id)->value('streek_id');
+            $game_name = $game->question ?? '';
+            $streek = DB::table('streeks')->where('id', $streek_id)->first();
+
+            // ------------------------
+            // Store knocked out users for batch rank update
+            // ------------------------
+            $knockedOutUsers = [];
+
+            foreach ($streeks_user as $user_id) {
+
+                // Determine right/wrong answers
+                $correct_answers = DB::table('answers')
+                    ->where('streek_id', $streek_id)
+                    ->where('user_id', $user_id)
+                    ->whereColumn('valid_answer', 'answer')
+                    ->pluck('id')
+                    ->toArray();
+
+                $wrong_answers = DB::table('answers')
+                    ->where('streek_id', $streek_id)
+                    ->where('user_id', $user_id)
+                    ->whereColumn('valid_answer', '!=', 'answer')
+                    ->pluck('id')
+                    ->toArray();
+
+                if (!empty($wrong_answers)) {
+                    $now = now();
+
+                    $alreadyKnockedOut = DB::table('knockouts')
+                        ->where('streek_id', $streek_id)
+                        ->where('user_id', $user_id)
+                        ->exists();
+
+                    if (!$alreadyKnockedOut) {
+                        DB::table('knockouts')->insert([
+                            'streek_id' => $streek_id,
+                            'user_id' => $user_id,
+                            'knockout_status' => 1,
+                            'knockout_time' => $now,
+                            'created_at' => $now,
+                            'updated_at' => $now
+                        ]);
+                    }
+
+                    DB::table('streek_participant')
+                        ->where('streek_id', $streek_id)
+                        ->where('user_id', $user_id)
+                        ->update([
+                            'knockout_status' => 2,
+                            'knockout_time' => $now
+                        ]);
+
+                    $knockedOutUsers[] = $user_id;
+
+                    // Old notification + cleanup logic stays the same...
+                    $alreadyNotified = DB::table('notifications')
+                        ->where('streek_id', $streek_id)
+                        ->where('user_id', $user_id)
+                        ->where('title', 'Knocked Out')
+                        ->exists();
+
+                    if (!$alreadyNotified) {
+                        $noti_message = "Sorry but you have been knocked out of our {$streek->name} Streek.";
+                        $user_token = DB::table('users')
+                            ->where('id', $user_id)
+                            ->select('device_token', 'device_type')
+                            ->first();
+
+                        $data = [
+                            'title' => 'Knocked Out',
+                            'message' => $noti_message,
+                            'image' => $streek->image ?? '',
+                            'merchant' => 'yes'
+                        ];
+
+                        if (!empty($user_token->device_token) && !empty($user_token->device_type)) {
+                            DB::table('notifications')->insert([
+                                'user_id' => $user_id,
+                                'streek_id' => $streek_id,
+                                'is_send' => 1,
+                                'created_at' => $now,
+                                'updated_at' => $now,
+                                'image' => $data['image'],
+                                'title' => $data['title'],
+                                'message' => $data['message']
+                            ]);
                         }
                     }
-                    // die;
+
+                    $final_answer_ids = array_merge($correct_answers, $wrong_answers);
+                    $knockout_stat = DB::table('streek_participant')
+                        ->where('streek_id', $streek_id)
+                        ->where('user_id', $user_id)
+                        ->value('knockout_status');
+
+                    if ($knockout_stat == 2) {
+                        DB::table('answers')
+                            ->where('streek_id', $streek_id)
+                            ->where('user_id', $user_id)
+                            ->whereNotIn('id', $final_answer_ids)
+                            ->delete();
+                    }
                 }
-                        
-             //End send notification
-            $response["status"] = "1";
-            $response["message"] = $game_id;
-        }else{
-            $response["status"] = "error";
-            $response["message"] = "Invalid Request";
+            }
+
+            // ------------------------
+            // Assign rank to knocked-out users in this round
+            // ------------------------
+            if (!empty($knockedOutUsers)) {
+                $aliveUsersCount = DB::table('streek_participant')
+                    ->where('streek_id', $streek_id)
+                    ->where('knockout_status', 0)
+                    ->count();
+            
+                $rank = $aliveUsersCount + 1;
+            
+                DB::table('streek_participant')
+                    ->where('streek_id', $streek_id)
+                    ->whereIn('user_id', $knockedOutUsers)
+                    ->whereNull('rank') // ✅ Prevent overwriting existing rank
+                    ->update(['rank' => $rank]);
+            }
+
+            // ------------------------
+            // If game ends and only 1 user remains alive → assign final ranks to alive users
+            // ------------------------
+            // $streekend = DB::table('streeks')->where('status',4)->get();
+
+            // $streekGames = DB::table('streeks_games')
+            //     ->where('streek_id', $streek_id)
+            //     ->pluck('game_id');
+
+            // $remainingGames = games::whereIn('id', $streekGames)->where('status',)
+            // $aliveUsers = DB::table('streek_participant')
+            //     ->where('streek_id', $streek_id)
+            //     ->where('knockout_status', 0)
+            //     ->pluck('user_id');
+
+            // if ($aliveUsers->count() > 0) {
+            //     // All alive users get rank 1
+            //     foreach ($aliveUsers as $uid) {
+            //         DB::table('streek_participant')
+            //             ->where('streek_id', $streek_id)
+            //             ->where('user_id', $uid)
+            //             ->update(['rank' => 1]);
+            //     }
+            // }
+            DB::commit();
+            return json_encode(['status' => 1, 'message' => $game_id]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return json_encode(['status' => 'error', 'message' => 'Something went wrong', 'error' => $e->getMessage()]);
         }
-        // Session::flash('success', trans("Answer has been released successfully"));
-        return json_encode($response);
-    } //end save()
+    }
+
+
     
 
     public function ReleaseMultipleGames(){
@@ -792,7 +1084,8 @@ class GamesController extends BaseController{
                                 "image"     => $image,
                                 'merchant'  => 'yes'
                 );                    
-                $this->send_push_notification($streek_users_tokens, 'web', $data);
+                // $this->send_push_notification($streek_users_tokens, 'web', $data);
+                sendPushNotification($streek_users_tokens, 'web', $data);
             
                 foreach ($users as $user_id){
                     $this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $message, $image);
@@ -800,6 +1093,84 @@ class GamesController extends BaseController{
                 return $insert;
             }
         }
+    }
+
+
+
+
+    
+    public function renderAddGameModal()
+    {
+        $request = Request::all();
+        $gameId = $request['game_id'];
+
+        // Get all streek_ids where this game is already assigned
+        $alreadyAssignedStreeks = StreekGames::where('game_id', $gameId)->pluck('streek_id')->toArray();
+
+        // Get all streek records with specific status where the game is NOT already assigned
+        $streeks = Streeks::whereNotIn('id', $alreadyAssignedStreeks)
+            ->whereIn('status', [1, 2, 3])
+            ->orderBy('created_at', 'desc')
+            ->select('id', 'name') // only get the necessary columns
+            ->get();
+
+
+        return view("admin.$this->model.add_game_modal", compact('gameId', 'streeks'))->render();
+    }
+
+
+
+    public function assignGameToStreeks()
+    {
+        $request = Request::all();
+
+        $gameId = $request['game_id'];
+        $streekIds = $request['streek_ids'];
+
+        foreach ($streekIds as $streekId) {
+            // Check if already assigned (to prevent duplicate entry)
+            $alreadyExists = StreekGames::where('game_id', $gameId)
+                ->where('streek_id', $streekId)
+                ->exists();
+
+            $streeks_user =     DB::table('streeks_games')
+                ->join('streek_participant', 'streeks_games.streek_id', "=", 'streek_participant.streek_id')
+                ->where('streeks_games.game_id', $gameId)->pluck('streek_participant.user_id');
+
+            $streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
+                ->where('is_verified', 1)
+                ->where('device_token', '!=', null)
+                ->whereIn('id', $streeks_user)->pluck('device_token');
+
+            \Log::info("assignGameToStreeks ", $streek_users_tokens->toArray());
+            $streek_name = Streeks::where('id',$streekId)->select('name')->first();
+
+            $image   = '';
+            $message = 'A New Game has been added to this ' . $streek_name->name . ' streek.';
+            $data = array(
+                'title'     => 'Game Added',
+                'body'      => $message,
+                "image"     => $image,
+                'merchant'  => 'yes'
+            );
+
+            // $this->send_push_notification($streek_users_tokens, 'web', $data);
+            // sendPushNotification($streek_users_tokens, 'web', $data); 
+
+            foreach ($streeks_user as $user_id) {
+                $this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $message, $image);
+            }
+
+            if (!$alreadyExists) {
+                $obj = new StreekGames();
+                $obj->game_id = $gameId;
+                $obj->streek_id = $streekId;
+                $obj->save();
+
+            }
+        }
+
+        return redirect()->back()->with('success', 'Game successfully assigned to selected streek(s).');
     }
 } // end BrandsController
 

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\admin;
 
-use App\Http\Controllers\BaseController;
+use App\Model\User;
+use App\Model\Streeks;
+use App\Model\Language;
 use App\Model\Notification;
 use App\Model\CmsDescription;
-use App\Model\Language;
-use App\Model\User;
 
+use App\Http\Controllers\BaseController;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Redirect, Request, Response, Session, URL, View, Validator;
 
 /**
@@ -32,7 +33,7 @@ class NotificationController extends BaseController
 	 *
 	 * @param null
 	 *
-	 * @return view page. 
+	 * @return view page.
 	 */
 	public function list()
 	{
@@ -76,11 +77,11 @@ class NotificationController extends BaseController
 		return  View::make('admin.Notification.index', compact('result', 'searchVariable', 'sortBy', 'order', 'query_string'));
 	}
 	/**
-	 * Function for display page  for add new Notification page 
+	 * Function for display page  for add new Notification page
 	 *
 	 * @param null
 	 *
-	 * @return view page. 
+	 * @return view page.
 	 */
 	public function add()
 	{
@@ -91,7 +92,7 @@ class NotificationController extends BaseController
 	 *
 	 * @param null
 	 *
-	 * @return redirect page. 
+	 * @return redirect page.
 	 */
 	function save(){
 		Request::replace($this->arrayStripTags(Request::all()));
@@ -143,7 +144,7 @@ class NotificationController extends BaseController
 	 * Function for display page  for edit cms page
 	 *
 	 * @param $Id ad id of Notification
-	 * @return view page. 
+	 * @return view page.
 	 */
 	public function edit($Id)
 	{
@@ -160,7 +161,7 @@ class NotificationController extends BaseController
 	 *
 	 * @param $Id ad id of Notification page
 	 *
-	 * @return redirect page. 
+	 * @return redirect page.
 	 */
 	function update($modelId)
 	{
@@ -214,7 +215,7 @@ class NotificationController extends BaseController
 	 * @param $Id as id of cms page
 	 * @param $Status as status of cms page
 	 *
-	 * @return redirect page. 
+	 * @return redirect page.
 	 */
 	public function updateStatus($Id = 0, $Status = 0)
 	{
@@ -231,10 +232,41 @@ class NotificationController extends BaseController
 	public function NotificationPush(){
 
 		$streek_users = User::where('is_deleted',0)->where('is_active',1)->where('is_verified',1)->where('user_role_id','!=',1)->select('id','username')->get();
-		// echo"<pre>"; print_r($streek_users);die;
-		return  View::make('admin.Notification.push',compact('streek_users'));
+		$allStreeks = Streeks::select('id','name')->get();
+		// echo"<pre>"; print_r($allStreeks->toArray());die;
+		return  View::make('admin.Notification.push',compact('streek_users','allStreeks'));
 
 	}
+
+	public function getStreekUsers($id = null)
+	{
+        if ($id)
+        {
+            $query = DB::table('streek_participant')
+                    ->select('users.id', 'users.username')
+                    ->leftJoin('users', 'users.id', '=', 'streek_participant.user_id')
+                    ->where('streek_participant.streek_id', $id)
+// ->where('users.is_deleted', 0)
+//                     ->where('users.is_active', 1)
+//                     ->where('users.is_verified', 1)
+//                     ->where('users.user_role_id', '!=', 1)
+                    ->get();
+
+                    // dd($query);
+            return response()->json($query);
+        }
+
+		$query = User::where('is_deleted', 0)
+        ->select('id', 'username')
+					->where('is_active', 1)
+					->where('is_verified', 1)
+					->where('user_role_id', '!=', 1)
+                    ->get();
+            // dd($query);
+
+		return response()->json($query->select('id', 'username')->get());
+	}
+
 
 	public function Notificationsend(){
 
@@ -254,51 +286,34 @@ class NotificationController extends BaseController
         }else{
             $select_users_list = Request::input('streek_users');
 
+			// pr($select_users_list); die;
+
             $firebaseToken = User::where('is_deleted', 0)->where('is_active', 1)
                 ->where('is_verified', 1)
                 ->where('device_token', '!=', null)
                 ->whereIn('id', $select_users_list)->pluck('device_token');
 
-				// dd($firebaseToken); 
-				$SERVER_API_KEY			=	Config::get("Site.web_notification_server_key");
-				$data = [
-					"registration_ids" => $firebaseToken,
-					"notification" => [
-						"title" => $formData['subject'],
-						"body" =>  $formData['message'],
-					]
-				];
-				$dataString = json_encode($data);
-			
-				$headers = [
-					'Authorization: key=' . $SERVER_API_KEY,
-					'Content-Type: application/json',
-				];
-			
-				$ch = curl_init();
-			
-				curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
-				curl_setopt($ch, CURLOPT_POST, true);
-				curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-				curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-				curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-				curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
-					
-				$response = curl_exec($ch);
+				// pr($firebaseToken); die;
+				$data = array(
+					'title' => $formData['subject'],
+					'body' => $formData['message'],
+				);
+
+				sendPushNotification($firebaseToken, 'web', $data);
+
 			Session::flash('flash_notice', 'Notification send successfully');
             return Redirect::to('admin/send-notification');
         }
 
     }
 	public function delete($Id = 0){
-	$Details	=	Notification::find($Id); 
+	$Details	=	Notification::find($Id);
 	if(empty($Details)) {
 		return Redirect::route('Notification.index');
 	}
 	if($Id){
 		Notification::where('id',$Id)->delete();
-		Session::flash('flash_notice',trans($this->sectionNameSingular." has been removed successfully")); 
+		Session::flash('flash_notice',trans($this->sectionNameSingular." has been removed successfully"));
 	}
 	return Redirect::back();
 }// end delete()

@@ -22,7 +22,7 @@
 			<div class="row">		
 				<div class="col-md-12 col-sm-6">		
 					<div id="info1"></div>	
-					{{-- @foreach ($streeks as $streek )					 						 --}}
+					{{-- @foreach ($streeks as $streek )--}}
 					<table class="table table-striped table-responsive"> 
 						<tbody>
 						
@@ -35,7 +35,14 @@
 									<td data-th='Name' class="txtFntSze">{{$streeks->name}}</td>
 								<tr>
 									<th  width="30%" class="text-right txtFntSze">Thum bnail Icon</th>
-									<td data-th='Name' class="txtFntSze"><img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streeks->image }}" /></td>
+									<td data-th='Name' class="txtFntSze">
+										@if($streeks->image != "")
+										<img height="50" width="50" src="{{STREEKS_IMAGE_URL.$streeks->image }}" />
+										@else
+										<img height="50" width="50" src="{{WEBSITE_FRONT_IMG_URL.'logo.png' }}" />
+										@endif
+									
+									</td>
 								</tr>
 								<tr>
 									<th  width="30%" class="text-right txtFntSze">Entry Fee:</th>

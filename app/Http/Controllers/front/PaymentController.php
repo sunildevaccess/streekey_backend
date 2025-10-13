@@ -80,9 +80,107 @@ class PaymentController extends BaseController
 			exit();
 		} else {
 
-			return view::make('front/streeks/payment');
+			return view::make('front/streeks/payment');   
 		}
 	}
+
+
+	// public function Payment($user_id)
+	// {
+	// 	if (Request::isMethod('post')) {
+	// 		$response = [];
+	// 		$PaymentData = Request::all();
+	// 		$affiliateCode = Request::input('affiliate_code');
+	// 		$affiliate = null;
+	// 		$userBonus = 0;
+	// 		$partnerBonus = 0;
+
+	// 		// Step 1: Validate affiliate code and fetch partner details
+	// 		if (!empty($affiliateCode)) {
+	// 			$affiliate = DB::table('affiliate_partners')
+	// 				->where('code', $affiliateCode)
+	// 				->where('status', 1)
+	// 				->first();
+	// 			if ($affiliate) {
+	// 				// Choose logic based on commission type
+	// 				$commissionAmount = 0;
+	// 				if ($affiliate->commission_type == 'percentage') {
+	// 					$commissionAmount = (Request::input('total_amount') * $affiliate->commission_value) / 100;
+	// 				} else if ($affiliate->commission_type == 'fixed') {
+	// 					$commissionAmount = $affiliate->commission_value;
+	// 				} else if ($affiliate->commission_type == 'per_user') {
+	// 					$commissionAmount = $affiliate->commission_value; // e.g. fixed per referral
+	// 				}
+	// 				$partnerBonus = $commissionAmount;
+	// 				$userBonus = $affiliate->coins_bonus ?? 0;
+	// 			}
+	// 		}
+
+	// 		$User = User::find($user_id);
+	// 		$UserAmount = $User->amount;
+	// 		$UserCoins = $User->coins_balance;
+
+	// 		// Add deposited money to main wallet
+	// 		$User->amount = $UserAmount + Request::input('total_amount');
+	// 		// Add coin bonus (from affiliate) to separate balance
+	// 		$User->coins_balance = $UserCoins + $userBonus;
+	// 		$User->save();
+
+	// 		if (!empty($PaymentData)) {
+	// 			// Save payment info (include affiliate code for audit)
+	// 			$obj = new Payment;
+	// 			$obj->user_id = $user_id;
+	// 			$obj->amount = Request::input('total_amount');
+	// 			$obj->total_amount = $User->amount;
+	// 			$obj->status = Request::input('status');
+	// 			$obj->transaction_id = Request::input('transaction_id');
+	// 			$obj->affiliate_code = $affiliateCode; // Store used affiliate code
+	// 			$obj->save();
+
+	// 			$date = now();
+
+	// 			// Save transaction record (audit)
+	// 			DB::table('transactions')->insert([
+	// 				'user_id' => $user_id,
+	// 				'amount' => Request::input('total_amount'),
+	// 				'status' => Request::input('status'),
+	// 				'reason' => 'Deposit From Account',
+	// 				'type' => 'Deposit',
+	// 				'transaction_id' => Request::input('transaction_id'),
+	// 				'affiliate_id' => $affiliate->id ?? null,
+	// 				'affiliate_code' => $affiliate->code ?? null,
+	// 				'affiliate_user_bonus' => $userBonus,
+	// 				'affiliate_partner_bonus' => $partnerBonus,
+	// 				'created_at' => $date,
+	// 				'updated_at' => $date,
+	// 			]);
+
+	// 			// Update affiliate stats if valid code was used
+	// 			if ($affiliate && $partnerBonus > 0) {
+	// 				// Increment affiliate partner's commission
+	// 				DB::table('affiliate_partners')
+	// 					->where('id', $affiliate->id)
+	// 					->increment('total_earned', $partnerBonus);
+
+	// 				// Increment referral count
+	// 				DB::table('affiliate_partners')
+	// 					->where('id', $affiliate->id)
+	// 					->increment('total_referrals', 1);
+	// 			}
+
+	// 			$response["status"] = 1;
+	// 			$response["message"] = "success";
+	// 		} else {
+	// 			$response["status"] = 0;
+	// 			$response["message"] = "Error";
+	// 		}
+
+	// 		echo json_encode($response);
+	// 		exit();
+	// 	} else {
+	// 		return view::make('front/streeks/payment');
+	// 	}
+	// }
 
 	public function PaymentSuccess()
 	{
@@ -339,7 +437,7 @@ class PaymentController extends BaseController
 
 				if ($obj->save()) {
 					$userData = User::find($user->id);
-					$adminEmail 		= 	'streekey369@gmail.com';
+					$adminEmail 		= 	Config::get('Site.admin_email');
 					$subject = "New Withdraw Request";
 					$adminMessageBody = "
 					Hello Admin, 

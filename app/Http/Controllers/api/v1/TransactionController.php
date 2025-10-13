@@ -78,14 +78,15 @@ class TransactionController extends BaseController {
 				$obj->status							=  1;
  
 				if($obj->save()){
-					$adminEmail 		= 	'streekey369@gmail.com';
+					$adminEmail 		= 	Config::get('Site.admin_email');
 					$subject = "New Withdraw Request";
 					$adminMessageBody = "
 					Hello Admin, 
 					There is a new withdraw request from {$user->fullname} ({$user->email}).
 					Requested Amount: {$formdata['amount']}.
 
-					Thank you.
+					
+					Thank you. 
 					";
 					// Send email
 					Mail::raw($adminMessageBody, function ($message) use ($adminEmail, $subject) {

@@ -9,7 +9,14 @@
                         @foreach ($participants as $participant)
                             <div class="col-md-6">
                                 <div class="participants-box" >
-                                    <figure><img src="{{AVATAR_IMAGE_URL.$participant->image }}"></figure>
+                                    <?php $image = $participant->image;
+                                        if(empty($image)){
+                                            $image = AVATAR_IMAGE_URL.'default-avatar.png';
+                                        }else{
+                                            $image = AVATAR_IMAGE_URL.$image; 
+                                        }
+                                    ?>
+                                    <figure><img src="{{$image }}"></figure>
                                     <figcaption>
                                         <h3>
                                             @if($streek_games !=0)

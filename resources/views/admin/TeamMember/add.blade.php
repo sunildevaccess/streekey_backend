@@ -58,9 +58,6 @@
 								<div class="error-message help-inline">
 									<?php echo $errors->first('image'); ?>
 								</div>
-								<div class="error-message help-inline">
-									<?php echo $errors->first('image'); ?>
-								</div>
 							</div>
 						</div>
 					</div> 

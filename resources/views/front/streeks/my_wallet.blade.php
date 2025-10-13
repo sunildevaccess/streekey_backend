@@ -17,7 +17,7 @@
                         <h4 class="cureent-title">Current Total Balance: <b class="text-green">$
                                 <?php
                                 if (!empty(Auth::user()->amount)) {
-                                    echo Auth::user()->amount;
+                                    echo Auth::user()->amount; 
                                 } else {
                                     echo '0';
                                 } ?> </b></h4>
@@ -53,7 +53,7 @@
                             @if (!$wonStreeks->isEmpty())
                                 <?php $i = 1; ?>
                                 @foreach ($wonStreeks as $wonStreek)
-                                    <?php if ($i == 4) {
+                                    <?php if($i == 4){
                                         break;
                                     } ?>
                                     <div class="col-md-6">
@@ -471,7 +471,7 @@
 paypal.use( ['login'], function (login) {
   login.render ({
     "appid":"{{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}",
-    "authend":"live",
+    "authend":"live", 
     "scopes":"email",
     "responseType":"code",
     "locale":"en-us",

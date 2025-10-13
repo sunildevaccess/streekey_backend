@@ -137,7 +137,7 @@
 							<!-- <script>var i =parseInt("{{$i}}");</script> -->
 
 							@if($knockout_status == 2)
-								<p>You Have Been knocked Out please wait for final results</p>
+								<p class="text-danger">You Have Been knocked Out. Please wait for final results.</p> 
 							@endif
 						@else
 						<div class="no-data-box">

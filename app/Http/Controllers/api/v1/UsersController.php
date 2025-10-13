@@ -30,7 +30,7 @@ use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use App\Http\Controllers\Controller;
-
+use App\Model\AdminHousingAmount;
 
 class UsersController extends BaseController {
 
@@ -43,6 +43,7 @@ class UsersController extends BaseController {
 	*/
 	public function Signup(){ 
 		$formData	=	Request::all();
+		\Log::info("signup form data", $formData);
 		$response	=	array();
 		if(!empty($formData)){
 			//if(Request::get('user_role_id') == CUSTOMER_ROLE_ID){
@@ -59,10 +60,10 @@ class UsersController extends BaseController {
 					if(strlen(strlen($parameters[0]) == 10)) {
 						return true;
 					} else {                                  
-						return false;
+						return false; 
 					}
 				}); 
-				
+				 
 				$validator = Validator::make(
 					Request::all(),
 					array(
@@ -70,9 +71,9 @@ class UsersController extends BaseController {
 						
 						"first_name"						=>	 "required",
 						"last_name"							=>	 "required",
-						'username'						=> 'required|max:100|unique:users',
+						'username'							=> 	 'required|max:100|unique:users',
 						"email" 							=>	 "required|email|unique:users",
-						'mobile_number' 					=> 'required|numeric|unique:users',
+						'mobile_number' 					=>   'required|numeric|unique:users',
 						"password"							=>	 "required|min:8|custom_password",
 						"confirm_password"					=>	 "required|same:password",
 						//"image"						=>	 "required",
@@ -101,6 +102,7 @@ class UsersController extends BaseController {
 				$response["data"]			=	null;
 				
 			}else{
+				$userUniqueId = generateUniqueUserCode();
 					$obj 		=  new User;
 					$validateString							=  md5(time() . Request::get("email"));
 					$obj->user_role_id						=  2;
@@ -112,8 +114,11 @@ class UsersController extends BaseController {
 					$obj->last_name							=  Request::get("last_name");
 					$obj->mobile_number						=  Request::get("mobile_number");
 					$obj->username							=  Request::get("username");
+
+					// create random user id for users 
+					$obj->user_id 							=  $userUniqueId;
 					$obj->email								=  Request::get("email");
-					$obj->password	 						= 	Hash::make(Request::get('password'));
+					$obj->password	 						=  Hash::make(Request::get('password'));
 					$obj->is_active							=  1;
 					$obj->is_verified						=  0;
 					$obj->validate_string					=  $validateString;
@@ -123,9 +128,10 @@ class UsersController extends BaseController {
 					$obj->device_token						=  !empty(Request::get('device_token')) ? Request::get('device_token') : '';
 					$obj->device_id							=  !empty(Request::get('device_id')) ? Request::get('device_id') : '';
 					$obj->device_type						=  !empty(Request::get('device_type')) ? Request::get('device_type') : '';
-					$obj->image		=  Request::get('image');
+					$obj->image								=  Request::get('image');
+					$obj->amount							=  0.00; 
 					// if(Request::hasFile('image')){
-					// 	$extension 	=	 Request::file('image')->getClientOriginalExtension();
+					// 	$extension 	=	 Request::file('image')->getClientOriginalExtension(); 
 					// 	$fileName	=	time().'-image.'.$extension;
 						
 					// 	$folderName     	= 	strtoupper(date('M'). date('Y'))."/";
@@ -176,6 +182,23 @@ class UsersController extends BaseController {
 						$mail				= 	$this->sendMail($email,$full_name,$subject,$messageBody,$settingsEmail);
 
 
+						// send new user registration info to admin on email 
+						$emailActions2	= 	EmailAction::where('action','=','user_registration_info_to_admin')->get()->toArray();
+						
+						$emailTemplates2	= 	EmailTemplate::where('action','=','user_registration_info_to_admin')->get(array('name','subject','action','body'))->toArray();
+						
+						$adminEmail 		= 	Config::get('Site.admin_email');
+						$cons1 			= 	explode(',',$emailActions2[0]['options']);
+						$constants1 		= 	array();
+						foreach($cons1 as $key1 => $val1){
+							$constants1[] = '{'.$val1.'}';
+						} 
+						$subject1 		= 	$emailTemplates2[0]['subject']; 
+						$rep_Array1			= 	array($obj->username,$email); 
+						$messageBody1	= 	str_replace($constants1, $rep_Array1, $emailTemplates2[0]['body']); 
+						$this->sendMail($adminEmail, $obj->username, $subject1, $messageBody1, $settingsEmail);
+
+
                         $user_details						=	DB::table('users')->where('id',$userId)->first();
 						$otp_number							=	DB::table('otp_verifications')->where('email',Request::get("email"))->pluck('otp')->first();
 						$response["otp"]					=	$otp_number;
@@ -201,6 +224,7 @@ class UsersController extends BaseController {
 	*/
 	public function Login(){
 		$formData	=	Request::all();
+		\Log::info("login form data", $formData);
 		$response	=	array();
 		if(!empty($formData)){
 			$mobile_number				=	!empty(Request::get("mobile_number")) ? Request::get("mobile_number") : '';
@@ -1539,6 +1563,8 @@ class UsersController extends BaseController {
 		}
 		return json_encode($response);
 	}
+
+
 	/** 
 	* Function to submit subscriber form
 	*
@@ -1607,6 +1633,8 @@ class UsersController extends BaseController {
 
     public function logout(){
 		$response	=	array();
+		// echo Request::get('user_id'); die;
+		// \Log::info("logout user id", Request::get('user_id')); 
 		User::where('id', Request::get('user_id'))->update(array('device_token' => ''));
 		Auth::logout();
 		$response["status"]		=	"success";
@@ -1616,7 +1644,7 @@ class UsersController extends BaseController {
 		return json_encode($response);
 	}
 
-		    /**
+	/**
 	* Function use for to edit email 
 	*
 	* @param null
@@ -1640,16 +1668,57 @@ class UsersController extends BaseController {
 		}
 		return json_encode($response);
 	}
+
+
 	public function delete(){
-		$user_id	      = Request::get('user_id');
+		$user_id	      = Request::get('user_id'); 
 		$currentUser = User::where('id',$user_id)->first();
 		if($currentUser){
 			$email 			=	'delete_'.$user_id.'_'.$currentUser->email;		
 			$mobile_number 		=	'delete_'.$user_id.'_'.$currentUser->mobile_number;	
+			$username 		=	'delete_'.$user_id.'_'.$currentUser->username;
+
+			// Backup wallet amount before modifying the user
+			$walletAmount = $currentUser->amount ?? 0;
+
 			$currentUser->is_deleted = 1;
 			$currentUser->email = $email;
 			$currentUser->mobile_number = $mobile_number;
+			$currentUser->username = $username;
+
+			$obj = new AdminHousingAmount;
+			$obj->user_id = $user_id;
+			$obj->amount = $currentUser->amount;
+			$obj->reason = "Delete Account";
+			$obj->save();
+
+			User::where('id',$user_id)->update(['amount' => 0]);
 			if($currentUser->save()){
+
+				if ($walletAmount > 0) {
+					$adminEmail 		= 	Config::get('Site.admin_email');
+					$subject = "User Deletion with Wallet Balance";
+					$adminMessageBody = "
+							Hello Admin, 
+							The following user attempted to delete their account but still has $" . $walletAmount . " in their wallet.
+
+							Name: {$currentUser->fullname}
+							User Name: {$currentUser->username}
+							Email: {$currentUser->email}
+							User ID: {$currentUser->user_id}
+
+							Please take the necessary action.
+
+							Thank you.
+							";
+
+					// Send email
+					Mail::raw($adminMessageBody, function ($message) use ($adminEmail, $subject) {
+						$message->to($adminEmail)
+							->subject($subject);
+					});
+				}
+
 				$response["status"]		=	"Success";
 				$response["message"]	=	"user delete successfully.";
 				$response["data"]		=	1;
@@ -1663,9 +1732,132 @@ class UsersController extends BaseController {
 			$response["message"]	=	"user not found.";
 			$response["data"]		=	0;
 		}
+		return json_encode($response);
+	}
+
+
+
+	public function validateUserName(){
+		$username	      = Request::get('username');
+
+		$validator = Validator::make(
+			Request::all(),
+			array(
+				'username'							=> 'max:100|unique:users',
+			),
+			array(
+				'username.unique' => trans('This user name is already taken.')
+			)
+		);
+	
+	
 		
+		if ($validator->fails()){
+			$val = array_column(json_decode(json_encode($validator->errors()),true),0);
+			$response["status"]			=	"error"; 
+		//	$response["message"]		=	$validator->errors();
+			$response["message"]		=	$val;
+			$response["data"]			=	null;
+			
+		}else{
+			$response["status"]		=	"Success";
+			$response["message"]	=	"Success.";
+			$response["data"]		=	[];
+		}
 		return json_encode($response);
 
+	}
+
+
+
+
+	public function validateUserEmailPhone() {
+		$type = Request::get('type');
+		$email = Request::get('email');
+		$mobile_number = !empty(Request::get("mobile_number")) ? preg_replace("/[^0-9]/", "", Request::get("mobile_number")) : '';
+
+		$rules = [];
+		$messages = [];
+
+		if ($type == 'email') {
+			$rules['email'] = 'required|email|max:100|unique:users,email';
+			$messages['email.required'] = trans('Email is required.');
+			$messages['email.email'] = trans('Please enter a valid email address.');
+			$messages['email.unique'] = trans('This email is already taken.');
+		} elseif ($type == 'mobile') {
+			$rules['mobile_number'] = 'required|digits_between:8,10|unique:users,mobile_number';
+			$messages['mobile_number.required'] = trans('Mobile number is required.');
+			$messages['mobile_number.digits_between'] = trans('Mobile number must be between 8 to 15 digits.');
+			$messages['mobile_number.unique'] = trans('This mobile number is already taken.');
+		} else {
+			return response()->json([
+				'status' => 'error',
+				'message' => ['Invalid type provided.'],
+				'data' => null
+			]);
+		}
+
+		$validator = Validator::make(Request::all(), $rules, $messages);
+
+		if ($validator->fails()) {
+			$val = array_column(json_decode(json_encode($validator->errors()), true), 0);
+			return response()->json([
+				'status' => 'error',
+				'message' => $val,
+				'data' => null
+			]);
+		}
+
+		return response()->json([
+			'status' => 'Success',
+			'message' => 'Success.',
+			'data' => []
+		]);
+	}
+
+
+	public function referralCodeRequest()
+	{
+		$formData = Request::all();
+		$userExist = User::where('id', $formData['user_id'])->first();
+		$response = array();
+
+		if ($userExist == null) {
+			$validator = Validator::make(
+				$formData,
+				[
+					'user_id' => 'required|integer|exists:users,id',
+					'type'    => 'required|string',
+				]
+			);
+
+			if ($validator->fails()) {
+				return response()->json([
+					'status'  => 'error',
+					'message' => $validator->errors(),
+					'data'    => null,
+				], 422);
+			}
+
+			$referralRequest = new ReferralRequestByUsers();
+			$referralRequest->user_id = $formData['user_id'];
+			$referralRequest->type    = $formData['type'];
+			$referralRequest->save();
+
+			$data = ReferralRequestByUsers::find($referralRequest->id);
+
+			return response()->json([
+				'status'  => 'success',
+				'message' => 'Request sent to Admin.',
+				'data'    => $data,
+			], 200);
+		} else {
+			return response()->json([
+				'status'  => 'error',
+				'message' => 'User Not Found.',
+				'data'    => [],
+			], 200);
+		}
 	}
 
 }// end ApisController class

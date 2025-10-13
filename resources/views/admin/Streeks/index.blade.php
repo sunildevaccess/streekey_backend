@@ -111,7 +111,7 @@
                         <a href='{{ route("$modelName.add") }}' class="btn btn-success btn-small pull-right">
                             {{ trans('Add New ') }}{{ $sectionNameSingular }} </a>
                     </div>
-                </div>
+                </div> 
                 <div class="box-body">
                     {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}
                         <select name="paging" class="pagging">
@@ -283,6 +283,9 @@
                                         ],
                                     ) }}
                                 </th>
+                                <th>{{ trans('Toatal Max Game') }}</th>
+                                <th>{{ trans('Total Game') }}</th>
+                                <th>{{ trans('Total Active Game') }}</th>
                                 <th class="action-th">
                                     {{ link_to_route(
                                         "$modelName.index",
@@ -340,14 +343,17 @@
                                                 {{ 'N/A' }}
                                             </td>
                                         @endif
+                                        <td>{{ $result->number_of_contest }}</td>
+                                        <td>{{ getAddedGameCount($result->id) }}</td>
+                                        <td>{{ getAddedGameCount($result->id, 'active_games') }}</td>
                                         <td data-th=''>
-                                            <p style="font-weight: bolder;color:black;">
+                                            <p style="font-weight: bolder;color:black;"> 
                                                 {{ streek_status[$result->status] }}</p>
                                         </td>
                                         <td data-th='' class="action-td">
                                             @if ($result->status == 1)
                                                 <a title="Click To Publish"
-                                                    href='{{ route('Streeks.status', [$result->id, 2]) }}'
+                                                    href='{{ route("Streeks.status", [$result->id, 2]) }}'
                                                     data-confirm='Are you sure?'
                                                     class="btn btn-warning btn-small status_publish">
                                                     <span class="fa fa-plus"></span>
@@ -425,6 +431,8 @@
                                             @endif
                                             <a href='{{ route("$modelName.view", "$result->id") }}'
                                                 class="btn btn-info" title="View"> <span class="fa fa-eye"></span></a>
+
+                                                <a href='{{ route("$modelName.ActiveGame", "$result->id") }}' class="btn btn-success" title="Release Answer"><span class="fa fa-gamepad"></span></a>
 
                                             @if ($result->status < 2)
                                                 <a href='{{ route("$modelName.delete", "$result->id") }}'

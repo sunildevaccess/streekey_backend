@@ -1,9 +1,5 @@
 @extends('admin.layouts.default')
 @section('content')
- <script>
-
-
-</script>
 	<h1>
 		{{ "Notification Template" }}
 	</h1>

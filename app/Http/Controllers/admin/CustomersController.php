@@ -8,6 +8,8 @@ use App\Model\Games;
 use App\Model\StreekGames;
 use App\Model\EmailTemplate;
 use App\Model\EmailAction;
+use App\Model\AdminHousingAmount;
+
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Response,Session,URL,View,Validator;
 
 /**
@@ -15,7 +17,7 @@ use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Resp
 *
 * Add your methods in the class below
 *
-*/
+*/ 
 class CustomersController extends BaseController {
 
 	public $model		=	'Users';
@@ -107,9 +109,16 @@ class CustomersController extends BaseController {
 
 		$total_holding = DB::table("users")->where("is_deleted",0)->where("is_verified",1)->where("user_role_id",CUSTOMER_ROLE_ID)->sum('amount');
 
+		// echo "<pre>";
+		// print_r(($results->toArray()));
+		// echo "</pre>"; 
+		// die;
 
+		$AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
 
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding'));
+		// echo $AdminHousingAmount; die;
+
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','AdminHousingAmount'));
 	}// end index()
 
 	
@@ -161,6 +170,7 @@ class CustomersController extends BaseController {
 			if ($validator->fails()){
 				return Redirect::back()->withErrors($validator)->withInput();
 			}else{ 
+				$userUniqueId = generateUniqueUserCode();
 				$obj 									=  new User;
 				$validateString							=  md5(time() . Request::get('email'));
 				$obj->validate_string					=  $validateString;					
@@ -170,6 +180,11 @@ class CustomersController extends BaseController {
 				$fullname = $first_name. " " .$last_name;
 				$obj->fullname							=  $fullname;
 				$obj->username 							=  Request::get('username');
+
+				// create random user id for users 
+				$obj->user_id 							=  $userUniqueId;
+
+				
 				$obj->last_name 						=  Request::get('last_name');
 				$obj->email 							=  Request::get('email');
 				$obj->mobile_number 					=  Request::get('mobile_number');
@@ -177,6 +192,7 @@ class CustomersController extends BaseController {
 				$obj->password	 						= 	Hash::make(Request::get('password'));
 				$obj->user_role_id						=  CUSTOMER_ROLE_ID;
 				$obj->is_active							=  1;
+				$obj->amount							=  0.00; 
 				$obj->is_verified						=  1;
 				$obj->save();
 				$userId					=	$obj->id;
@@ -305,14 +321,16 @@ class CustomersController extends BaseController {
 	* @return redirect page. 
 	*/	
 	public function delete($userId = 0){
+		// echo $userId ; die;
 		$userDetails	=	User::find($userId); 
 		if(empty($userDetails)) {
 			return Redirect::route($this->model.".index");
 		}
 		if($userId){
 			$email 			=	'delete_'.$userId.'_'.$userDetails->email;		
-			$mobile_number 		=	'delete_'.$userId.'_'.$userDetails->mobile_number;		
-			User::where('id',$userId)->update(array('is_deleted'=>1,'email'=>$email,'mobile_number'=>$mobile_number));
+			$mobile_number 		=	'delete_'.$userId.'_'.$userDetails->mobile_number;
+			$username 		=	'delete_'.$userId.'_'.$userDetails->username;		
+			User::where('id',$userId)->update(array('is_deleted'=>1,'email'=>$email,'mobile_number'=>$mobile_number,'username'=>$username));
 			Session::flash('flash_notice',trans($this->sectionNameSingular." has been removed successfully")); 
 		}
 		return Redirect::back();

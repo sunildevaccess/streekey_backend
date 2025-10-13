@@ -51,7 +51,7 @@ class CmsPagesController extends BaseController {
 				unset($searchData['sortBy']);
 			}
 			if(isset($searchData['page'])){
-				unset($searchData['page']);
+				unset($searchData['page']); 
 			}
 			foreach($searchData as $fieldName => $fieldValue){
 				if(!empty($fieldValue) && $fieldName!="paging"){
