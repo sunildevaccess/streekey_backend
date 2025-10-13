@@ -58,6 +58,14 @@
                             <div class="error-message help-inline">{{ $errors->first('commission_value') }}</div>
                         </div>
 
+                        {{-- User Coins --}}
+                        <div class="form-group {{ $errors->first('coins_bonus') ? 'has-error' : '' }}">
+                            {!! Html::decode(Form::label('coins_bonus', 'Coins Bouns (User will get.)<span class="requireRed">*</span>', ['class' => 'mws-form-label'])) !!}
+                            {{ Form::number('coins_bonus', old('coins_bonus'), ['class' => 'form-control', 'step' => '0.01', 'min' => '0']) }}
+                            <div class="error-message help-inline">{{ $errors->first('coins_bonus') }}</div>
+                        </div>
+
+
                         {{-- Submit Buttons --}}
                         <div class="mws-button-row">
                             <input type="submit" value="Save" class="btn btn-danger">

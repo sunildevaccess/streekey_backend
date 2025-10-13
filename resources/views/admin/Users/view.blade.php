@@ -24,31 +24,31 @@
 					<table class="table table-striped table-responsive"> 
 						<tbody>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">First Name</th>
+								<th  width="30%" class="text-right txtFntSze">First Name : </th>
 								<td data-th='Name' class="txtFntSze">{{ isset($model->first_name) ? $model->first_name :'' }}</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Last Name</th>
+								<th  width="30%" class="text-right txtFntSze">Last Name : </th>
 								<td data-th='Name' class="txtFntSze">{{ isset($model->last_name) ? $model->last_name :'' }}</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Email</th>
+								<th  width="30%" class="text-right txtFntSze">Email : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ $model->email }}</td>
 							</tr> 
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Username</th>
+								<th  width="30%" class="text-right txtFntSze">Username : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ $model->username }}</td>
 							</tr> 
 							<tr>
-								<th width="30%" class="text-right txtFntSze">User ID</th>
+								<th width="30%" class="text-right txtFntSze">User ID : </th>
 								<td data-th='User Id' class="txtFntSze">{{ $model->user_id ?? "N/A"}}</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Mobile Number</th>
+								<th  width="30%" class="text-right txtFntSze">Mobile Number : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ $model->mobile_number }}</td>
 							</tr>
 							<tr> 
-								<th  width="30%" class="text-right txtFntSze">Image</th>
+								<th  width="30%" class="text-right txtFntSze">Image : </th>
 								<td data-th='Category Name' class="txtFntSze">
 									@if($model->image != "")
 										<img height="50" width="50" src="{{ AVATAR_IMAGE_URL.$model->image }}" />
@@ -58,19 +58,19 @@
 								</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Last login</th>
+								<th  width="30%" class="text-right txtFntSze">Last login : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ date(Config::get("Reading.date_format"),strtotime($model->created_at))}}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Last Active</th>
+								<th width="30%" class="text-right txtFntSze">Last Active : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ $model->last_active ?? 'N/A'}} ({{ $model->last_active_on ?? 'N/A' }})</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Registered On</th>
+								<th  width="30%" class="text-right txtFntSze">Registered On : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ date(Config::get("Reading.date_format"),strtotime($model->created_at)) }}</td>
 							</tr>
 							<tr>
-								<th width="30%" class="text-right txtFntSze">Status</th>
+								<th width="30%" class="text-right txtFntSze">Status : </th>
 								<td data-th='Status' class="txtFntSze">
 									@if($model->is_active==1)
 									<span class="label label-success" >{{ trans("Activated") }}</span>
@@ -80,7 +80,7 @@
 								</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Amount Balance:</th>
+								<th  width="30%" class="text-right txtFntSze">Amount Balance : </th>
 								<td data-th='Category Name' class="txtFntSze">
 									@if(!empty($model->amount))
 									${{$model->amount}}
@@ -90,7 +90,11 @@
 								</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Total Amount Won:</th>
+								<th  width="30%" class="text-right txtFntSze">Coins Balance : </th>
+								<td data-th='Category Name' class="txtFntSze">{{ $model->coins_balance ?? 0 }}</td>
+							</tr>
+							<tr>
+								<th  width="30%" class="text-right txtFntSze">Total Amount Won : </th>
 								<td data-th='Category Name' class="txtFntSze">
 								@if(!empty($won_amount))
 									${{ number_format($won_amount, 2) }}
@@ -100,7 +104,7 @@
 								</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Total Amount Invested:</th>
+								<th  width="30%" class="text-right txtFntSze">Total Amount Invested : </th>
 								<td data-th='Category Name' class="txtFntSze">
 									@if(!empty($UserInvestAmount))
 									${{$UserInvestAmount}}

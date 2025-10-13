@@ -19,4 +19,9 @@ class AffiliatePartners extends Eloquent
 	protected $table = 'affiliate_partners';
 
 
+	public function transactions()
+    {
+        return $this->hasMany(TransactionHistory::class, 'affiliate_id')->whereNotNull('affiliate_code')->with('users'); // Each partner has many transactions[web:1]
+    }
+
 }// end VehicleType class

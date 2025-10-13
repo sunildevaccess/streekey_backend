@@ -456,6 +456,8 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::post('wallet', array('as' => 'Wallet.index', 'uses' => 'WalletController@index'));  
 		Route::post('update-cradit', array('as' => 'Wallet.updateCradit', 'uses' => 'WalletController@updateCradit'));
 		Route::post('update-dabit', array('as' => 'Wallet.updateDabit', 'uses' => 'WalletController@updateDabit'));
+
+		
 		
 		Route::get('admin-housing-amount-history', array('as' => 'AdminHAmount.index', 'uses' => 'AdminHousingHistoryController@index'));
 		Route::get('admin-housing-amount-history-detail/{id}/{type?}', array('as' => 'AdminHAmount.view', 'uses' => 'AdminHousingHistoryController@view'));
@@ -475,10 +477,12 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('edit-affiliate-partners/{id}', array('as' =>'AffiliatePartners.edit' ,'uses'=> 'AffiliatePartnersController@edit'));
 		Route::post('save-edit-affiliate-partners/{id}', array('as' =>'AffiliatePartners.update' ,'uses'=> 'AffiliatePartnersController@update'));	
 		Route::get('change-status-affiliate-partners/{id}/{status}', array('as' =>'AffiliatePartners.changeStatus' ,'uses'=> 'AffiliatePartnersController@changeStatus'));
+		Route::any('affiliate-transcation-history/{id}', array('as' => 'AffiliatePartners.AffiliateTransactionHistory', 'uses' =>'AffiliatePartnersController@AffiliateTransactionHistory'));
+		Route::any('affiliate-transcation-view/{id}', array('as' => 'AffiliatePartners.view', 'uses' =>'AffiliatePartnersController@view'));
 	});   
-});
+});  
 
 
 
-
+##### teststts####
 	################################################################# Admin Routing end here###################################################

@@ -71,7 +71,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 						</div>
 					</div> 
 
-					<!-- <div class="form-group <?php echo ($errors->first('entry_coins')?'has-error':''); ?>">
+					<div class="form-group <?php echo ($errors->first('entry_coins')?'has-error':''); ?>">
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('entry_coins', trans("Entry Coins").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
 							<div class="mws-form-item">
@@ -81,7 +81,7 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 								</div>
 							</div>
 						</div>
-					</div> -->
+					</div>
 					<div class="form-group <?php echo ($errors->first('minimum_users')?'has-error':''); ?>">
 						<div class="mws-form-row">
 						{!! Html::decode( Form::label('minimum_users', trans("Minimum Users").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}

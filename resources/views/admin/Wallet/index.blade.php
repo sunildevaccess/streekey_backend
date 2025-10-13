@@ -94,7 +94,7 @@
     <br>
    
     <div class="table-responsive table-res-common">
-        <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding + $AdminHousingAmount}}</h1>
+        <h1 class="box-title text-center" style="color:red;">Total Holding Amount: ${{$total_holding + $totals->total_amount}} | Total Holding Coins: {{ $results->sum('coins_balance') + $totals->total_coins }}</h1>
     <!-- <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
         <table class="table table-hover table-striped">
             <thead>
@@ -198,6 +198,25 @@
                             ],
                         ) }}
                     </th>
+                    <th width="10%">
+                        {{ link_to_route(
+                            "$modelName.index",
+                            trans('Current Coins Balance'),
+                            [
+                                'sortBy' => 'coins_balance',
+                                'order' => $sortBy == 'coins_balance' && $order == 'desc' ? 'asc' : 'desc',
+                                $query_string,
+                            ],
+                            [
+                                'class' =>
+                                    $sortBy == 'coins_balance' && $order == 'desc'
+                                        ? 'sorting desc'
+                                        : ($sortBy == 'coins_balance' && $order == 'asc'
+                                            ? 'sorting asc'
+                                            : 'sorting'),
+                            ],
+                        ) }}
+                    </th>
                     {{-- <th>
                                 {{
                                     link_to_route(
@@ -257,6 +276,7 @@
                         0
                         @endif
                     </td>
+                    <td>{{ $result->coins_balance ?? 0 }}</td>
                     <td>
                         <button id="addCradit" onclick="addCradit('{{ $result->id }}')" class="btn btn-success ceditBtn"
                             title="Click To Cradit Amount"><span class="fa fa-plus"> </span></button>

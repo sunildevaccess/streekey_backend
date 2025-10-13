@@ -73,14 +73,20 @@ jQuery(document).ready(function() {
     <div class="box">
         <div class="box-body">
             <div class="box-header with-border pd-custom">
-                <h1 class="box-title">{{ $sectionName }}'s List</h1>
-                <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding + $AdminHousingAmount}}</h1>
+                <h1 class="box-title">{{ $sectionName }}'s List</h1><br>
+                <h1 class="box-title" style="color:red;">
+                    Total User And Admin Holding: ${{ $total_holding + $totals->total_amount }}
+                    |
+                    Total User And Admin Coins Holding: {{ $results->sum('coins_balance') + $totals->total_coins }}
+                </h1>
                 <!-- <h1 class="box-title" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
                 <div class="listing-btns">
-                    <a href='{{route("$modelName.add")}}' class="btn btn-success btn-small pull-right">
-                        {{ trans("Add New ") }}{{ $sectionNameSingular }} </a>
+                    <a href='{{ route("$modelName.add") }}' class="btn btn-success btn-small pull-right">
+                        {{ trans("Add New ") }}{{ $sectionNameSingular }}
+                    </a>
                 </div>
             </div>
+
             <div class="box-body">
             {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'pagging_form mws-form']) }}
                 <select name="paging" class="pagging">
@@ -186,6 +192,20 @@ jQuery(document).ready(function() {
 							}}
                             </th>
                             <th>
+                                {{
+								link_to_route(
+									"$modelName.index",
+									trans("Coins Balance"),
+									array(
+									'sortBy' => 'coins_balance',
+									'order' => ($sortBy == 'coins_balance' && $order == 'desc') ? 'asc' : 'desc',
+									$query_string
+									),
+									array('class' => (($sortBy == 'coins_balance' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'coins_balance' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+								)
+							}}
+                            </th>
+                            <th>
                             {{
 								link_to_route(
 									"$modelName.index",
@@ -265,6 +285,7 @@ jQuery(document).ready(function() {
                             <td data-th='Email'>{{ $result->email }}</td>
                             <td data-th='Mobile Number'>{{ $result->mobile_number }}</td>
 							<td data-th='Mobile Number'>${{ $result->amount}}</td> 
+                            <td>{{ $result->coins_balance ?? 0 }}</td>
                             <td data-th='lastlogin'>{{ $result->last_login }}</td>
                             <td>{{ $result->last_active ? date(Config::get("Reading.date_format"),strtotime($result->last_active))  : 'N/A' }}</td>
                             <td>{{ date(Config::get("Reading.date_format"),strtotime($result->created_at)) }}</td>

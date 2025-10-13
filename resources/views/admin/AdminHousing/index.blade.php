@@ -53,7 +53,7 @@
                 {{ Form::close() }}
             </div>
             <div class="table-responsive table-res-common">
-                <h1 class="box-title text-center" style="color:red;">Total Holding: ${{$results->sum('amount')}}</h1>
+                <h1 class="box-title text-center" style="color:red;">Total Admin Holding: ${{$results->sum('amount')}} | Total Admin Coins Holding: {{ $results->sum('admin_holding_coins') }}</h1>
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
@@ -153,6 +153,25 @@
                                         ],
                                     ) }}
                             </th>
+                            <th>
+                                {{ link_to_route(
+                                        "$modelName.index",
+                                        trans('Coins'),
+                                        [
+                                            'sortBy' => 'admin_holding_coins',
+                                            'order' => $sortBy == 'admin_holding_coins' && $order == 'desc' ? 'asc' : 'desc',
+                                            $query_string,
+                                        ],
+                                        [
+                                            'class' =>
+                                                $sortBy == 'admin_holding_coins' && $order == 'desc'
+                                                    ? 'sorting desc'
+                                                    : ($sortBy == 'admin_holding_coins' && $order == 'asc'
+                                                        ? 'sorting asc'
+                                                        : 'sorting'),
+                                        ],
+                                    ) }}
+                            </th>
                             <th>{{ trans("Action") }}</th>
                         </tr>
                     </thead>
@@ -175,6 +194,7 @@
                             <td>{{ $result->users->email ?? 'N/A' }}</td>
                             <td data-th='Name'>{{ $result->reason ?? 'N/A' }}</td>
                             <td data-th='Name'>{{ $result->amount ?? 'N/A' }}</td>
+                            <td>{{ $result->admin_holding_coins ?? 0 }}</td>
                             <?php
                             if (isset($result->users->username) && $result->users->username != "") {
                                 $type = "/delete";

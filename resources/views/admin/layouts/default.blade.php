@@ -183,7 +183,7 @@
 							</a>
 						</li>
 						<li class="sub-menu">
-							<a href="javascript:;"  class="{{ in_array($segment1 ,array('payment','wallet','transaction-history','join-streek-transaction-history','admin-housing-amount-history')) ? 'active' : '' }}" >
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('payment','wallet','transaction-history','join-streek-transaction-history')) ? 'active' : '' }}" >
 							<i class="fas fa-wallet"></i>
 							<span>Wallet & Payment Management</span>
 							</a>
@@ -213,11 +213,11 @@
 								</li>
 							</ul>
 
-							<ul class="sub" style="{{ in_array($segment1 ,array('admin-housing-amount-history')) ? 'display:block;' : 'display:none;' }}">
+							<!-- <ul class="sub" style="{{ in_array($segment1 ,array('admin-housing-amount-history')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment1=='admin-housing-amount-history') class="active" @endif>
 								<a href="{{ route('AdminHAmount.index')}}">Admin Housing Amount Management</a>
 								</li>
-							</ul>
+							</ul> -->
 						</li>
 						{{-- <li class="sub-menu">
 							<a href="{{ route('Transaction.index')}}" @if($segment2=='add-new-transaction' || ($segment1=='transaction' || $segment2=='view-transaction' || $segment2=='edit-transaction')) class="active" @endif>
@@ -238,6 +238,28 @@
 						</li> --}}
 
 
+						<li class="sub-menu">
+							<a href="{{ route('AdminHAmount.index')}}" @if($segment1=='admin-housing-amount-history-detail' || ($segment1=='admin-housing-amount-history')) class="active" @endif>
+							<i class="fas fa-house-user"></i>
+							<span>Admin Housing Management</span>
+							</a>
+						</li>
+
+						<li class="sub-menu">
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners')) ? 'active' : '' }}" >
+							<i class="fas fa-bullhorn"></i>
+							<span>Marketing Management</span>
+							</a>
+							<ul class="sub" style="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners')) ? 'display:block;' : 'display:none;' }}">
+								<li @if($segment1=='affiliate-partners' || $segment1=='add-affiliate-partners') class="active" @endif>
+								<a href="{{ route('AffiliatePartners.index')}}">Affiliated Partners</a>
+								</li>
+								<!-- <li @if($segment1=='issue-manager' || $segment2=='view-issue' ) class="active" @endif>
+								<a href="{{ route('Issue.index')}}"  >Issue Management</a>
+								</li>
+								 -->
+							</ul>
+						</li>
 					
 
 					

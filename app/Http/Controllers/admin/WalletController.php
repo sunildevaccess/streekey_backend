@@ -81,10 +81,17 @@ class WalletController extends BaseController {
 		$query_string			=	http_build_query($complete_string);
 		$results->appends(Request::all())->render();
 
-		// echo "<pre>"; print_r($results->toArray()); die;
-		$AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
+		// // echo "<pre>"; print_r($results->toArray()); die;
+		// $AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
+		$totals = AdminHousingAmount::select(
+			DB::raw('SUM(amount) as total_amount'),
+			DB::raw('SUM(COALESCE(admin_holding_coins, 0)) as total_coins')
+		)->first();
+
+		// echo "<pre>"; print_r($totals->toArray()); die;
 		$total_holding = DB::table("users")->where("is_deleted", 0)->where("is_verified", 1)->where("user_role_id", CUSTOMER_ROLE_ID)->sum('amount');
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','AdminHousingAmount'));
+		
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','totals'));
 	}// end index() 
 
 
@@ -223,6 +230,12 @@ class WalletController extends BaseController {
 					'created_at'     => now(),
 					'updated_at'     => now(),
 				]);
+
+				DB::table('admin_housing_amount')->insert([
+					'user_id'    => $user->id,
+					'amount'     => $dabit_bonus,
+					'reason'     => 'Admin Withdrawal',
+				]);
 			}
 
 			return redirect()->back()->with('success', trans("Amount has been subtracted successfully."));
@@ -230,4 +243,5 @@ class WalletController extends BaseController {
 			return redirect()->back()->with('error', 'Something went wrong: ' . $e->getMessage());
 		}
 	}
+	
 }// end BrandsController

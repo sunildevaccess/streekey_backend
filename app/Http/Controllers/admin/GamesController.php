@@ -72,6 +72,7 @@ class GamesController extends BaseController{
                 ));
             }
         }
+        // echo "<pre>"; print_r($searchVariable); die;
         $DB->where("is_deleted", 0);
         $sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'id';
         $order = (Request::get('order')) ? Request::get('order') : 'DESC';

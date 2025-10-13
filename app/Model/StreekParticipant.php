@@ -15,7 +15,13 @@ class StreekParticipant extends Eloquent  {
 	*/
 	protected $table = 'streek_participant';
 	
-	
+	protected $fillable = [
+        'streek_id',
+        'user_id',
+        'join_coins',  // if joining with coins
+        'amount',      // if joining with money
+        'status'
+    ];
 	
 	// public function getImageAttribute($value){
 	// 	if(!empty($value) && file_exists(COUPON_IMAGE_ROOT_PATH.$value)){

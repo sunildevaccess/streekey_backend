@@ -189,6 +189,9 @@
                                     ) }}
                                 </th>
                                 <th>
+                                    {{ trans('Entery Coins') }}
+                                </th>
+                                <th>
                                     {{ link_to_route(
                                         "$modelName.index",
                                         trans('Minimum Users'),
@@ -326,6 +329,7 @@
                                         <td data-th='Name'>{{ $result->id }}</td>
                                         <td data-th='Name'>{{ $result->name }}</td>
                                         <td data-th='Name'>{{ $result->entry_fee }}</td>
+                                        <th>{{ $result->entry_coins ?? 0}}</th>
                                         <td data-th='Name'>{{ $result->minimum_users }}</td>
                                         <td data-th='Name'>{{ $result->maximum_users }}</td>
                                         <td data-th='Name'>

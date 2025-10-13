@@ -687,139 +687,302 @@ class StreeksController extends BaseController
 		return response()->json($response);
 	}
 
+	// public function joinStreek()
+	// { 
+	// 	$formData	=	Request::all();
+	// 	$response	=	array();
+	// 	if (!empty($formData)) {
+	// 		$streek_id	= 	Request::get('streek_id');
+	// 		$user_id	= 	Request::get('user_id');
+	// 		$streek_amount		= 	Request::get('amount');
+	// 		$user_amount  = User::where('id', $user_id)->pluck('amount')->first();
+	// 		$maximum_users  = Streeks::where('id', $streek_id)->pluck('maximum_users')->first();
+	// 		$totel_joined_user  = StreekParticipant::where('streek_id', '=', $streek_id)->pluck('user_id');
+
+	// 		if (count($totel_joined_user) < $maximum_users) {
+
+
+	// 			$checkExist = StreekParticipant::where('user_id', $user_id)->where('streek_id', '=', $streek_id)->first();
+
+	// 			if (!empty($checkExist)) {
+	// 				$response["status"]			=	"error";
+	// 				$response["message"]		=	"You have already join this streek";
+	// 				$response["data"]			=	null;
+	// 			} else {
+	// 				if ($user_amount >= $streek_amount) {
+	// 					$RemainingBalance = $user_amount - $streek_amount;
+	// 					$updateTotalAmount = User::where('id', $user_id)->update(['amount' => $RemainingBalance]);
+
+
+	// 					$validator = Validator::make(
+	// 						Request::all(),
+	// 						array(
+	// 							"streek_id" 			=> "required",
+	// 							"user_id"				=> "required"
+	// 						),
+	// 						array(
+	// 							"streek_id.required" 	=>	trans("The streek id is required."),
+	// 							"user_id.required" 		=>	trans("The user id is required."),
+	// 						)
+	// 					);
+
+	// 					if ($validator->fails()) {
+	// 						$val = array_column(json_decode(json_encode($validator->errors()), true), 0);
+	// 						$response["status"]			=	"error";
+	// 						$response["message"]		=	$val;
+	// 						$response["data"]			=	null;
+	// 					} else {
+	// 						$obj 		    =  new StreekParticipant;
+	// 						$obj->streek_id	=  Request::get('streek_id');
+	// 						$obj->user_id	=  Request::get('user_id');
+	// 						$obj->amount	=  $streek_amount;
+	// 						$obj->status	=  1;
+
+
+	// 						if ($obj->save()) {
+	// 							//send notification
+
+	// 							// $streeks = DB::table('streeks')->where('id',Request::get('streek_id'))->first();
+	// 							// $image =$streeks->image;
+	// 							// $noti_message  =	'Streek Joind successfully '.$streeks->name.' this streek.';
+	// 							// $user_token = DB::table('users')->where('id',$user_id)->select('device_id','device_type','device_token')->first();
+	// 							// $data = array('title'=>'Joined Streek','message'=>$noti_message,"image"=>$image,'merchant'=>'yes');
+
+	// 							// if($user_token->device_token != '' && $user_token->device_type != ''){
+
+	// 							//  $this->send_push_notification($user_token->device_token,$user_token->device_type,$data);
+
+	// 							//  DB::table('notifications')->insert(["user_id"=>$user_id,'is_send'=>1,"created_at"=>date("Y-m-d H:i:s"),"updated_at"=>date("Y-m-d H:i:s"),'image'=>$image,'title'=>$data['title'],'message'=>$noti_message]);
+	// 							// }
+
+	// 							 // Calculate total joined amount for this streek
+	// 							$totalJoinedAmount = DB::table('streek_participant')
+	// 								->where('streek_id', $streek_id)
+	// 								->sum('amount');
+
+	// 							// Update or insert into admin_housing_amount table
+	// 							$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+
+	// 							if ($adminHousingEntry) {
+	// 								DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+	// 									'amount' => $totalJoinedAmount,
+	// 									'updated_at' => now(),
+	// 								]);
+	// 							} else {
+	// 								DB::table('admin_housing_amount')->insert([
+	// 									'streek_id' => $streek_id,
+	// 									'amount' => $totalJoinedAmount,
+	// 									'created_at' => now(),
+	// 									'updated_at' => now(),
+	// 								]);
+	// 							}
+
+	// 							$date = date('Y/m/d H:i:s');
+	// 							DB::table('transactions')->insert(
+	// 								array(
+	// 									'streek_id'     	=>   $streek_id,
+	// 									'user_id'     		=>   $user_id,
+	// 									'amount'   			=>   $streek_amount,
+	// 									'status'   			=>   'done',
+	// 									'reason'   			=>   'Join Streek',
+	// 									'type'   			=>   'Withdrawal',
+	// 									'transaction_id'   	=>   !empty(Request::input('transaction_id')) ? Request::input('transaction_id') : '',
+	// 									'created_at'  		=>   $date,
+	// 									'updated_at'   		=>   $date,
+	// 								)
+	// 							);
+
+
+
+	// 							$response["status"]		=	"success";
+	// 							$response["message"]	=	"Join streek successfully.";
+	// 							$response["data"]		=	array();
+	// 						} else {
+	// 							$response["status"]		=	"error";
+	// 							$response["message"]	=	"Something went wrong. Please try again.";
+	// 							$response["data"]		=	array();
+	// 						}
+	// 					}
+	// 				} else {
+	// 					$response["status"]			=	"error";
+	// 					$response["message"]		=	"You Don't have sufficient amount to join this streek.";
+	// 					$response["data"]			=	array();
+	// 				}
+	// 			}
+	// 		} else {
+	// 			$response["status"]			=	"error";
+	// 			$response["message"]		=	"Maximum user limit reached for this streek.";
+	// 			$response["data"]			=	array();
+	// 		}
+	// 	} else {
+	// 		$response["status"]			=	"error";
+	// 		$response["message"]		=	"Invalid Request.";
+	// 		$response["data"]			=	array();
+	// 	}
+	// 	return json_encode($response);
+	// }
+
+
 	public function joinStreek()
-	{ 
-		$formData	=	Request::all();
-		$response	=	array();
-		if (!empty($formData)) {
-			$streek_id	= 	Request::get('streek_id');
-			$user_id	= 	Request::get('user_id');
-			$streek_amount		= 	Request::get('amount');
-			$user_amount  = User::where('id', $user_id)->pluck('amount')->first();
-			$maximum_users  = Streeks::where('id', $streek_id)->pluck('maximum_users')->first();
-			$totel_joined_user  = StreekParticipant::where('streek_id', '=', $streek_id)->pluck('user_id');
+	{
+		$formData = Request::all();
+		$response = [];
 
-			if (count($totel_joined_user) < $maximum_users) {
+		\Log::info("join data", $formData);
 
-
-				$checkExist = StreekParticipant::where('user_id', $user_id)->where('streek_id', '=', $streek_id)->first();
-
-				if (!empty($checkExist)) {
-					$response["status"]			=	"error";
-					$response["message"]		=	"You have already join this streek";
-					$response["data"]			=	null;
-				} else {
-					if ($user_amount >= $streek_amount) {
-						$RemainingBalance = $user_amount - $streek_amount;
-						$updateTotalAmount = User::where('id', $user_id)->update(['amount' => $RemainingBalance]);
-
-
-						$validator = Validator::make(
-							Request::all(),
-							array(
-								"streek_id" 			=> "required",
-								"user_id"				=> "required"
-							),
-							array(
-								"streek_id.required" 	=>	trans("The streek id is required."),
-								"user_id.required" 		=>	trans("The user id is required."),
-							)
-						);
-
-						if ($validator->fails()) {
-							$val = array_column(json_decode(json_encode($validator->errors()), true), 0);
-							$response["status"]			=	"error";
-							$response["message"]		=	$val;
-							$response["data"]			=	null;
-						} else {
-							$obj 		    =  new StreekParticipant;
-							$obj->streek_id	=  Request::get('streek_id');
-							$obj->user_id	=  Request::get('user_id');
-							$obj->amount	=  $streek_amount;
-							$obj->status	=  1;
-
-
-							if ($obj->save()) {
-								//send notification
-
-								// $streeks = DB::table('streeks')->where('id',Request::get('streek_id'))->first();
-								// $image =$streeks->image;
-								// $noti_message  =	'Streek Joind successfully '.$streeks->name.' this streek.';
-								// $user_token = DB::table('users')->where('id',$user_id)->select('device_id','device_type','device_token')->first();
-								// $data = array('title'=>'Joined Streek','message'=>$noti_message,"image"=>$image,'merchant'=>'yes');
-
-								// if($user_token->device_token != '' && $user_token->device_type != ''){
-
-								//  $this->send_push_notification($user_token->device_token,$user_token->device_type,$data);
-
-								//  DB::table('notifications')->insert(["user_id"=>$user_id,'is_send'=>1,"created_at"=>date("Y-m-d H:i:s"),"updated_at"=>date("Y-m-d H:i:s"),'image'=>$image,'title'=>$data['title'],'message'=>$noti_message]);
-								// }
-
-								 // Calculate total joined amount for this streek
-								$totalJoinedAmount = DB::table('streek_participant')
-									->where('streek_id', $streek_id)
-									->sum('amount');
-
-								// Update or insert into admin_housing_amount table
-								$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
-
-								if ($adminHousingEntry) {
-									DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
-										'amount' => $totalJoinedAmount,
-										'updated_at' => now(),
-									]);
-								} else {
-									DB::table('admin_housing_amount')->insert([
-										'streek_id' => $streek_id,
-										'amount' => $totalJoinedAmount,
-										'created_at' => now(),
-										'updated_at' => now(),
-									]);
-								}
-
-								$date = date('Y/m/d H:i:s');
-								DB::table('transactions')->insert(
-									array(
-										'streek_id'     	=>   $streek_id,
-										'user_id'     		=>   $user_id,
-										'amount'   			=>   $streek_amount,
-										'status'   			=>   'done',
-										'reason'   			=>   'Join Streek',
-										'type'   			=>   'Withdrawal',
-										'transaction_id'   	=>   !empty(Request::input('transaction_id')) ? Request::input('transaction_id') : '',
-										'created_at'  		=>   $date,
-										'updated_at'   		=>   $date,
-									)
-								);
-
-
-
-								$response["status"]		=	"success";
-								$response["message"]	=	"Join streek successfully.";
-								$response["data"]		=	array();
-							} else {
-								$response["status"]		=	"error";
-								$response["message"]	=	"Something went wrong. Please try again.";
-								$response["data"]		=	array();
-							}
-						}
-					} else {
-						$response["status"]			=	"error";
-						$response["message"]		=	"You Don't have sufficient amount to join this streek.";
-						$response["data"]			=	array();
-					}
-				}
-			} else {
-				$response["status"]			=	"error";
-				$response["message"]		=	"Maximum user limit reached for this streek.";
-				$response["data"]			=	array();
-			}
-		} else {
-			$response["status"]			=	"error";
-			$response["message"]		=	"Invalid Request.";
-			$response["data"]			=	array();
+		if (empty($formData)) {
+			$response["status"] = "error";
+			$response["message"] = "Invalid Request.";
+			$response["data"] = [];
+			return response()->json($response);
 		}
-		return json_encode($response);
+
+		$streek_id      = Request::get('streek_id');
+		$user_id        = Request::get('user_id');
+		$streek_amount  = Request::get('amount');
+		$streek_coins   = Request::get('coins');
+		$join_type      = Request::get('join_type');
+
+		$user_amount         = User::where('id', $user_id)->value('amount');
+		$user_coins_balance  = User::where('id', $user_id)->value('coins_balance');
+		$maximum_users       = Streeks::where('id', $streek_id)->value('maximum_users');
+		$total_joined_user   = StreekParticipant::where('streek_id', $streek_id)->count();
+
+		if ($total_joined_user >= $maximum_users) {
+			$response["status"] = "error";
+			$response["message"] = "Maximum user limit reached for this streek.";
+			$response["data"] = [];
+			return response()->json($response);
+		}
+
+		$checkExist = StreekParticipant::where('user_id', $user_id)->where('streek_id', $streek_id)->first();
+		if ($checkExist) {
+			$response["status"] = "error";
+			$response["message"] = "You have already joined this streek";
+			$response["data"] = [];
+			return response()->json($response);
+		}
+
+		// Validation block
+		$validator = Validator::make(
+			Request::all(),
+			[
+				"streek_id" => "required",
+				"user_id" => "required"
+			],
+			[
+				"streek_id.required" => trans("The streek id is required."),
+				"user_id.required" => trans("The user id is required.")
+			]
+		);
+		if ($validator->fails()) {
+			$val = array_column(json_decode(json_encode($validator->errors()), true), 0);
+			$response["status"] = "error";
+			$response["message"] = $val;
+			$response["data"] = [];
+			return response()->json($response);
+		}
+
+		// Handle joining with coins
+		if ($join_type == "coin") {
+			if ($user_coins_balance < $streek_coins) {
+				$response["status"] = "error";
+				$response["message"] = "You don't have sufficient coins to join this streek.";
+				$response["data"] = [];
+				return response()->json($response);
+			}
+			// Deduct coins and create participant row
+			User::where('id', $user_id)->update(['coins_balance' => $user_coins_balance - $streek_coins]);
+			$participant = StreekParticipant::create([
+				'streek_id' => $streek_id,
+				'user_id'   => $user_id,
+				'join_coins' => $streek_coins,
+				'status'    => 1,
+			]);
+			if ($participant) {
+				// Admin housing update for coins
+				$totalJoinedCoins = StreekParticipant::where('streek_id', $streek_id)->sum('join_coins');
+				$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+				if ($adminHousingEntry) {
+					DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+						'admin_holding_coins' => $totalJoinedCoins, // <--- consistently named!
+						'updated_at' => now(),
+					]);
+				} else {
+					DB::table('admin_housing_amount')->insert([
+						'streek_id' => $streek_id,
+						'admin_holding_coins' => $totalJoinedCoins,
+						'created_at' => now(),
+						'updated_at' => now(),
+					]);
+				}
+				// Optional: add transaction row for coins here if you want
+				$response["status"] = "success";
+				$response["message"] = "Joined streek successfully.";
+				$response["data"] = [];
+				return response()->json($response);
+			} else {
+				$response["status"] = "error";
+				$response["message"] = "Something went wrong. Please try again.";
+				$response["data"] = [];
+				return response()->json($response);
+			}
+		}
+		// Handle joining with money
+		else {
+			if ($user_amount < $streek_amount) {
+				$response["status"] = "error";
+				$response["message"] = "You don't have sufficient amount to join this streek.";
+				$response["data"] = [];
+				return response()->json($response);
+			}
+			User::where('id', $user_id)->update(['amount' => $user_amount - $streek_amount]);
+			$participant = StreekParticipant::create([
+				'streek_id' => $streek_id,
+				'user_id'   => $user_id,
+				'amount'    => $streek_amount,
+				'status'    => 1,
+			]);
+			if ($participant) {
+				$totalJoinedAmount = StreekParticipant::where('streek_id', $streek_id)->sum('amount');
+				$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
+				if ($adminHousingEntry) {
+					DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+						'amount' => $totalJoinedAmount,
+						'updated_at' => now(),
+					]);
+				} else {
+					DB::table('admin_housing_amount')->insert([
+						'streek_id' => $streek_id,
+						'amount' => $totalJoinedAmount,
+						'created_at' => now(),
+						'updated_at' => now(),
+					]);
+				}
+				// Add transaction record for money
+				$date = now();
+				DB::table('transactions')->insert([
+					'streek_id'         => $streek_id,
+					'user_id'           => $user_id,
+					'amount'            => $streek_amount,
+					'status'            => 'done',
+					'reason'            => 'Join Streek',
+					'type'              => 'Withdrawal',
+					'transaction_id'    => Request::input('transaction_id', ''),
+					'created_at'        => $date,
+					'updated_at'        => $date,
+				]);
+				$response["status"] = "success";
+				$response["message"] = "Joined streek successfully.";
+				$response["data"] = [];
+				return response()->json($response);
+			} else {
+				$response["status"] = "error";
+				$response["message"] = "Something went wrong. Please try again.";
+				$response["data"] = [];
+				return response()->json($response);
+			}
+		}
 	}
 
 	public function upcomingStreeks()

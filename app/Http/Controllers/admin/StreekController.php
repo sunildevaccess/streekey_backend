@@ -154,7 +154,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required', 
 					'number_of_contest' => 'required|numeric|gt:0',
 					// 'image' 			=> 'required|mimes:jpeg,jpg,png,gif',
-					// 'entry_coins'       => 'required',
+					'entry_coins'       => 'required|numeric',
 				),
 				array(
 					
@@ -215,7 +215,7 @@ class StreekController extends BaseController {
 				$obj->live_date_time 	= Request::get('live_date_time');  
 				$obj->number_of_contest = Request::get('number_of_contest');
 				$obj->description   	= Request::get('description'); 
-				// $obj->entry_coins                       = Request::get('entry_coins');
+				$obj->entry_coins                       = Request::get('entry_coins');
 				$obj->status							=  1;
 				if(Request::hasFile('image')){
 					$extension 	=	 Request::file('image')->getClientOriginalExtension();
@@ -507,7 +507,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required',
 				//	'number_of_contest' => 'numeric|gt:0',
 					'image' 			=> 'nullable|mimes:jpeg,jpg,png,gif',
-					//  'entry_coins'       => 'required',
+					 'entry_coins'       => 'required|numeric',
 				),
 				array(
 					
@@ -552,7 +552,7 @@ class StreekController extends BaseController {
 				$obj->publish_date_time	 				= Request::get('publish_date_time');
 			//	$obj->number_of_contest	 				= Request::get('number_of_contest');
 				$obj->description   					= Request::get('description');
-				// $obj->entry_coins                       = Request::get('entry_coins');
+				$obj->entry_coins                       = Request::get('entry_coins');
 
 				if(Request::hasFile('image')){
 					$extension 	=	 Request::file('image')->getClientOriginalExtension();

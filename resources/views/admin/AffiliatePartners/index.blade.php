@@ -17,17 +17,17 @@
 		<div class="box-body ">
 			{{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.index",'class' => 'row mws-form']) }}
 			{{ Form::hidden('display') }}
-			<!-- <div class="col-md-2 col-sm-2">
+			<div class="col-md-2 col-sm-2">
 					
 				<div class="form-group ">  
 				{!! Html::decode( Form::label('Select Status', trans("Select Status").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-					{{ Form::select('is_active',array(''=>trans('All'),1=>trans('Active'),0=>trans('Inactive')),((isset($searchVariable['is_active'])) ? $searchVariable['is_active'] : ''), ['class' => 'form-control']) }}
+					{{ Form::select('status',array(''=>trans('All'),1=>trans('Active'),0=>trans('Inactive')),((isset($searchVariable['status'])) ? $searchVariable['status'] : ''), ['class' => 'form-control']) }}
 				</div>
-			</div> -->
+			</div>
 			<div class="col-md-2 col-sm-2">
 				<div class="form-group ">
 					{!! Html::decode( Form::label('name', trans("Name").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-					{{ Form::text('title',((isset($searchVariable['name'])) ? $searchVariable['name'] : ''), ['class' => 'form-control' , 'placeholder' => 'Name']) }}
+					{{ Form::text('name',((isset($searchVariable['name'])) ? $searchVariable['name'] : ''), ['class' => 'form-control' , 'placeholder' => 'Name']) }}
 				</div>
 			</div>
 
@@ -35,6 +35,12 @@
 				<div class="form-group ">
 					{!! Html::decode( Form::label('email', trans("Email").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
 					{{ Form::text('email',((isset($searchVariable['email'])) ? $searchVariable['email'] : ''), ['class' => 'form-control' , 'placeholder' => 'Email']) }}
+				</div>
+			</div>
+			<div class="col-md-2 col-sm-2">
+				<div class="form-group ">
+					{!! Html::decode( Form::label('phone', trans("Phone").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+					{{ Form::text('phone',((isset($searchVariable['phone'])) ? $searchVariable['phone'] : ''), ['class' => 'form-control' , 'placeholder' => 'Phone']) }}
 				</div>
 			</div>
 			<div class="col-md-3 col-sm-3 paddingtop">
@@ -150,18 +156,18 @@
 						@if(!$result->isEmpty())
 						@foreach($result as $record)
 						<tr class="items-inner">
-							<td data-th='{{ trans("Page Name") }}'>{{ $record->name }}</td>
-							<td data-th='{{ trans("Page Name") }}'>{{ $record->email }}</td>
-							<td data-th='{{ trans("Page Name") }}'>{{ $record->phone }}</td>
-							<td data-th='{{ trans("Description") }}'>{{ $record->code }}</td>
-							<td data-th='{{ trans("Status") }}'>
+							<td>{{ $record->name }}</td>
+							<td>{{ $record->email }}</td>
+							<td>{{ $record->phone }}</td>
+							<td>{{ $record->code }}</td>
+							<td>
 								@if($record->status == 1)
 								<span class="label label-success">{{ trans("Activated") }}</span>
 								@else
 								<span class="label label-warning">{{ trans("Deactivated") }}</span>
 								@endif
 							</td>
-							<td data-th='{{ trans("Modified") }}'>
+							<td>
 								{{ date(Config::get("Reading.date_format") , strtotime($record->created_at)) }}
 							</td>
 							<td data-th='{{ trans("Action") }}'>
@@ -175,6 +181,10 @@
 									<span class="fa fa-check"></span>
 								</a>
 								@endif
+
+								<a href='{{ route("$modelName.AffiliateTransactionHistory", $record->id) }}' class="btn btn-primary" data-bs-toggle="tooltip" title="Transaction History"><span class="fas fa-exchange-alt"></span></a>
+
+								<a href='{{ route("$modelName.view", $record->id) }}' class="btn btn-primary" data-bs-toggle="tooltip" title="View"><span class="fas fa-eye"></span></a>
 
 							</td>
 						</tr>

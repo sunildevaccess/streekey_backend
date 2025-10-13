@@ -114,11 +114,15 @@ class CustomersController extends BaseController {
 		// echo "</pre>"; 
 		// die;
 
-		$AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
+		// $AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
 
+		$totals = AdminHousingAmount::select(
+			DB::raw('SUM(amount) as total_amount'),
+			DB::raw('SUM(COALESCE(admin_holding_coins, 0)) as total_coins')
+		)->first();
 		// echo $AdminHousingAmount; die;
 
-		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','AdminHousingAmount'));
+		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','totals'));
 	}// end index()
 
 	
