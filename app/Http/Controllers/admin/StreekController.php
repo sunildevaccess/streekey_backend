@@ -8,6 +8,7 @@ use App\Model\EmailAction;
 use App\Model\StreekParticipant;
 use App\Model\User;
 use App\Model\StreekPayout;
+use App\Model\Notification;
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Response,Session,URL,View,Validator;
 
 /**
@@ -292,12 +293,19 @@ class StreekController extends BaseController {
 
 									\Log::info("streek_users_tokens publish", $streek_users_tokens->toArray());
 
+			$notificationTemp = Notification::where('slug','streek-publish')->first();
+			$templateMessage = $notificationTemp->description;
+			$streekName = $streekdata->name;
+			$noti_message = str_replace('{STREEK_NAME}', $streekName, $templateMessage);
+			// echo "<pre>"; print_r($noti_message); die;
+
 			$image 			=	$streekdata->image;
-			$noti_message  	=	$streekdata->name.' Streek has been published and is ready to join. Please login in now and join this New Streek.';
-			$data 			= 	array('title'=>'Streek Publish',
+			// $noti_message  	=	$streekdata->name.' Streek has been published and is ready to join. Please login in now and join this New Streek.';
+			$data 			= 	array('title'=>$notificationTemp->title,
 									'body'=>$noti_message,
 									"image"=>$image,
 									'merchant'=>'yes');
+									// echo "<pre>"; print_r($data); die;
 
 			// $this->send_push_notification($streek_users_tokens,'web',$data);
 			$m = sendPushNotification($streek_users_tokens, 'web', $data);

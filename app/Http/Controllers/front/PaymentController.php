@@ -103,6 +103,21 @@ class PaymentController extends BaseController
 					->where('status', 1)
 					->first();
 				if ($affiliate) {
+
+
+					// New CHECK: Has user used this code before?
+					$alreadyUsed = DB::table('payments')
+					->where('user_id', $user_id)
+					->where('affiliate_code', $affiliateCode)
+					->exists();
+					if ($alreadyUsed) {
+						// Respond with error and exit
+						$response["status"] = 0;
+						$response["message"] = "Limit exceeded. You have already used this affiliate code.";
+						echo json_encode($response);
+						exit();
+					}
+
 					// Choose logic based on commission type
 					$commissionAmount = 0;
 					if ($affiliate->commission_type == 'percentage') {
@@ -177,7 +192,7 @@ class PaymentController extends BaseController
 			}
 
 			echo json_encode($response);
-			exit();
+			exit(); 
 		} else {
 			return view::make('front/streeks/payment');
 		}

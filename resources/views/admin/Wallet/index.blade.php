@@ -397,7 +397,7 @@
                                         {{ Form::hidden('user_id','',  ['class' => 'form-control','id'=>'user_id']) }}
                                         {!! Html::decode( Form::label('cradit_bonus', trans("Credit Bonus").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
                                         <div class="mws-form-item">
-                                            {{ Form::text("cradit_bonus",'', ['class' => 'form-control', 'autocomplete'=>"off", 'id'=>'cradit_bonus', 'placeholder'=>'0', 'oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');", 'required'=>'required', 'maxlength'=>"10"]) }}
+                                            {{ Form::text("cradit_bonus",'', ['class' => 'form-control', 'autocomplete'=>"off", 'id'=>'cradit_bonus', 'placeholder'=>'0', 'oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');", 'maxlength'=>"10"]) }}
 
                                             <div class="error-message help-inline">
                                                 <?php echo $errors->first('cradit_bonus'); ?>
@@ -405,7 +405,20 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group <?php echo ($errors->first('cradit_bonus_coins') ? 'has-error' : ''); ?>">
+                                    <div class="mws-form-row ">
+                                        {!! Html::decode( Form::label('cradit_bonus_coins', trans("Credit Bonus Coins").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
+                                        <div class="mws-form-item">
+                                            {{ Form::text("cradit_bonus_coins",'', ['class' => 'form-control', 'autocomplete'=>"off", 'id'=>'cradit_bonus_coins', 'placeholder'=>'0', 'oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');", 'maxlength'=>"10"]) }}
 
+                                            <div class="error-message help-inline">
+                                                <?php echo $errors->first('cradit_bonus_coins'); ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="mws-button-row">
@@ -438,14 +451,26 @@
                                         {{ Form::hidden('user_id','',  ['class' => 'form-control','id'=>'user_id_dabit']) }}
                                         {!! Html::decode( Form::label('dabit_bonus', trans("Debit").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
                                         <div class="mws-form-item">
-                                            {{ Form::text("dabit_bonus",'', ['class' => 'form-control ', 'autocomplete'=>"off",'id'=>'cradit_bonus','placeholder'=>'0','oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');",'required'=>'required','maxlength'=>"10"] ) }}
+                                            {{ Form::text("dabit_bonus",'', ['class' => 'form-control ', 'autocomplete'=>"off",'id'=>'cradit_bonus','placeholder'=>'0','oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');",'maxlength'=>"10"] ) }}
                                             <div class="error-message help-inline">
                                                 <?php echo $errors->first('dabit_bonus'); ?>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group <?php echo ($errors->first('dabit_bonus_coins') ? 'has-error' : ''); ?>">
+                                    <div class="mws-form-row ">
+                                        {!! Html::decode( Form::label('dabit_bonus_coins', trans("Debit Coins").'<span class="requireRed"></span>',['class' => 'mws-form-label'])) !!}
+                                        <div class="mws-form-item">
+                                            {{ Form::text("dabit_bonus_coins",'', ['class' => 'form-control ', 'autocomplete'=>"off",'id'=>'dabit_bonus_coins','placeholder'=>'0','oninput'=>"this.value=this.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g, '$1');",'maxlength'=>"10"] ) }}
+                                            <div class="error-message help-inline">
+                                                <?php echo $errors->first('dabit_bonus_coins'); ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="mws-button-row">

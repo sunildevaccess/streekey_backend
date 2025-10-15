@@ -100,12 +100,17 @@ class WalletController extends BaseController {
 	{
 		try {
 			$inputGet  = Request::all();
+			// echo "<pre>"; print_r($inputGet); die;
 			$userIds = explode(',', $inputGet['user_id']);
 			$cradit_bonus  = $inputGet['cradit_bonus'];
+			$cradit_bonus_coins  = $inputGet['cradit_bonus_coins'];
  
 			// echo $cradit_bonus; die;
-			if (!is_numeric($cradit_bonus) || $cradit_bonus <= 0) {
-				Session::flash('error', trans("Please enter an amount greater than 0 to add to the wallet."));
+			if (
+				(empty($cradit_bonus) || !is_numeric($cradit_bonus) || $cradit_bonus <= 0) &&
+				(empty($cradit_bonus_coins) || !is_numeric($cradit_bonus_coins) || $cradit_bonus_coins <= 0)
+			) {
+				Session::flash('error', trans("Please enter a valid bonus amount or coin value greater than 0."));
 				return Redirect::back();
 			}
 
@@ -115,22 +120,37 @@ class WalletController extends BaseController {
 				$user = User::find($userId);
 
 				if ($user) {
-					// Update user amount
-					$new_amount = $user->amount + $cradit_bonus;
-					$user->amount = $new_amount;
+					// Update credit bonus (amount)
+					if (!empty($cradit_bonus) && is_numeric($cradit_bonus) && $cradit_bonus > 0) {
+						$user->amount += $cradit_bonus;
+						// Log transaction for amount
+						DB::table('transactions')->insert([
+							'user_id'        => $userId,
+							'amount'         => $cradit_bonus,
+							'status'         => 'done',
+							'reason'         => 'Admin Deposit',
+							'type'           => 'Deposit',
+							'transaction_id' => '',
+							'created_at'     => $date,
+							'updated_at'     => $date,
+						]);
+					}
+					// Update credit bonus coins
+					if (!empty($cradit_bonus_coins) && is_numeric($cradit_bonus_coins) && $cradit_bonus_coins > 0) {
+						$user->coins_balance += $cradit_bonus_coins;
+						// Log transaction for coins (customize if you want a separate record)
+						DB::table('transactions')->insert([
+							'user_id'        => $userId,
+							'admin_deposite_coins'         => $cradit_bonus_coins,
+							'status'         => 'done',
+							'reason'         => 'Admin Coins Deposit',
+							'type'           => 'Coins',
+							'transaction_id' => '',
+							'created_at'     => $date,
+							'updated_at'     => $date,
+						]);
+					}
 					$user->save();
-
-					// Insert into transactions table
-					DB::table('transactions')->insert([
-						'user_id'        => $userId,
-						'amount'         => $cradit_bonus,
-						'status'         => 'done',
-						'reason'         => 'Admin Deposit',
-						'type'           => 'Deposit',
-						'transaction_id' => '',
-						'created_at'     => $date,
-						'updated_at'     => $date,
-					]);
 				}
 			}
 
@@ -197,13 +217,17 @@ class WalletController extends BaseController {
 	{
 		try {
 			$input = Request::all();
-
+			// echo "<pre>"; print_r($input); die;
 			$userIds = explode(',', $input['user_id']);
 			$dabit_bonus = $input['dabit_bonus'];
+			$dabit_bonus_coins = $input['dabit_bonus_coins'];
 
-			// Validate amount
-			if (!is_numeric($dabit_bonus) || $dabit_bonus <= 0) {
-				return redirect()->back()->with('error', trans("Please enter a valid amount greater than 0."));
+			if (
+				(empty($dabit_bonus) || !is_numeric($dabit_bonus) || $dabit_bonus <= 0)
+				&&
+				(empty($dabit_bonus_coins) || !is_numeric($dabit_bonus_coins) || $dabit_bonus_coins <= 0)
+			) {
+				return redirect()->back()->with('error', "Please enter a valid debit amount or coin value greater than 0.");
 			}
 
 			foreach ($userIds as $userId) {
@@ -211,31 +235,54 @@ class WalletController extends BaseController {
 
 				if (!$user) continue;
 
-				if ($user->amount < $dabit_bonus) {
-					return redirect()->back()->with('error', "User ID {$user->username} does not have enough balance.");
+				// Debit wallet amount if applicable
+				if (!empty($dabit_bonus) && is_numeric($dabit_bonus) && $dabit_bonus > 0) {
+					if ($user->amount < $dabit_bonus) {
+						return redirect()->back()
+							->with('error', "User {$user->username} does not have enough wallet balance.");
+					}
+					$user->decrement('amount', $dabit_bonus); // Use decrement for atomic update [web:2]
+					DB::table('transactions')->insert([
+						'user_id'        => $user->id,
+						'amount'         => $dabit_bonus,
+						'status'         => 'done',
+						'reason'         => 'Admin Withdrawal',
+						'type'           => 'Withdrawal',
+						'transaction_id' => '',
+						'created_at'     => now(),
+						'updated_at'     => now(),
+					]);
+					DB::table('admin_housing_amount')->insert([
+						'user_id'    => $user->id,
+						'amount'     => $dabit_bonus,
+						'reason'     => 'Admin Withdrawal',
+					]);
 				}
-
-				// Subtract amount
-				$user->amount -= $dabit_bonus;
+	
+				// Debit coins if applicable
+				if (!empty($dabit_bonus_coins) && is_numeric($dabit_bonus_coins) && $dabit_bonus_coins > 0) {
+					if ($user->coins_balance < $dabit_bonus_coins) {
+						return redirect()->back()
+							->with('error', "User {$user->username} does not have enough coins balance.");
+					}
+					$user->decrement('coins_balance', $dabit_bonus_coins); // Use decrement [web:2]
+					DB::table('transactions')->insert([
+						'user_id'        => $user->id,
+						'admin_deposite_coins'         => $dabit_bonus_coins,
+						'status'         => 'done',
+						'reason'         => 'Admin Coins Withdrawal',
+						'type'           => 'Coins Withdrawal',
+						'transaction_id' => '',
+						'created_at'     => now(),
+						'updated_at'     => now(),
+					]);
+					DB::table('admin_housing_amount')->insert([
+						'user_id'    => $user->id,
+						'admin_holding_coins'     => $dabit_bonus_coins,
+						'reason'     => 'Admin Coins Withdrawal',
+					]);
+				}
 				$user->save();
-
-				// Insert transaction
-				DB::table('transactions')->insert([
-					'user_id'        => $user->id,
-					'amount'         => $dabit_bonus,
-					'status'         => 'done',
-					'reason'         => 'Admin Withdrawal',
-					'type'           => 'Withdrawal',
-					'transaction_id' => '',
-					'created_at'     => now(),
-					'updated_at'     => now(),
-				]);
-
-				DB::table('admin_housing_amount')->insert([
-					'user_id'    => $user->id,
-					'amount'     => $dabit_bonus,
-					'reason'     => 'Admin Withdrawal',
-				]);
 			}
 
 			return redirect()->back()->with('success', trans("Amount has been subtracted successfully."));

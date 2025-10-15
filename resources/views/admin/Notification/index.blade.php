@@ -115,7 +115,7 @@
 					<tr class="items-inner">
 						<td data-th='{{ trans("Page Name") }}'>{{ $record->title }}</td>
 						<td data-th='{{ trans("Page Name") }}'>{{ $record->name }}</td>
-						<td data-th='{{ trans("Description") }}'>{{strip_tags(wordwrap(Str::limit( $record->description, 150),25,"<br>\n")) }}</td>
+						<td data-th='{{ trans("Description") }}'>{!! strip_tags(wordwrap(Str::limit( $record->description, 150),25,"<br>\n")) !!}</td>
 						<?php /* <td data-th='{{ trans("Status") }}'>
 						@if($record->is_active	== 1)
 							<span class="label label-success" >{{ trans("Activated") }}</span>

@@ -45,6 +45,10 @@
 								<th width="30%" class="text-right txtFntSze">Entry Fee : </th>
 								<td data-th='entry fee' class="txtFntSze"> ${{ $model->entry_fee }}</td>
 							</tr>
+							<tr>
+								<td width="30%" class="text-right textFntSze">Entry Coins : </td>
+								<td data-th='Entry Coins' class="txtFntSze">{{ $model->entry_coins }}</td>
+							</tr>
 							<!-- <tr>
 								<th width="30%" class="text-right txtFntSze">Entry Coins <i class="fas fa-dollar-sign"></i> : </th>
 								<td data-th='entry fee' class="txtFntSze">{{ $model->entry_coins }}</td>
@@ -120,8 +124,6 @@
 							</tr>
 						</tbody>
 					</table>
-			
-
 				</div>
 			</div>
 		</div>

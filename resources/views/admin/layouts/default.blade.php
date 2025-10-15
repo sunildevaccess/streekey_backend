@@ -302,9 +302,9 @@
 							</a>
 							<ul class="sub"  style="{{ in_array($segment1 ,array('notification-template','send-notification')) ? 'display:block;' : 'display:none;' }}">
 								
-								<!-- <li @if($segment2=='add-notification-template' || ($segment1=='notification-template' || $segment2=='view-notification-template' || $segment2=='edit-notification-template')) class="active" @endif>
+								<li @if($segment2=='add-notification-template' || ($segment1=='notification-template' || $segment2=='view-notification-template' || $segment2=='edit-notification-template')) class="active" @endif>
 								<a href="{{ route('Notification.index')}}">Notification Template</a>
-								</li> -->
+								</li>
 								<li @if(($segment1=='send-notification')) class="active" @endif>
 								<a href="{{ route('PushNotification.index')}}">Push notification</a>
 								</li>

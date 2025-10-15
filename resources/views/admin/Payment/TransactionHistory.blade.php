@@ -69,7 +69,7 @@
                 <div class="form-group ">
                     {!! Html::decode( Form::label('Select Reason', trans("Select Reason").'<span class="requireRed">
                     </span>', ['class' => 'mws-form-label'])) !!}
-                    {{ Form::select('reason',array(''=>trans('All'),'Admin Deposit'=>trans('Admin Deposit'),'Won Streek'=>trans('Won Streek'),'Lost Streek'=>trans('Lost Streek'),'Admin Withdrawal	'=>trans('Admin Withdrawal')),((isset($searchVariable['reason'])) ? $searchVariable['reason'] : ''), ['class' => 'form-control']) }}
+                    {{ Form::select('reason',array(''=>trans('All'),'Admin Deposit'=>trans('Admin Deposit'),'Admin Withdrawal'=>trans('Admin Withdrawal'),'Admin Coins Withdrawal'=>trans('Admin Coins Withdrawal'),'Admin Coins Deposit'=>trans('Admin Coins Deposit')),((isset($searchVariable['reason'])) ? $searchVariable['reason'] : ''), ['class' => 'form-control']) }}
                 </div>
             </div>
             <div class="col-md-3 col-sm-3 paddingtop">
@@ -155,13 +155,27 @@
                             {{
                                     link_to_route(
                                         "TransactionHistory.index",
-                                        trans("Add Amount"),
+                                        trans("Amount"),
                                         array(
                                         'sortBy' => 'amount',
                                         'order' => ($sortBy == 'amount' && $order == 'desc') ? 'asc' : 'desc',
                                         $query_string
                                         ),
                                         array('class' => (($sortBy == 'amount' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'amount' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+                                    )
+                                }}
+                        </th>
+                        <th>
+                            {{
+                                    link_to_route(
+                                        "TransactionHistory.index",
+                                        trans("Coins"),
+                                        array(
+                                        'sortBy' => 'admin_deposite_coins',
+                                        'order' => ($sortBy == 'admin_deposite_coins' && $order == 'desc') ? 'asc' : 'desc',
+                                        $query_string
+                                        ),
+                                        array('class' => (($sortBy == 'amouadmin_deposite_coinsnt' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'admin_deposite_coins' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
                                     )
                                 }}
                         </th>
@@ -213,7 +227,8 @@
                         <td data-th='Name'>{{ $result->username }}</td>
                         <!-- <td data-th='Name'>{{ $result->transaction_id }}</td> -->
                         <td data-th='Name'>{{ $result->reason }}</td>
-                        <td data-th='Name'>{{ $result->amount }}</td>
+                        <td data-th='Name'>{{ $result->amount ?? 0.00 }}</td>
+                        <td>{{ $result->admin_deposite_coins ?? 0 }}</td>
                         <td data-th='Name'>
                             {{ date(Config::get('Reading.date_format'), strtotime($result->created_at)) }}
                         </td>
