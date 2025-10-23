@@ -21,7 +21,7 @@ class AdminHousingAmount extends Eloquent
 
 	public function streek()
 	{
-		return $this->belongsTo(Streeks::class, 'streek_id')->select('id','name','entry_fee','maximum_users','paid_position');
+		return $this->belongsTo(Streeks::class, 'streek_id')->select('id','name','entry_fee','maximum_users','paid_position','status');
 	}
 
 
@@ -29,7 +29,12 @@ class AdminHousingAmount extends Eloquent
 	{
 		return $this->belongsTo(User::class, 'user_id')->select('id','username','email');
 	}
-	
+
+	public function streekParticeipent()
+	{
+		return $this->hasMany(StreekParticipant::class, 'streek_id','streek_id')->select('id','user_id','streek_id');
+	}
+		
 
 
 }// end VehicleType class

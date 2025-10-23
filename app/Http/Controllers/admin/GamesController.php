@@ -442,13 +442,15 @@ class GamesController extends BaseController{
         }
         return Redirect::back();
     } // end delete()
+    
     public function view($modelId = 0){
         $model = Games::where('id', "$modelId")->select('games.*')
             ->first();
 
             // echo $modelId; die;
         $streekId = StreekGames::where('game_id',$modelId)->pluck('streek_id');
-        $streeks = Streeks::whereIn('id',[$streekId])->select('id','name')->get();
+        $streeks = Streeks::whereIn('id',[$streekId])->select('id','name','publish_date_time','live_date_time')->get();
+        // echo "<pre>"; print_r($streeks); die;
         if (empty($model)) {
             return Redirect::route($this->model . ".index");
         }

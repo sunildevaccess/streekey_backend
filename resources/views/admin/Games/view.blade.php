@@ -22,7 +22,7 @@
 				<div class="col-md-12 col-sm-6">		
 					<div id="info1"></div>						 						
 					<table class="table table-striped table-responsive"> 
-						<tbody>
+						<tbody> 
 							<!-- <tr>
 								<th  width="30%" class="text-right txtFntSze">Name</th>
 								<td data-th='Name' class="txtFntSze">{{ isset($model->name) ? $model->name :'' }}</td>
@@ -101,6 +101,40 @@
 								</td>
 							</tr> 
 						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<div class="box">
+		<div class="box-body">
+			<div class="box-header with-border">
+				<h3 class="box-title">Streeks</h3>
+			</div>
+			<div class="row">
+				<div class="col-md-12 col-sm-6">
+					<div id="info1"></div>
+					<table class="table table-striped table-responsive">
+						<thead>
+							<tr>
+								<th width="5%">{{ trans("Name") }}</th>
+								<th width="5%">{{ trans("Publish Date") }}</th>
+								<th width="5%">{{ trans("Live date") }}</th>
+							</tr>
+						</thead>
+						<tbody id="powerwidgets">
+							<?php  $number  =  1;  ?> 
+							@if(!empty($streeks))
+								@foreach($streeks as $value)
+								<tr class="items-inner">
+									<td>{{$value->name}}</td>
+									<td>{{$value->publish_date_time}}</td>
+									<td>{{$value->live_date_time}}</td>
+								</tr>
+								@endforeach
+							@endif
 					</table>
 				</div>
 			</div>

@@ -41,7 +41,7 @@ class AdminDashboardController extends BaseController
 		// echo $totalPaymentCompleteStreek; die;
 		// $totalActiveUsers	=	DB::table("users")->where("user_role_id",FRONT_USER_ROLE_ID)->where("is_deleted",0)->where("is_active",1)->count();
 		//User Graph Data
-		$totalGames						=	DB::table("games")->where("is_deleted", 0)->where("is_active", 1)->count();
+		$totalGames						=	DB::table("games")->where("is_deleted", 0)->where("is_active", 1)->where('status',2)->count();
 		$totalStreeks					=	DB::table("streeks")->count();
 
 		$month							=	date('m');
@@ -54,14 +54,16 @@ class AdminDashboardController extends BaseController
 		$months							=	array_reverse($months);
 		$num							=	0;
 		$allUsers						=	array();
-		$thisMothUsers					=	0;
+		$thisMothUsers					=	0; 
 		for ($i = 1; $i <= 12; $i++) {
 			$currentDateMonth = date('Y-' . $i . '-d');
 			//echo $currentDateMonth;die;
 			$data = ['month' => date('M', strtotime($currentDateMonth))];
-			$data['customer']	=	DB::table('users')->whereMonth('created_at', '=', $i)->where("user_role_id", CUSTOMER_ROLE_ID)->where("is_verified", 1)->where('is_deleted', '!=', 1)->count();
+			$data['new_accounts']	=	DB::table('users')->whereMonth('created_at', '=', $i)->where("user_role_id", CUSTOMER_ROLE_ID)->where("is_verified", 1)->where('is_deleted', '!=', 1)->count();
 			$data['games']	=	DB::table('games')->whereMonth('created_at', '=', $i)->where("is_deleted", 0)->where("is_active", 1)->count();
 			$data['streeks']	=	DB::table('streeks')->whereMonth('created_at', '=', $i)->count();
+			$data['total_deposite'] = DB::table('transactions')->whereMonth('created_at', $i)->where('type', 'Deposit')->sum('amount');
+			$data['total_withdraw'] = DB::table('transactions')->whereMonth('created_at', $i)->where('type', 'Withdrawal')->sum('amount');
 			$allUsers[] = $data;
 		}
 		// foreach($months as $month){
@@ -75,6 +77,8 @@ class AdminDashboardController extends BaseController
 		// 	}	
 		// 	$num ++;
 		// }
+
+		// echo "<pre>"; print_r($data); die;
 
 
 		$allUsers				=	json_encode($allUsers);

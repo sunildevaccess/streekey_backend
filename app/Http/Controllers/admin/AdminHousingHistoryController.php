@@ -45,6 +45,16 @@ class AdminHousingHistoryController extends BaseController{
 							$query->where('name', 'like', '%'.$fieldValue.'%');
 						});
 					}
+					if($fieldName == "username"){
+						$DB->whereHas('users', function ($query) use ($fieldValue) {
+							$query->where('username', 'like', '%'.$fieldValue.'%');
+						});
+					}
+					if($fieldName == "email"){
+						$DB->whereHas('users', function ($query) use ($fieldValue) {
+							$query->where('email', 'like', '%'.$fieldValue.'%');
+						});
+					}
 				}
 				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
 			}
@@ -68,8 +78,8 @@ class AdminHousingHistoryController extends BaseController{
 
 
 	public function view($id, $type = ""){
-		$model = AdminHousingAmount::with('streek','users')->where('id',$id)->first();
-		// echo "<pre>"; print_r($model); die;
+		$model = AdminHousingAmount::with('streek','users','streekParticeipent')->where('id',$id)->first();
+		// echo "<pre>"; print_r($model->streekParticeipent->count()); die;
 		return View::make("admin.AdminHousing.view", compact('model','type'));
 	}
 }

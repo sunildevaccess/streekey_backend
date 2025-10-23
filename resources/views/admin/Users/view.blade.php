@@ -91,7 +91,7 @@
 							</tr>
 							<tr>
 								<th  width="30%" class="text-right txtFntSze">Coins Balance : </th>
-								<td data-th='Category Name' class="txtFntSze">{{ $model->coins_balance ?? 0 }}</td>
+								<td data-th='Category Name' class="txtFntSze"><i class="fa fa-coins"></i> {{ $model->coins_balance ?? 0 }}</td>
 							</tr>
 							<tr>
 								<th  width="30%" class="text-right txtFntSze">Total Amount Won : </th>

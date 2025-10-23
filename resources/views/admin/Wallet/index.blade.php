@@ -30,11 +30,17 @@
 </ol>
 
 <section class="content">
-    <div class="box search-panel ">
+    <div class="box search-panel "> 
 
         <div class="box-body ">
             {{ Form::open(['method' => 'get', 'role' => 'form', 'route' => "$modelName.index", 'class' => 'row mws-form']) }}
             {{ Form::hidden('display') }}
+            <div class="col-md-2 col-sm-2">
+                <div class="form-group ">
+                    {!! Html::decode(Form::label('Select Status', trans('Select Status') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+                    {{ Form::select('status', ['' => trans('All'),  1 => trans('Active'), 0 => trans('In Active'),  'is_deleted'=> trans('Deleted')], isset($searchVariable['status']) ? $searchVariable['status'] : '', ['class' => 'form-control']) }}
+                </div>
+            </div>
 
             <div class="col-md-2 col-sm-2">
                 <div class="form-group ">
@@ -254,12 +260,12 @@
                     <td>{{ $result->email }}</td>
                     <td>
                         @if($result->is_active == 1)
-                                <span class="label label-success">{{ trans("Activated") }}</span>
-                                @elseif($result->is_deleted == 1)
-                                <span class="label label-danger">{{ trans('Deleted') }}</span>
-                                @else
-                                <span class="label label-warning">{{ trans("Deactivated") }}</span>
-                                @endif
+                        <span class="label label-success">{{ trans("Activated") }}</span>
+                        @elseif($result->is_deleted == 1)
+                        <span class="label label-danger">{{ trans('Deleted') }}</span>
+                        @elseif($result->is_active == 0)
+                        <span class="label label-warning">{{ trans("Deactivated") }}</span>
+                        @endif
                     </td>
                     {{-- @if (@getimagesize($result->image))
                                             <img src="{{$result->image }}" width="50" height="50">

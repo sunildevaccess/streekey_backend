@@ -18,14 +18,14 @@
 			</div>
 		</div>
 	</a>
-	<a href="{{ route('Games.index')}}">
+	<a href="{{ route('Games.index')}}/?display=&status=2&id=&question=">
 		<div class="col-md-4 market-update-gd">
 			<div class="market-update-block clr-block-3">
 				<div class="col-md-4 market-update-right">
 					<i class="fas fa-gamepad" style="font-size: 3em;color: #fff;text-align: left;"></i>
 				</div>
 				<div class="col-md-8 market-update-left">
-					<h4>Total Games</h4>
+					<h4>Total Active Games</h4>
 					<h3>{{$totalGames}}</h3>
 				</div>
 				<div class="clearfix"> </div>
@@ -122,7 +122,7 @@
 
 			<div class="floatcharts_w3layouts_top">
 				<header class="agileits-box-header clearfix">
-					<h3>Users Statistics</h3>
+					<h3>Streekey Statistics</h3>
 
 				</header>
 				<div class="floatcharts_w3layouts_bottom">
@@ -135,8 +135,8 @@
 							element: 'graph6',
 							data: JSON.parse(allUsers),
 							xkey: 'month',
-							ykeys: ['customer', 'games', 'streeks'],
-							labels: ['customer', 'games', 'streeks'],
+							ykeys: ['new_accounts', 'games', 'streeks'],
+							labels: ['New Accounts', 'games', 'streeks'],
 
 							barColors: function(row, series, type) {
 								if (type === 'bar') {

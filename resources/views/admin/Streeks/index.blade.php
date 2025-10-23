@@ -189,7 +189,23 @@
                                     ) }}
                                 </th>
                                 <th>
-                                    {{ trans('Entery Coins') }}
+                                {{ link_to_route(
+                                        "$modelName.index",
+                                        trans('Entery Coins'),
+                                        [
+                                            'sortBy' => 'entry_coins',
+                                            'order' => $sortBy == 'entry_coins' && $order == 'desc' ? 'asc' : 'desc',
+                                            $query_string,
+                                        ],
+                                        [
+                                            'class' =>
+                                                $sortBy == 'entry_coins' && $order == 'desc'
+                                                    ? 'sorting desc'
+                                                    : ($sortBy == 'entry_coins' && $order == 'asc'
+                                                        ? 'sorting asc'
+                                                        : 'sorting'),
+                                        ],
+                                    ) }}
                                 </th>
                                 <th>
                                     {{ link_to_route(
@@ -286,7 +302,25 @@
                                         ],
                                     ) }}
                                 </th>
-                                <th>{{ trans('Toatal Max Game') }}</th>
+                                <th>
+                                    {{ link_to_route(
+                                        "$modelName.index",
+                                        trans('Toatal Max Game'),
+                                        [
+                                            'sortBy' => 'maximum_users',
+                                            'order' => $sortBy == 'maximum_users' && $order == 'desc' ? 'asc' : 'desc',
+                                            $query_string,
+                                        ],
+                                        [
+                                            'class' =>
+                                                $sortBy == 'maximum_users' && $order == 'desc'
+                                                    ? 'sorting desc'
+                                                    : ($sortBy == 'maximum_users' && $order == 'asc'
+                                                        ? 'sorting asc'
+                                                        : 'sorting'),
+                                        ],
+                                    ) }}
+                                </th>
                                 <th>{{ trans('Total Game') }}</th>
                                 <th>{{ trans('Total Active Game') }}</th>
                                 <th class="action-th">
@@ -349,7 +383,7 @@
                                         @endif
                                         <td>{{ $result->number_of_contest }}</td>
                                         <td>{{ getAddedGameCount($result->id) }}</td>
-                                        <td>{{ getAddedGameCount($result->id, 'active_games') }}</td>
+                                        <td>{{ getAddedGameCount($result->id, 'active_games') }}</td> 
                                         <td data-th=''>
                                             <p style="font-weight: bolder;color:black;"> 
                                                 {{ streek_status[$result->status] }}</p>

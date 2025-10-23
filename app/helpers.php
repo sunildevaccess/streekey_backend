@@ -121,6 +121,16 @@ function getTotalPayouts($streekId){
     return $StreekPayout;
 }
 
+
+function getStreeksOfGames($gameid){
+    $streekId = StreekGames::where('game_id', $gameid)->pluck('streek_id');
+    $streeks = Streeks::whereIn('id', $streekId) // ✅ Correct usage
+        ->select('id', 'name', 'publish_date_time', 'live_date_time')
+        ->get();
+
+    return $streeks;
+}
+
 // function wonStreekHelper()
 // {
 //     $streeks = Streeks::where('id', 543)->get();

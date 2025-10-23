@@ -55,6 +55,13 @@ class WalletController extends BaseController {
 			}
 			foreach($searchData as $fieldName => $fieldValue){
 				if($fieldValue != ""){
+					if($fieldName == "status"){
+						if($fieldValue == "is_deleted"){
+							$DB->where("users.is_deleted",1);
+						}else{
+							$DB->where("users.is_active",$fieldValue)->where("users.is_deleted",0);
+						}
+					}
 					if($fieldName == "fullname"){
 						$DB->where("users.fullname",'like','%'.$fieldValue.'%');
 					} else if($fieldName == "username"){
@@ -194,7 +201,7 @@ class WalletController extends BaseController {
 	// 							'status'      =>   'done',
 	// 							'reason'      =>  'Admin Withdrawal',
 	// 							'type'        =>  'Withdrawal',
-	// 							'transaction_id'   =>   '',
+	// 							'transaction_id'   =>   '', 
 	// 							'created_at'   =>   $date,
 	// 							'updated_at'   =>   $date,
 	// 					)

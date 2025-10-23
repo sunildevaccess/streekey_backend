@@ -34,7 +34,7 @@
 							</tr>
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Total Participants : </th>
-								<td data-th='Category Name' class="txtFntSze">{{ getstreekParticipantsCounts($model->streek_id) ?? 'N/A' }}</td>
+								<td data-th='Category Name' class="txtFntSze">{{ $model->streekParticeipent->count() ?? 'N/A' }}</td>
 							</tr> 
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Entery Fees : </th>
@@ -47,6 +47,16 @@
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Total Price Amount : </th>
 								<td data-th='Category Name' class="txtFntSze">{{ getTotalPayouts($model->streek_id) ?? 'N/A'}}</td>
+							</tr>
+
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Streek Status : </th>
+								<td class="txtFntSze"><p style="font-weight: bolder;color:black;">{{ streek_status[$model->streek->status] }}</p></td>
+							</tr>
+
+							<tr>
+								<th width="30%" class="text-right textFntSze">Total Holdings : </th>
+								<td class="txtFntSze">{{$model->amount ?? 0}}</td>
 							</tr>
 
                             @else 
@@ -65,12 +75,18 @@
 								<td data-th='Category Name' class="txtFntSze">{{ $model->reason ?? 'N/A'}}</td>
 							</tr>
 
-                            <tr>
+							<tr>
 								<th width="30%" class="text-right txtFntSze">Amount : </th>
-								<td data-th='Category Name' class="txtFntSze">{{ $model->amount ?? 'N/A'}}</td>
+								<td data-th='Category Name' class="txtFntSze">${{ $model->amount ?? 'N/A'}}</td>
 							</tr>
 
+                            
+
                             @endif
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Coins : </th>
+								<td data-th='Category Name' class="txtFntSze"><i class="fa fa-coins"></i> {{ $model->admin_holding_coins ?? 'N/A'}}</td>
+							</tr>
 						</tbody>
 					</table>
 				</div>

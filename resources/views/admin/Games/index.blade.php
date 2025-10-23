@@ -311,7 +311,7 @@
 					<div class="box-body">
 						{{ Form::open(['role' => 'form','url' => '','class' => 'mws-form','id'=>'releaseAnswerForm','files' => true,"autocomplete"=>"off"]) }}
 						<div class="row">
-							<div class="col-md-6">
+							<div class="col-md-12">
 								<div class="form-group <?php echo ($errors->first('answer') ? 'has-error' : ''); ?>">
 									{{ Form::hidden('game_id','',  ['class' => 'form-control','id'=>'gameid']) }}
 									<div class="mws-form-row">

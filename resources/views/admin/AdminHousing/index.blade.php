@@ -8,7 +8,77 @@
     <li><a href="{{ route('dashboard') }}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
     <li class="active"> {{ $sectionName }}</li>
 </ol>
+<div class="row">
+    <div class="col-sm-12">
+        <div class="market-updates">
+            <a href="javascript:void(0)">
+                <div class="col-md-4 market-update-gd">
+                    <div class="market-update-block clr-block-1">
+                        <div class="col-md-4 market-update-right">
+                        <i class="fas fa-dollar-sign" style="font-size: 3em;color: #fff;text-align: left;"></i>
+                        </div>
+                        <div class="col-md-8 market-update-left">
+                            <h4>Total Holidngs Amount From Streeks</h4>
+                            <h3>${{$results->whereNotNull('streek_id')->sum('amount')}}</h3>
+                        </div>
+                        <div class="clearfix"> </div>
+                    </div>
+                </div>
+            </a>
+        
+            <a href="javascript:void(0)">
+                <div class="col-md-4 market-update-gd">
+                    <div class="market-update-block clr-block-2">
+                        <div class="col-md-4 market-update-right">
+                        <i class="fas fa-dollar-sign" style="font-size: 3em;color: #fff;text-align: left;"></i>
+                        </div>
+                        <div class="col-md-8 market-update-left">
+                            <h4>Total Holidngs Amount From Others</h4>
+                            <h3>${{$results->whereNull('streek_id')->sum('amount')}}</h3>
+                        </div>
+                        <div class="clearfix"> </div>
+                    </div>
+                </div>
+            </a>
 
+            <a href="javascript:void(0)">
+                <div class="col-md-4 market-update-gd">
+                    <div class="market-update-block clr-block-3">
+                        <div class="col-md-4 market-update-right">
+                            <i class="fa fa-coins" style="font-size: 3em;color: #fff;text-align: left;"></i>
+                        </div>
+                        <div class="col-md-8 market-update-left">
+                            <h4>Total Holidngs Coins From Streeks</h4>
+                            <h3>{{$results->whereNotNull('streek_id')->sum('admin_holding_coins')}}</h3>
+                        </div>
+                        <div class="clearfix"> </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12">
+        <div class="market-updates">
+            <a href="javascript:void(0)">
+                <div class="col-md-4 market-update-gd">
+                    <div class="market-update-block clr-block-4">
+                        <div class="col-md-4 market-update-right">
+                            <i class="fa fa-coins" style="font-size: 3em;color: #fff;text-align: left;"></i>
+                        </div>
+                        <div class="col-md-8 market-update-left">
+                            <h4>Total Holidngs Amount From Others</h4>
+                            <h3>{{$results->whereNull('streek_id')->sum('admin_holding_coins')}}</h3>
+                        </div>
+                        <div class="clearfix"> </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<br>
 <section class="content">
     <div class="box search-panel ">
         <div class="box-body form-dash-box ">
@@ -16,8 +86,20 @@
             {{ Form::hidden('display') }}
             <div class="col-md-2 col-sm-2">
                 <div class="form-group ">
-                    {!! Html::decode(Form::label('name', trans('Name') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-                    {{ Form::text('name', isset($searchVariable['name']) ? $searchVariable['name'] : '', ['class' => 'form-control', 'id' => 'name', 'placeholder' => trans('Name')]) }}
+                    {!! Html::decode(Form::label('name', trans('Streek Name') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+                    {{ Form::text('name', isset($searchVariable['name']) ? $searchVariable['name'] : '', ['class' => 'form-control', 'id' => 'name', 'placeholder' => trans('Streek Name')]) }}
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-2">
+                <div class="form-group ">
+                    {!! Html::decode(Form::label('username', trans('User Name') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+                    {{ Form::text('username', isset($searchVariable['username']) ? $searchVariable['username'] : '', ['class' => 'form-control', 'id' => 'username', 'placeholder' => trans('User Name')]) }}
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-2">
+                <div class="form-group ">
+                    {!! Html::decode(Form::label('email', trans('Email') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
+                    {{ Form::text('email', isset($searchVariable['email']) ? $searchVariable['email'] : '', ['class' => 'form-control', 'id' => 'email', 'placeholder' => trans('Email')]) }}
                 </div>
             </div>
 
