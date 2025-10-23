@@ -8,6 +8,7 @@
     <li><a href="{{ route('dashboard') }}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
     <li class="active"> {{ $sectionName }}</li>
 </ol>
+<br>
 <div class="row">
     <div class="col-sm-12">
         <div class="market-updates">

@@ -221,7 +221,7 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::post('/myaccount', 'AdminDashboardController@myaccountUpdate');
 		Route::get('/bankdetail', 'AdminDashboardController@bankdetail');
 		Route::post('/bankdetail', 'AdminDashboardController@bankdetailUpdate');
-		Route::get('/change-password', 'AdminDashboardController@change_password');
+		Route::get('/change-password', 'AdminDashboardController@change_password');        
 		Route::post('/changed-password', 'AdminDashboardController@changedPassword');
 
 		
@@ -484,5 +484,5 @@ Route::group(array('prefix' => 'admin'), function () {
 
 
 
-##### teststts####
+##### teststts checkig new ####
 	################################################################# Admin Routing end here###################################################
