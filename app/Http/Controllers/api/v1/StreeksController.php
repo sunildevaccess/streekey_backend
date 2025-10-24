@@ -2335,4 +2335,62 @@ class StreeksController extends BaseController
 
 		return response()->json($response);
 	}
+
+
+
+	/**
+	 * Retrieves and returns details of a Streek participant along with user and streek info.
+	 *
+	 * Checks if the provided streek_id and user_id exist and fetches the participant data including
+	 * related user profile and streek details. Modifies the user's image URL to use a default avatar 
+	 * if none exists.
+	 *
+	 * @param int $streek_id The ID of the streek.
+	 * @param int $user_id The ID of the user.
+	 * @return \Illuminate\Http\JsonResponse JSON response with status, message, and data.
+	*/
+	public function shareStreekUser()
+	{
+		$allData = Request::all();
+		$streekId = $allData['streek_id'] ?? null;
+		$userId = $allData['user_id'] ?? null;
+	
+		// Validate required parameters
+		if (!$streekId || !$userId) {
+			return response()->json([
+				"status" => "error",
+				"message" => "Invalid request. Missing parameters.",
+				"data" => [],
+			]);
+		}
+	
+		// Query with relations
+		$streekDetails = StreekParticipant::with(['getUsers', 'getStreek'])
+			->where('streek_id', $streekId)
+			->where('user_id', $userId)
+			->first();
+	
+		if (!$streekDetails) {
+			return response()->json([
+				"status" => "error",
+				"message" => "No matching answer found to unselect.",
+				"data" => [],
+			]);
+		}
+	
+		// Safely set user image URL
+		$user = $streekDetails->getUsers;
+		if ($user) {
+			$user->image = isset($user->image) && trim($user->image) !== ''
+				? AVATAR_IMAGE_URL . $user->image
+				: AVATAR_IMAGE_URL . 'default-avatar.png';
+		}
+	
+		return response()->json([
+			"status" => "success",
+			"message" => "Streek details found successfully.",
+			"data" => $streekDetails,
+		]);
+	}
+	
 }// end ApisController class

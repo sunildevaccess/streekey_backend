@@ -116,4 +116,9 @@ Route::group([ 'namespace'=>'api\v1', 'middleware'   => 'App\Http\Middleware\Aut
 
     Route::post('validate-user-email-phone', 'UsersController@validateUserEmailPhone');
     Route::post('request-for-referral-code','UsersController@referralCodeRequest');
+
+
+    // 24/10/2025
+    
+    Route::post('share-streek-details','StreeksController@shareStreekUser');
 });

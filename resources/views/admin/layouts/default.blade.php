@@ -246,7 +246,7 @@
 						</li>
 
 						<li class="sub-menu">
-							<a href="javascript:;"  class="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners')) ? 'active' : '' }}" >
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners','affiliate-transcation-view')) ? 'active' : '' }}" >
 							<i class="fas fa-bullhorn"></i>
 							<span>Marketing Management</span>
 							</a>
