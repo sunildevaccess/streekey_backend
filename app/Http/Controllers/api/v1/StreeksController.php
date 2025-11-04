@@ -916,6 +916,18 @@ class StreeksController extends BaseController
 						'updated_at' => now(),
 					]);
 				}
+				$date = now();
+				DB::table('transactions')->insert([
+					'streek_id'         => $streek_id,
+					'user_id'           => $user_id,
+					'coins'            => $streek_coins,
+					'status'            => 'done',
+					'reason'            => 'Join Streek',
+					'type'              => 'Withdrawal',
+					'transaction_id'    => Request::input('transaction_id', ''),
+					'created_at'        => $date,
+					'updated_at'        => $date,
+				]);
 				// Optional: add transaction row for coins here if you want
 				$response["status"] = "success";
 				$response["message"] = "Joined streek successfully.";

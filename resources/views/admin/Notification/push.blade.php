@@ -27,9 +27,9 @@
                                     Form::label('streeks', trans('Select Streek') . '<span class=""></span>', ['class' => 'mws-form-label']),
                                 ) !!}
                                 <div class="mws-form-item">
-                                    <select class="form-control selectpicker" name="streeks" id="streeks"
+                                    <select class="form-control" name="streeks" id="streeks"
                                         data-live-search="true">
-                                        <option value="">-- Select a Streek --</option>
+                                        <option value="">Select a Streek</option>
                                         @foreach ($allStreeks as $streeks)
                                             <option value="{{ $streeks['id'] }}" class="dynamic_value">
                                                 {{ $streeks['name'] }}</option>

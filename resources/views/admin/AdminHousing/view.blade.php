@@ -87,7 +87,51 @@
 								<th width="30%" class="text-right txtFntSze">Coins : </th>
 								<td data-th='Category Name' class="txtFntSze"><i class="fa fa-coins"></i> {{ $model->admin_holding_coins ?? 'N/A'}}</td>
 							</tr>
-						</tbody>
+						</tbody> 
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<div class="box">
+		<div class="box-body">
+			<div class="box-header with-border">
+				<h3 class="box-title">User's List</h3>
+			</div>
+			<div class="row">
+				<div class="col-md-12 col-sm-6">
+					<div id="info1"></div>
+					<table class="table table-striped table-responsive">
+						<thead>
+							<tr>
+								<th width="5%">{{ trans("User Name") }}</th>
+								<th width="5%">{{ trans("Email") }}</th>
+								<th width="5%">{{ trans("Joined By") }}</th>
+								<th width="5%">{{ trans("Amount") }}</th>
+								<th width="5%">{{ trans("Coins") }}</th>
+							</tr>
+						</thead>
+						<tbody id="powerwidgets">
+							<?php  $number  =  1;  ?> 
+							@if(!empty($users))
+								@foreach($users as $value)
+								<tr class="items-inner">
+									<td>{{$value->users->username}}</td>
+									<td>{{$value->users->email}}</td>
+									<td>
+										@if($value->amount != "")
+										{{ trans("Wallet Amount") }}
+										@else 
+										{{ trans("Coins") }}
+										@endif
+									</td>
+									<td>@if($value->amount != "") ${{ $value->amount }} @endif</td>
+									<td>@if($value->coins != "") <i class="fa fa-coins"></i>{{ $value->coins }} @endif</td>
+								</tr>
+								@endforeach
+							@endif
 					</table>
 				</div>
 			</div>

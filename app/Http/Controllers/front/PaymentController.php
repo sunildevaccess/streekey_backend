@@ -87,7 +87,6 @@ class PaymentController extends BaseController
 
 	public function Payment($user_id)
 	{
-		// echo $user_id; die;
 		if (Request::isMethod('post')) {
 			$response = [];
 			$PaymentData = Request::all();
@@ -102,8 +101,8 @@ class PaymentController extends BaseController
 					->where('code', $affiliateCode)
 					->where('status', 1)
 					->first();
+					
 				if ($affiliate) {
-
 
 					// New CHECK: Has user used this code before?
 					$alreadyUsed = DB::table('payments')
@@ -129,6 +128,11 @@ class PaymentController extends BaseController
 					}
 					$partnerBonus = $commissionAmount;
 					$userBonus = $affiliate->coins_bonus ?? 0;
+				}else {
+					$response["status"] = 0;
+					$response["message"] = "Invalid Code.";
+					echo json_encode($response);
+					exit(); // stop execution if invalid code
 				}
 			}
 

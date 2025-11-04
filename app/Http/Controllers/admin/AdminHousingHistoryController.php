@@ -3,6 +3,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\BaseController;
 use App\Model\AdminHousingAmount;
+use App\Model\TransactionHistory;
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Redirect,Request,Response,Session,URL,View,Validator;
 
 class AdminHousingHistoryController extends BaseController{
@@ -79,8 +80,9 @@ class AdminHousingHistoryController extends BaseController{
 
 	public function view($id, $type = ""){
 		$model = AdminHousingAmount::with('streek','users','streekParticeipent')->where('id',$id)->first();
-		// echo "<pre>"; print_r($model->streekParticeipent->count()); die;
-		return View::make("admin.AdminHousing.view", compact('model','type'));
+		$users = TransactionHistory::with('users')->where('streek_id',$model->streek_id)->get();
+		// echo "<pre>"; print_r($user->toArray()); die;
+		return View::make("admin.AdminHousing.view", compact('model','type','users'));
 	}
 }
    
