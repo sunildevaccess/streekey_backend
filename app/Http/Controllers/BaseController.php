@@ -518,40 +518,4 @@ public function getVerificationCode(){
 		return $accesstoken;
 	}
 
-
-
-
-	// public function sendPushNotification($data){
-	// 	$SERVER_API_KEY="AAAAtgy323A:APA91bFvyckiLkawTTqHN9Mahk2QJNgfVAxBBS0HEM55BjKQ8DkSRzpxTuitXCvmphk4FqwdK5I7YfdM7fQDTbgx-QKnYzIzYioP3PWUPp5EuWA7Ox-9E4NZZY9TECQvlBg_0Qc4-jkr";
-
-       
-    //     $data = [
-    //         "registration_ids" => $firebaseToken,
-    //         "notification" => [
-    //             "title" => $request->title,
-    //             "body" => $request->body,  
-    //         ]
-    //     ];
-    //     $dataString = json_encode($data);
-    
-    //     $headers = [
-    //         'Authorization: key=' . $SERVER_API_KEY,
-    //         'Content-Type: application/json',
-    //     ];
-    
-    //     $ch = curl_init();
-      
-    //     curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
-    //     curl_setopt($ch, CURLOPT_POST, true);
-    //     curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-    //     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    //     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-    //     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    //     curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
-               
-    //     $response = curl_exec($ch);
-    //    // dd($response);
-       
-    // }
-
 	}// end BaseController class
