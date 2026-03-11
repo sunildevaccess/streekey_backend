@@ -121,7 +121,7 @@ class UsersController extends BaseController {
 					$obj->password	 						=  Hash::make(Request::get('password'));
 					$obj->is_active							=  1;
 					$obj->is_verified						=  0;
-					$obj->validate_string					=  $validateString;
+					$obj->validate_string					=  $validateString; 
 					$obj->forgot_password_validate_string	=  "";
 					$obj->is_deleted						=  0;
 					$obj->remember_token					=  "";
@@ -130,23 +130,57 @@ class UsersController extends BaseController {
 					$obj->device_type						=  !empty(Request::get('device_type')) ? Request::get('device_type') : '';
 					$obj->image								=  Request::get('image');
 					$obj->amount							=  0.00; 
-					// if(Request::hasFile('image')){
-					// 	$extension 	=	 Request::file('image')->getClientOriginalExtension(); 
-					// 	$fileName	=	time().'-image.'.$extension;
+					if(Request::hasFile('image')){
+						$extension 	=	 Request::file('image')->getClientOriginalExtension(); 
+						$fileName	=	time().'-image.'.$extension;
 						
-					// 	$folderName     	= 	strtoupper(date('M'). date('Y'))."/";
-					// 	$folderPath			=	USER_IMAGE_ROOT_PATH.$folderName;
-					// 	if(!File::exists($folderPath)) {
-					// 		File::makeDirectory($folderPath, $mode = 0777,true);
-					// 	}
-					// 	if(Request::file('image')->move($folderPath, $fileName)){
-					// 		$obj->image	=	$folderName.$fileName;
-					// 	}
-					// }
+						$folderName     	= 	strtoupper(date('M'). date('Y'))."/";
+						$folderPath			=	USER_IMAGE_ROOT_PATH.$folderName;
+						if(!File::exists($folderPath)) {
+							File::makeDirectory($folderPath, $mode = 0777,true);
+						}
+						if(Request::file('image')->move($folderPath, $fileName)){
+							$obj->image	=	$folderName.$fileName;
+						}
+					}  
 
 					$obj->save();
 					$userId							=	$obj->id;
 					$email							=	$obj->email;
+
+					if ($userId) {
+						$referralCode = generateUniqueReferralCode($obj->first_name);
+	
+						DB::table('user_referral_codes')->insert([
+							'user_id'       => $userId,
+							'referral_code' => $referralCode,
+							'is_expired' => 0,
+							'created_at'    => now()
+						]);
+					}
+	
+					$usedReferralCode = Request::get('referral_code');
+	
+					if (!empty($usedReferralCode)) {
+						$referrer = DB::table('user_referral_codes')
+							->where('referral_code', strtoupper($usedReferralCode))
+							->where('is_expired', 0)
+							->first();
+	
+						// if (!$referrer) {
+						// 	$response["status"]					=	"error";
+						// 	$response["message"]				=	"Invalid referral code.";
+						// 	$response["data"]					=	array();
+						// }
+						if ($referrer && $referrer->user_id != $userId) {
+							DB::table('user_referrals')->insert([
+								'referral_code' => strtoupper($usedReferralCode),
+								'referrer_user_id' => $referrer->user_id,
+								'referred_user_id' => $userId,
+								'created_at' => now()
+							]);
+						}
+					}
 					if(!$userId) {
 						
 						$response["status"]					=	"error";
@@ -224,9 +258,19 @@ class UsersController extends BaseController {
 	*/
 	public function Login(){
 		$formData	=	Request::all();
-		\Log::info("login form data", $formData);
 		$response	=	array();
 		if(!empty($formData)){
+
+			$checkDeleteUser = User::where('email', $formData['email'])->first();
+
+			if($checkDeleteUser && $checkDeleteUser->is_deleted == 1){
+				$response["status"]		=	"error";
+				$response["message"]	=	"This email is linked to a deleted account. Please use the account recovery option to restore your account.";
+				$response["data"]		=	$checkDeleteUser;
+				return json_encode($response);
+			}
+
+
 			$mobile_number				=	!empty(Request::get("mobile_number")) ? Request::get("mobile_number") : '';
 			$mobile_number				= 	!empty(Request::get("mobile_number")) ? preg_replace("/[^0-9]/", "", $mobile_number) : '';
 			Validator::extend("min_phone_field", function($attribute, $value, $parameters) {
@@ -282,6 +326,17 @@ class UsersController extends BaseController {
 						
 							if(!empty($userDetails)){
 								if($userDetails->user_role_id != SUPER_ADMIN_ROLE_ID){
+									$alreadyGenrated = DB::table('user_referral_codes')->where('user_id', $userDetails->id)->first();
+									if(!$alreadyGenrated){
+										$referralCode = generateUniqueReferralCode($userDetails->first_name);
+					
+										DB::table('user_referral_codes')->insert([
+											'user_id'       => $userDetails->id,
+											'referral_code' => $referralCode,
+											'is_expired' => 0,
+											'created_at'    => now()
+										]);
+									}
 									$device_token							=  !empty(Request::get('device_token')) ? Request::get('device_token') : '';
 									$device_id							=  !empty(Request::get('device_id')) ? Request::get('device_id') : '';
 									$device_type						=  !empty(Request::get('device_type')) ? Request::get('device_type') : '';
@@ -336,7 +391,7 @@ class UsersController extends BaseController {
 					$cons 			= 	explode(',',$emailActions[0]['options']);
 					$constants 		= 	array();
 					foreach($cons as $key => $val){
-						$constants[] = '{'.$val.'}';
+						$constants[] = '{'.$val.'}'; 
 					} 
 					$subject 		= 	$emailTemplates[0]['subject']; 
 					$rep_Array 			= 	array($full_name,$otp_number); 
@@ -1099,25 +1154,41 @@ class UsersController extends BaseController {
 	public function userDetail(){
 
 		$formData	=	Request::all();
+		// pr($formData); die;
 		$response	=	array();
 		if(!empty($formData)){ 
-			$user_id	=  Request::get('user_id');
+			$user_id	=  Request::get('user_id'); 
 			
 		///	dd($currentUser);
 			if(!empty($user_id)){ 
 
-				$user_details					=	User::where('id',$user_id)->first();
+				$user_details					=	User::with('getReferralCode')->where('id',$user_id)->first();
 				$notifications	=	DB::table("notifications")->where("user_id",$user_id)->where('is_read',0)->count();				
 				$user_details->notificationCount = $notifications;
 
-				if($user_details->image != "" && File::exists(AVATAR_IMAGE_ROOT_PATH.$user_details->image)){
+				///var/www/streekey.com/public_html/public/avatar_images/default-avatar.png
+				
+				if(!empty($user_details->image) && file_exists(USER_IMAGE_ROOT_PATH.$user_details->image)){
+
+					$user_details->image = USER_IMAGE_URL.$user_details->image;
+				
+				}elseif(!empty($user_details->image) && file_exists(AVATAR_IMAGE_ROOT_PATH.$user_details->image)){
+				
 					$user_details->image = AVATAR_IMAGE_URL.$user_details->image;
+				
+				}else{
+				
+					$user_details->image = AVATAR_IMAGE_URL.'default-avatar.png';
+				
 				}
+				
+				// pr($user_details); die;
 				if(!empty($user_details)){ 
 					$response["status"]		=	"success";
 					$response["message"]	=	"User Details Found successfully";
 					$response["data"]		=	$user_details;
-				}else{
+					$response["data"]['referral_description'] = Config::get("Reading.referral_code_message") ." " .Config::get("Reading.referral_code_percent") ." Bouns.";
+ 				}else{
 					$response["status"]		=	"error";
 					$response["message"]	=	"Details not found";
 					$response["data"]		=	array();
@@ -1227,7 +1298,7 @@ class UsersController extends BaseController {
 					array(
 						'first_name' 				=> 	 'required',
 						'last_name' 				=> 	 'required',
-						'username' 				=> 	 "unique:users,username,$user_id|max:255",
+						'username' 				=> 	 "nullable|unique:users,username,$user_id|max:255",
 					)
 				);
 			}
@@ -1672,35 +1743,82 @@ class UsersController extends BaseController {
 
 	public function delete(){
 		$user_id	      = Request::get('user_id'); 
-		$currentUser = User::where('id',$user_id)->first();
-		if($currentUser){
-			$email 			=	'delete_'.$user_id.'_'.$currentUser->email;		
-			$mobile_number 		=	'delete_'.$user_id.'_'.$currentUser->mobile_number;	
-			$username 		=	'delete_'.$user_id.'_'.$currentUser->username;
 
+		$currentUser = User::where('id',$user_id)->first();
+
+		if($currentUser->amount > 0){
+			return response()->json([
+				"status"  => "error",
+				"message" => "This account cannot be deleted because the user has an active balance.Please ensure the remaining balance is withdrawn or adjusted before deleting the account.",
+				"data"    => 0
+			]);	
+		}
+		// echo $user_id; die;
+		$activeStreekExists = DB::table('streek_participant as sp')
+        ->join('streeks as s', 's.id', '=', 'sp.streek_id')
+        ->where('sp.user_id', $user_id)
+        ->whereIn('s.status', [2, 3, 4])
+        ->exists();
+
+		if ($activeStreekExists) {
+			return response()->json([
+				"status"  => "error",
+				"message" => "You cannot delete your account because you are part of an active streek.",
+				"data"    => 0
+			]);
+		}
+		
+		if($currentUser){
 			// Backup wallet amount before modifying the user
 			$walletAmount = $currentUser->amount ?? 0;
+			$userBalanceCoin = $currentUser->coins_balance ?? 0;
 
 			$currentUser->is_deleted = 1;
-			$currentUser->email = $email;
-			$currentUser->mobile_number = $mobile_number;
-			$currentUser->username = $username;
+			$currentUser->is_active = 0;
+			
 
-			$obj = new AdminHousingAmount;
-			$obj->user_id = $user_id;
-			$obj->amount = $currentUser->amount;
-			$obj->reason = "Delete Account";
-			$obj->save();
+			if($userBalanceCoin > 0){
+				$obj = new AdminHousingAmount;
+				$obj->user_id = $user_id;
+				// $obj->amount = $currentUser->amount;
+				$obj->admin_holding_coins = $currentUser->coins_balance;
+				$obj->reason = "Delete Account";
+				$obj->save();
+	
+				DB::table('transactions')->insert([
+					'user_id'        => $user_id,
+					'admin_id'       => 1,
+					'coins'         => $currentUser->coins_balance,
+					'status'         => 'done',
+					'reason'         => 'User Deleted Account',
+					'type'           => 'Deleted Account',
+					'created_at'     => now(),
+					'updated_at'     => now(),
+				]);
 
-			User::where('id',$user_id)->update(['amount' => 0]);
+				// DB::table('transactions')->insert([
+				// 	'user_id'     => 1, // admin user id
+				// 	'related_user_id' => $user_id, // VERY IMPORTANT (who gave coins)
+				// 	'coins'       => $currentUser->coins_balance,
+				// 	'type'        => 'Credit',
+				// 	'status'      => 'done',
+				// 	'reason'      => 'Coins received from ' . $currentUser->username . ' (Account Deletion)',
+				// 	'created_at'  => now(),
+				// 	'updated_at'  => now(),
+				// ]);
+			}
+
+
+
+			User::where('id',$user_id)->update(['amount' => 0,'coins_balance' => 0]);
 			if($currentUser->save()){
 
-				if ($walletAmount > 0) {
-					$adminEmail 		= 	Config::get('Site.admin_email');
+				if ($walletAmount > 0 || $userBalanceCoin > 0) {
+					$adminEmail 		= 	Config::get("Site.admin_email");
 					$subject = "User Deletion with Wallet Balance";
 					$adminMessageBody = "
 							Hello Admin, 
-							The following user attempted to delete their account but still has $" . $walletAmount . " in their wallet.
+							The following user attempted to delete their account but still has $" . $walletAmount . " amount and " . $userBalanceCoin . " coins left in their wallet.
 
 							Name: {$currentUser->fullname}
 							User Name: {$currentUser->username}
@@ -1772,45 +1890,72 @@ class UsersController extends BaseController {
 
 
 	public function validateUserEmailPhone() {
+
 		$type = Request::get('type');
 		$email = Request::get('email');
-		$mobile_number = !empty(Request::get("mobile_number")) ? preg_replace("/[^0-9]/", "", Request::get("mobile_number")) : '';
-
+		$mobile_number = !empty(Request::get("mobile_number")) 
+			? preg_replace("/[^0-9]/", "", Request::get("mobile_number")) 
+			: '';
+	
+		// Check deleted account
+		if ($email) {
+			$userDetail = User::where('email', $email)->first();
+	
+			if ($userDetail && $userDetail->is_deleted == 1) {
+				return response()->json([
+					'status' => 'error',
+					'message' => [
+						'This email is linked to a deleted account. Please use the account recovery option to restore your account.'
+					],
+					'data' => $userDetail
+				]);
+			}
+		}
+	
 		$rules = [];
 		$messages = [];
-
+	
 		if ($type == 'email') {
-			$rules['email'] = 'required|email|max:100|unique:users,email';
-			$messages['email.required'] = trans('Email is required.');
-			$messages['email.email'] = trans('Please enter a valid email address.');
-			$messages['email.unique'] = trans('This email is already taken.');
+	
+			$rules['email'] = 'required|email:rfc,dns|max:100|unique:users,email';
+	
+			$messages['email.required'] = 'Email is required.';
+			$messages['email.email'] = 'Please enter a valid email address.';
+			$messages['email.unique'] = 'This email is already registered.';
+	
 		} elseif ($type == 'mobile') {
-			$rules['mobile_number'] = 'required|digits_between:8,10|unique:users,mobile_number';
-			$messages['mobile_number.required'] = trans('Mobile number is required.');
-			$messages['mobile_number.digits_between'] = trans('Mobile number must be between 8 to 15 digits.');
-			$messages['mobile_number.unique'] = trans('This mobile number is already taken.');
+	
+			$rules['mobile_number'] = 'required|numeric|digits_between:8,10|unique:users,mobile_number';
+	
+			$messages['mobile_number.required'] = 'Mobile number is required.';
+			$messages['mobile_number.numeric'] = 'Please enter a valid mobile number.';
+			$messages['mobile_number.digits_between'] = 'Mobile number must be between 8 to 10 digits.';
+			$messages['mobile_number.unique'] = 'This mobile number is already registered.';
+	
 		} else {
+	
 			return response()->json([
 				'status' => 'error',
-				'message' => ['Invalid type provided.'],
+				'message' => ['Invalid validation type provided.'],
 				'data' => null
 			]);
 		}
-
+	
 		$validator = Validator::make(Request::all(), $rules, $messages);
-
+	
 		if ($validator->fails()) {
 			$val = array_column(json_decode(json_encode($validator->errors()), true), 0);
+	
 			return response()->json([
 				'status' => 'error',
 				'message' => $val,
 				'data' => null
 			]);
 		}
-
+	
 		return response()->json([
 			'status' => 'Success',
-			'message' => 'Success.',
+			'message' => 'Validation successful.',
 			'data' => []
 		]);
 	}
@@ -1858,6 +2003,160 @@ class UsersController extends BaseController {
 				'data'    => [],
 			], 200);
 		}
+	}
+
+
+	public function restoreEmail()
+	{
+		$formData = Request::all();
+
+		// 1️⃣ Validate first
+		$validator = Validator::make(
+			$formData,
+			[
+				'email' => 'required|email'
+			],
+			[
+				'email.required' => trans('Please enter email address.'),
+				'email.email'    => trans('Please enter valid email.')
+			]
+		);
+
+		if ($validator->fails()) {
+			return response()->json([
+				"status"  => "error",
+				"message" => $validator->errors()->first(),
+				"data"    => null
+			]);
+		}
+
+		// 2️⃣ Check deleted user exists
+		$userDetails = User::where('email', $formData['email'])
+							->where('is_deleted', 1)
+							->first();
+
+		if (!$userDetails) {
+			return response()->json([
+				"status"  => "error",
+				"message" => "User not found or account is not deleted.",
+				"data"    => null
+			]);
+		}
+
+		// 3️⃣ Generate OTP
+		$otp_number = mt_rand(1000, 9999);
+
+		// 4️⃣ Save / Update OTP
+		$otp = OtpVerification::updateOrCreate(
+			['email' => $formData['email']],
+			[
+				'otp'        => $otp_number,
+			]
+		);
+
+		$full_name = $userDetails->fullname;
+		$email     = $formData['email'];
+
+		// 5️⃣ Get Email Template
+		$emailAction = EmailAction::where('action', 'account_recovery_code')->first();
+		$emailTemplate = EmailTemplate::where('action', 'account_recovery_code')
+							->select('subject', 'body')
+							->first();
+
+		if (!$emailTemplate) {
+			return response()->json([
+				"status"  => "error",
+				"message" => "Email template not found.",
+				"data"    => null
+			]);
+		}
+
+		// Replace constants
+		$constants = explode(',', $emailAction->options);
+		$replaceConstants = [];
+		foreach ($constants as $val) {
+			$replaceConstants[] = '{' . $val . '}';
+		}
+
+		$subject = $emailTemplate->subject;
+		$messageBody = str_replace(
+			$replaceConstants,
+			[$full_name, $otp_number],
+			$emailTemplate->body
+		);
+
+
+		// 6️⃣ Send Mail
+		$settingsEmail = Config::get('Site.email');
+		// $settingsEmail = 'abhigyan.pratap@devtechnosys.info';
+		$this->sendMail($email, $full_name, $subject, $messageBody, $settingsEmail);
+
+		return response()->json([
+			"status"  => "success",
+			"message" => "OTP has been sent to your registered email.",
+			"data"    => null
+		]);
+	}
+
+
+
+	public function verifyRestoreAccountOtp(){
+		// echo 1; die;
+		$formData	=	Request::all(); 
+		$response	=	array();
+		\Log::info("signup form data", $formData);
+		if(!empty($formData)){ 
+			$email	= 	!empty(Request::get("email")) ? Request::get("email") : '';
+			$otp_number		=	Request::get('otp');
+			
+			$validator = Validator::make(
+				Request::all(),
+				array(
+					"email" 	=> "required|email",
+					"otp"				=> "required"
+				),array(
+					"email.required" 	=>	trans("The email is required."), 
+					"otp.required" 		=>	trans("The otp is required."), 
+				)
+			);
+			if ($validator->fails()){
+				$val = array_column(json_decode(json_encode($validator->errors()),true),0);
+				$response["status"]			=	"error"; 
+			//	$response["message"]		=	$validator->errors();
+				$response["message"]		=	$val;
+				$response["data"]			=	null;
+			}else{
+				$checkDetails				=	OtpVerification::where('email',$email)->first();
+
+				
+				if(!empty($checkDetails)){
+					$savedOtp	=	$checkDetails->otp;
+				
+
+					if($otp_number == $savedOtp){ 
+						User::where('email', $email)->update(array('is_deleted' => 0, 'is_active' => 1));
+						$user				=	User::where('email',$email)->first();
+						$response["status"]		=	"success";
+						$response["message"]	=	"Your account has been successfully restored.";
+						$response["data"]		=	$user;
+
+					}else{
+						$response["status"]		=	"error";
+						$response["message"]	=	"Invalid OTP";
+						$response["data"]		=	array();
+					}
+				}else{
+					$response["status"]		=	"error";
+					$response["message"]	=	"Invalid OTP";
+					$response["data"]		=	array();
+				}
+			}
+		}else{
+			$response["status"]		=	"error";
+			$response["message"]	=	"Invalid Request.";
+			$response["data"]		=	array();
+		}
+		return json_encode($response);
 	}
 
 }// end ApisController class

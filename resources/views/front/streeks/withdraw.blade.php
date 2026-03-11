@@ -128,6 +128,16 @@
         .inner_text{
             color:white;
         }
+        input,
+        textarea,
+        select {
+            color: #ffffff;   /* white text */
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: #ffffff;   /* light gray */
+            opacity: 1;
+        }
     </style>
 </head>
 

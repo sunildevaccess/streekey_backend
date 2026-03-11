@@ -1,5 +1,22 @@
 @extends('admin.layouts.default')
 @section('content')
+<style>
+.coin-wrapper {
+    display: inline-flex;
+    align-items: center;
+}
+
+.coin-icon img {
+    height: 18px;
+    width: 18px;
+    display: block;
+}
+
+.coin-value {
+    margin-left: 6px;
+	margin-top: 3px;
+}
+</style>
 <section class="content-header">
 	<h1>
 		View {{ $sectionNameSingular }}
@@ -49,11 +66,11 @@
 							</tr>
 							<tr> 
 								<th  width="30%" class="text-right txtFntSze">Image : </th>
-								<td data-th='Category Name' class="txtFntSze">
-									@if($model->image != "")
-										<img height="50" width="50" src="{{ AVATAR_IMAGE_URL.$model->image }}" />
+								<td data-th='Category Name' class="txtFntSze"> 
+									@if($model->image != "") 
+										<img height="50" width="50" src="{{ USER_IMAGE_URL.$model->image ?? AVATAR_IMAGE_URL.$model->image }}" />
 										@else 
-										<img height="50" width="50" src="{{ asset('/public/avatar_images/av05@2x.png') }}" />
+										<img height="50" width="50" src="{{ asset('/public/avatar_images/default-avatar.png') }}" />
 									@endif
 								</td>
 							</tr>
@@ -90,8 +107,19 @@
 								</td>
 							</tr>
 							<tr>
-								<th  width="30%" class="text-right txtFntSze">Coins Balance : </th>
-								<td data-th='Category Name' class="txtFntSze"><i class="fa fa-coins"></i> {{ $model->coins_balance ?? 0 }}</td>
+								<th width="30%" class="text-right txtFntSze">
+									Coins Balance :
+								</th>
+								<td data-th="Category Name" class="txtFntSze">
+									<div class="coin-wrapper">
+										<div class="coin-icon">
+											<img src="{{ asset('public/images/dollor.png') }}" alt="Coins">
+										</div>
+										<div class="coin-value">
+											{{ number_format($model->coins_balance ?? 0) }}
+										</div>
+									</div>
+								</td>
 							</tr>
 							<tr>
 								<th  width="30%" class="text-right txtFntSze">Total Amount Won : </th>
@@ -100,7 +128,7 @@
 									${{ number_format($won_amount, 2) }}
 									@else
 									$0.00
-									@endif
+									@endif 
 								</td>
 							</tr>
 							<tr>
@@ -112,6 +140,11 @@
 									$0.00
 									@endif
 								</td>
+							</tr>
+
+							<tr>
+								<th width="30%" class="text-right txtFntSze">Referral Code : </th>
+								<td data-th='Category Name' class="txtFntSze">{{ $model->getReferralCode->referral_code ?? 'N/A'}}</td>
 							</tr>
 						</tbody>
 					</table>

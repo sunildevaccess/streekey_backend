@@ -100,8 +100,7 @@
     <br>
    
     <div class="table-responsive table-res-common">
-        <h1 class="box-title text-center" style="color:red;">Total Holding Amount: ${{$total_holding + $totals->total_amount}} | Total Holding Coins: {{ $results->sum('coins_balance') + $totals->total_coins }}</h1>
-    <!-- <h1 class="box-title text-center" style="color:red;">Total Holding: {{$total_holding}}</h1>  -->
+        <h1 class="box-title text-center" style="color:red;">Total Users Chip Amount: ${{$total_holding}} | Total Users Chip Coins: {{ $results->sum('coins_balance') + $totals->total_coins }}</h1>
         <table class="table table-hover table-striped">
             <thead>
                 <tr>
@@ -188,7 +187,7 @@
                     <th width="10%">
                         {{ link_to_route(
                             "$modelName.index",
-                            trans('Current Wallet Balance'),
+                            trans('Current Chip Balance'),
                             [
                                 'sortBy' => 'amount',
                                 'order' => $sortBy == 'amount' && $order == 'desc' ? 'asc' : 'desc',
@@ -207,7 +206,7 @@
                     <th width="10%">
                         {{ link_to_route(
                             "$modelName.index",
-                            trans('Current Coins Balance'),
+                            trans('Current Chip Coins Balance'),
                             [
                                 'sortBy' => 'coins_balance',
                                 'order' => $sortBy == 'coins_balance' && $order == 'desc' ? 'asc' : 'desc',
@@ -237,7 +236,7 @@
                                     )
                                 }}
                     </th> --}}
-                    <th width="10%"x>{{ trans('Credit Amount') }}</th>
+                    <th width="10%"x>{{ trans('Credit Chips Amount') }}</th>
                 </tr>
             </thead>
             <tbody id="powerwidgets">

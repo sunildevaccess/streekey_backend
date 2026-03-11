@@ -8,7 +8,7 @@
     <li><a href="{{ route('dashboard') }}"><i class="fa fa-dashboard"></i> Dashboard</a></li>
     <li class="active"> {{ $sectionName }}</li>
 </ol>
-<br>
+{{-- <br>
 <div class="row">
     <div class="col-sm-12">
         <div class="market-updates">
@@ -58,8 +58,8 @@
             </a>
         </div>
     </div>
-</div>
-<div class="row">
+</div> --}}
+{{-- <div class="row">
     <div class="col-sm-12">
         <div class="market-updates">
             <a href="javascript:void(0)">
@@ -78,7 +78,7 @@
             </a>
         </div>
     </div>
-</div>
+</div> --}}
 <br>
 <section class="content">
     <div class="box search-panel ">
@@ -91,19 +91,7 @@
                     {{ Form::text('name', isset($searchVariable['name']) ? $searchVariable['name'] : '', ['class' => 'form-control', 'id' => 'name', 'placeholder' => trans('Streek Name')]) }}
                 </div>
             </div>
-            <div class="col-md-2 col-sm-2">
-                <div class="form-group ">
-                    {!! Html::decode(Form::label('username', trans('User Name') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-                    {{ Form::text('username', isset($searchVariable['username']) ? $searchVariable['username'] : '', ['class' => 'form-control', 'id' => 'username', 'placeholder' => trans('User Name')]) }}
-                </div>
-            </div>
-            <div class="col-md-2 col-sm-2">
-                <div class="form-group ">
-                    {!! Html::decode(Form::label('email', trans('Email') . '<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-                    {{ Form::text('email', isset($searchVariable['email']) ? $searchVariable['email'] : '', ['class' => 'form-control', 'id' => 'email', 'placeholder' => trans('Email')]) }}
-                </div>
-            </div>
-
+            
             <div class="col-md-3 col-sm-3 paddingtop btn-dash-group">
                 <button class="btn btn-primary"><i class='fa fa-search '></i> Search</button>
                 <a href='{{ route("$modelName.index") }}' class="btn btn-primary"> <i class="fa fa-refresh "></i>
@@ -136,126 +124,20 @@
                 {{ Form::close() }}
             </div>
             <div class="table-responsive table-res-common">
-                <h1 class="box-title text-center" style="color:red;">Total Admin Holding: ${{$results->sum('amount')}} | Total Admin Coins Holding: {{ $results->sum('admin_holding_coins') }}</h1>
+                {{-- <h1 class="box-title text-center" style="color:red;">Total Admin Holding: ${{$results->sum('amount')}} | Total Admin Coins Holding: {{ $results->sum('admin_holding_coins') }}</h1> --}}
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
-                            <th>{{ trans('Sr.') }}</th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Streek Name'),
-                                        [
-                                            'sortBy' => 'streek_id',
-                                            'order' => $sortBy == 'streek_id' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'streek_id' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'streek_id' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Username'),
-                                        [
-                                            'sortBy' => 'user_id',
-                                            'order' => $sortBy == 'user_id' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'user_id' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'user_id' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Email'),
-                                        [
-                                            'sortBy' => 'email',
-                                            'order' => $sortBy == 'email' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'email' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'email' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Reason'),
-                                        [
-                                            'sortBy' => 'reason',
-                                            'order' => $sortBy == 'reason' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'reason' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'reason' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Amount'),
-                                        [
-                                            'sortBy' => 'amount',
-                                            'order' => $sortBy == 'amount' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'amount' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'amount' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>
-                                {{ link_to_route(
-                                        "$modelName.index",
-                                        trans('Coins'),
-                                        [
-                                            'sortBy' => 'admin_holding_coins',
-                                            'order' => $sortBy == 'admin_holding_coins' && $order == 'desc' ? 'asc' : 'desc',
-                                            $query_string,
-                                        ],
-                                        [
-                                            'class' =>
-                                                $sortBy == 'admin_holding_coins' && $order == 'desc'
-                                                    ? 'sorting desc'
-                                                    : ($sortBy == 'admin_holding_coins' && $order == 'asc'
-                                                        ? 'sorting asc'
-                                                        : 'sorting'),
-                                        ],
-                                    ) }}
-                            </th>
-                            <th>{{ trans("Action") }}</th>
+                            <th width="10%">{{ trans('Sr.') }}</th>
+                            <th width="10%"> Streek Name </th>
+                            <th width="10%">Total Participents</th>
+                            <th width="10%">Total Joining Amount + From Admin </th>
+                            <th width="10%">Total Joining Coins </th>
+                            <th width="10%">No. Of Paid Position </th>
+                            <th width="10%">Payout Amount </th>
+                            <th width="10%">Fee Remain</th>
+                            <th  width="10%">Status</th>
+                            <!-- <th width="10%">{{ trans("Action") }}</th> -->
                         </tr>
                     </thead>
                     <tbody id="powerwidgets">
@@ -271,13 +153,21 @@
                         ?>
                         @foreach ($results as $result)
                         <tr class="items-inner">
-                            <td data-th='Name'>{{ $number++ }}</td>
-                            <td data-th='Name'>{{ $result->streek->name ?? 'N/A'}}</td>
-                            <td>{{ $result->users->username ?? 'N/A' }}</td>
-                            <td>{{ $result->users->email ?? 'N/A' }}</td>
-                            <td data-th='Name'>{{ $result->reason ?? 'N/A' }}</td>
-                            <td data-th='Name'>{{ $result->amount ?? 'N/A' }}</td>
-                            <td>{{ $result->admin_holding_coins ?? 0 }}</td>
+                            <?php $adminAmount =  $result->getStreek->total_reciece_from_admin_chip ?? 0 ?>
+                            <td>{{ $number++ }}</td>
+                            <td>{{ $result->getStreek->name ?? 'N/A'}}</td>
+                            <td>{{ $result->total_participants ?? 'N/A' }}</td>
+                            <td>$ {{ $result->total_amount + $adminAmount ?? 'N/A' }}</td>
+                            <td data-th='Name'><i class="fa fa-coins"></i> {{ $result->total_join_coins ?? 'N/A' }}</td>
+                            <td data-th='Name'>{{ $result->getStreek->paid_position ?? 'N/A'}}</td>
+                            <td>$ {{ $result->getStreek ? $result->getStreek->payouts->sum('amount') : 'N/A' }}</td>
+
+                            <td>$ {{ $result->getStreek ? $result->getStreek->remain_fees : 0.00 }}</td>
+                            <td data-th=''>
+                                <p style="font-weight: bolder;color:black;">
+                                    {{ $result->getStreek ? streek_status[$result->getStreek->status] : 'N/A' }}
+                                </p>
+                            </td>
                             <?php
                             if (isset($result->users->username) && $result->users->username != "") {
                                 $type = "/delete";
@@ -285,9 +175,9 @@
                                 $type = "";
                             }
                             ?>
-                            <td>
+                            <!-- <td>
                                 <a title="View" href="{{URL::to('admin/admin-housing-amount-history-detail/'.$result->id . $type)}}" class="btn btn-primary"><span class="fas fa-eye"></span></a>
-                            </td>
+                            </td> -->
                         </tr>
                         @endforeach
                         @else

@@ -66,7 +66,7 @@
 						{{ Form::hidden("Setting[$i]['id']",$setting['id']) }}
 						{{ Form::hidden("Setting[$i]['key']",$setting['key']) }}
 						<?php 
-							
+							// echo $inputType; 
 							switch($inputType){
 								case 'checkbox':
 						?>	
@@ -104,6 +104,17 @@
 						<div class="form-group">
 							<label class="mws-form-label"  style="width:300px;"><?php echo $label; ?></label>
 							{{ Form::textarea("Setting[$i]['value']",$setting['value'], ['class' => 'form-control textarea_resize',"rows"=>3,"cols"=>3 ,'id'=>$key] ) }} 
+						</div>
+
+						<?php
+							break;	
+							case 'date':	
+						?>
+						
+						<div class="form-group">
+							<label class="mws-form-label"  style="width:300px;"><?php echo $label; ?></label>
+							{{ Form::{$inputType}("Setting[$i]['value']",$setting['value'], ['class' => 'form-control valid','id'=>$key]) }} 
+							<div class="error-message help-inline"></div>
 						</div>
 						<?php	
 							break;

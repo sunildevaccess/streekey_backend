@@ -9,6 +9,7 @@ use App\Model\EmailTemplate;
 use App\Model\Transaction;
 use App\Model\TransactionHistory;
 use Illuminate\Support\Str;  // Add this line
+use App\Model\CodeUsesHistory;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Redirect, Request, Response, Session, URL, View, Validator;
 
 
@@ -35,7 +36,7 @@ class AffiliatePartnersController extends BaseController
 			return Redirect::back();
 		}
 
-		$DB							=	AffiliatePartners::query();
+		$DB							=	AffiliatePartners::withTrashed();
 		$searchVariable				=	array();
 		$inputGet					=	Request::all();
 		if ((Request::all())) {
@@ -52,19 +53,16 @@ class AffiliatePartnersController extends BaseController
 				unset($searchData['page']);
 			}
 			foreach ($searchData as $fieldName => $fieldValue) {
-				// echo $fieldName;
 				
-				if (!empty($fieldValue) && $fieldName != "paging") {
+				if ($fieldValue != "") {
 					if($fieldName == "status"){
-						// echo 1; 
-						$DB->where("affiliate_partners.status",$fieldValue);
+						$DB->where("status",(int)$fieldValue);
 					}
 					$DB->where("$fieldName", 'like', '%' . $fieldValue . '%');
 				}
 				$searchVariable	=	array_merge($searchVariable, array($fieldName => $fieldValue));
 			}
 		}
-		// echo "<pre>"; print_r($searchVariable); die;
 		$sortBy 					= 	(Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
 		$order  					= 	(Request::get('order')) ? Request::get('order')   : 'DESC';
 		if (isset($inputGet['paging']) && !empty($inputGet['paging'])) {
@@ -79,7 +77,7 @@ class AffiliatePartnersController extends BaseController
 		$result->appends(Request::all())->render();
 
 		return View::make('admin.AffiliatePartners.index', compact('result', 'searchVariable', 'sortBy', 'order', 'query_string'));
-	}
+	} 
 
 
 	public function add()
@@ -100,13 +98,13 @@ class AffiliatePartnersController extends BaseController
 				'commission_type'   => 'required|in:per_user,percentage,fixed',
 				'commission_value'  => 'required|numeric|min:0',
 				'coins_bonus'       => 'required|numeric|min:0',
+				'end_date'          => 'required',
 			),
 		);
 
 		if ($validator->fails()) {
 			return Redirect::back()->withErrors($validator)->withInput();
 		} else {
-			// pr($request); die;
 			// ✅ Generate unique affiliate code (e.g. ABHI1234)
 			$code = strtoupper(Str::slug(substr($request['name'], 0, 5))) . rand(100, 999);
 
@@ -125,6 +123,7 @@ class AffiliatePartnersController extends BaseController
 			$affiliate->total_referrals   = 0;
 			$affiliate->total_earned      = 0.00;
 			$affiliate->coins_bonus       = $request['coins_bonus'];
+			$affiliate->end_date       = $request['end_date'];
 
 
 			if ($affiliate->save()) {
@@ -178,11 +177,11 @@ class AffiliatePartnersController extends BaseController
 				'commission_type'   => 'required|in:per_user,percentage,fixed',
 				'commission_value'  => 'required|numeric|min:0',
 				'coins_bonus'       => 'required|numeric|min:0',
+				'end_date'          => 'required',
 			),
 		);
 
 		if ($validator->fails()) {
-			pr($validator->errors()->toArray()); die;
 			return Redirect::back()->withErrors($validator)->withInput();
 		} else {
 			$affiliate = $model	;
@@ -191,7 +190,8 @@ class AffiliatePartnersController extends BaseController
 			$affiliate->total_referrals   = 0;
 			$affiliate->total_earned      = 0.00;
 			$affiliate->coins_bonus       = $request['coins_bonus'];
-
+			$affiliate->end_date          = $request['end_date'];
+ 
 			$affiliate = $affiliate->save();
 			if (!$affiliate) {
 				Session::flash('error', trans("Something went wrong."));
@@ -218,62 +218,74 @@ class AffiliatePartnersController extends BaseController
 	} // end changeStatus()
 
 
-	public function AffiliateTransactionHistory($affiliateId){
-		$DB					=	TransactionHistory::query();
-		$searchVariable		=	array(); 
-		$inputGet			=	Request::all();
-		if ((Request::all())) {
-			$searchData			=	Request::all();
-			unset($searchData['display']);
-			unset($searchData['_token']);
+	public function AffiliateTransactionHistory($affiliateId)
+	{
+		$DB = CodeUsesHistory::with('usedByUser','codeOwner');
 
-			if(isset($searchData['order'])){
-				unset($searchData['order']);
-			}
-			if(isset($searchData['sortBy'])){
-				unset($searchData['sortBy']);
-			}
-			if(isset($searchData['page'])){
-				unset($searchData['page']);
-			}
-			foreach($searchData as $fieldName => $fieldValue){
-				if($fieldValue != ""){
-					// if($fieldName == "name"){
-					// 	$DB->where("avatars.name",'like','%'.$fieldValue.'%');
-					// }
-					// if($fieldName == "question"){
-					// 	$DB->where("avatars.question",'like','%'.$fieldValue.'%');
-					// }
-					// if($fieldName == "id"){
-					// 	$DB->where("avatars.id",'like','%'.$fieldValue.'%');
-					// }
-					if($fieldName == "is_active"){
-						$DB->where("avatars.is_active",$fieldValue);
+		$searchVariable = array(); 
+		$inputGet = Request::all();
+
+		if (Request::all()) {
+
+			$searchData = Request::all();
+			unset($searchData['display'], $searchData['_token'], 
+				$searchData['order'], $searchData['sortBy'], 
+				$searchData['page']);
+
+			foreach ($searchData as $fieldName => $fieldValue) {
+
+				if ($fieldValue != "") {
+
+					if ($fieldName == "code") {
+						$DB->where("code", 'like', '%' . $fieldValue . '%');
+					}
+
+					if ($fieldName == "used_by_user_id") {
+						$DB->where("used_by_user_id", $fieldValue);
 					}
 				}
-				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
+
+				$searchVariable = array_merge($searchVariable, 
+					array($fieldName => $fieldValue)
+				);
 			}
 		}
-		$DB->whereNotNull('affiliate_code');
-		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
-	    $order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
-		$results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
-		$complete_string		=	Request::query();
-		unset($complete_string["sortBy"]);
-		unset($complete_string["order"]);
-		$query_string			=	http_build_query($complete_string);
-		$results->appends(Request::all())->render();
-		// $result->appends(Request::all())->render();
 
-		// echo "<pre>"; print_r($results); die;
-		return View::make('admin.AffiliatePartners.transcation_index', compact('results', 'searchVariable', 'sortBy', 'order', 'query_string','affiliateId'));
+		// ✅ Only affiliate records
+		$DB->where('code_type', 'affiliate');
+		$DB->where('code_owner_id', $affiliateId);
+
+		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
+		$order  = (Request::get('order')) ? Request::get('order') : 'DESC';
+
+		$results = $DB->orderBy($sortBy, $order)
+					->paginate(Config::get("Reading.records_per_page"));
+
+		$complete_string = Request::query();
+		unset($complete_string["sortBy"], $complete_string["order"]);
+		$query_string = http_build_query($complete_string);
+
+		$results->appends(Request::all())->render();
+
+		// pr($results->toArray()); die;
+
+		return View::make(
+			'admin.AffiliatePartners.transcation_index',
+			compact('results', 'searchVariable', 'sortBy', 'order', 'query_string','affiliateId')
+		);
 	}
 
 
 	public function view($affiliateId){
 		//transactions
 		$data = AffiliatePartners::with('transactions')->where('id', $affiliateId)->first();
-		// echo "<pre>"; print_r($data); die;
 		return View::make('admin.AffiliatePartners.view', compact('data'));
 	}
+
+	public function delete($modelId){
+		AffiliatePartners::where('id', $modelId)->update(['status' => 3]);
+        AffiliatePartners::where('id', $modelId)->delete();
+        Session::flash('flash_notice', trans("Affiliate partner has been deleted successfully."));
+		return redirect()->route('AffiliatePartners.index');
+    }
 }

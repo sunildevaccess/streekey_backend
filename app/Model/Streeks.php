@@ -26,4 +26,9 @@ class Streeks extends Eloquent  {
 		}
 	}
 
+	public function payouts()
+	{
+		return $this->hasMany(StreekPayout::class, 'streek_id');
+	}
+
 }// end VehicleType class

@@ -138,22 +138,32 @@ class UserLoginController extends BaseController {
 				$obj->last_login		=  $current_date = date('Y-m-d H:i:s');
 
 
-				// if(Request::hasFile('image')){
-				// 	$extension 	=	 Request::file('image')->getClientOriginalExtension();
-				// 	$fileName	=	time().'-streeks.'.$extension;
+				if(Request::hasFile('image')){
+					$extension 	=	 Request::file('image')->getClientOriginalExtension();
+					$fileName	=	time().'-streeks.'.$extension;
 					
-				// 	$folderName     	= 	strtoupper(date('M'). date('Y'))."/";
-				// 	$folderPath			=	USER_IMAGE_ROOT_PATH.$folderName;
-				// 	if(!File::exists($folderPath)) {
-				// 		File::makeDirectory($folderPath, $mode = 0777,true);
-				// 	}
-				// 	if(Request::file('image')->move($folderPath, $fileName)){
-				// 		$obj->image	=	$folderName.$fileName;
-				// 	}
-				// }
+					$folderName     	= 	strtoupper(date('M'). date('Y'))."/";
+					$folderPath			=	USER_IMAGE_ROOT_PATH.$folderName;
+					if(!File::exists($folderPath)) {
+						File::makeDirectory($folderPath, $mode = 0777,true);
+					}
+					if(Request::file('image')->move($folderPath, $fileName)){
+						$obj->image	=	$folderName.$fileName;
+					}
+				}
 				$obj->save();
 				$userId					=  $obj->id;
 				$email					=  $obj->email;
+				if ($userId) {
+					$referralCode = generateUniqueReferralCode($obj->first_name);
+
+					DB::table('user_referral_codes')->insert([
+						'user_id'       => $userId,
+						'referral_code' => $referralCode,
+						'is_expired' => 0,
+						'created_at'    => now()
+					]);
+				}
 				
 				Session::put('email_for_otp', $email);
 
@@ -510,6 +520,19 @@ class UserLoginController extends BaseController {
 							
 						);
 						if (Auth::attempt($userdetail)){
+
+							$alreadyGenrated = DB::table('user_referral_codes')->where('user_id', $userdata->id)->first();
+							// pr($alreadyGenrated); die;
+									if(!$alreadyGenrated){
+										$referralCode = generateUniqueReferralCode($userdata->first_name);
+					
+										DB::table('user_referral_codes')->insert([
+											'user_id'       => $userdata->id,
+											'referral_code' => $referralCode,
+											'is_expired' => 0,
+											'created_at'    => now()
+										]);
+									}
 
 							Auth::login($userdata, $remember_me);
 							User::where('email',$email)->update(array('last_login'=> new DateTime,'device_type'=>'website'));

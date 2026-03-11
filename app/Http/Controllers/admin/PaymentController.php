@@ -199,7 +199,7 @@ class PaymentController extends BaseController {
         }
 	}
 	
-	public function withdraw_request_status($id = 0,$status =0){
+	public function withdraw_request_status($id = 0,$status =0){ 
 		try {
 			$payoutDetail = PaymentRequest::where('id',$id)->first();
 			$merchantDetails=	User::where('id',$payoutDetail->user_id)->where('is_deleted',0)->first();
@@ -256,22 +256,65 @@ class PaymentController extends BaseController {
 				// DB::table("payout_requests")->where('id',$reqId)->update(['status'=>'released']);	
 				PaymentRequest::where('id',$id)->update(['status'=>2]);	
 				$old_amount = User::where('id',$payoutDetail->user_id)->pluck('amount')->first();
-				$newAmount = $old_amount - $payoutDetail->requested_amount;
+				// $newAmount = $old_amount - $payoutDetail->requested_amount;
+				$newAmount = $old_amount;
 				User::where('id',$payoutDetail->user_id)->update(['amount'=>$newAmount]);	
 				$date = date('Y/m/d H:i:s');
+
+				// $adminCoins = DB::table('admin_housing_amount')
+				// ->lockForUpdate()
+				// ->sum('amount');
+
+				DB::table('admin_housing_amount')->insert([
+					'reason' => 'Withdraw Amount',
+					'amount' => $payoutDetail->requested_amount,
+					'created_at' => now(),
+					'updated_at' => now(),
+				]);		
+
+				DB::table('transactions')->insert([
+					'user_id' => $payoutDetail->user_id,
+					'admin_id' => 1,
+					'amount' => $payoutDetail->requested_amount,
+					'type' => 'credit',
+					'reason' => 'Withdraw Amount',
+					'status' => 'success',
+					'created_at' => now(),
+					'updated_at' => now(),
+				]);
+
 				DB::table('transactions')->insert(
 					array(
-						'user_id'     =>   $payoutDetail->user_id, 
-						'amount'   =>   $payoutDetail->requested_amount,
-						'status'   =>   'released',
-						'reason'   =>  'Withdrawal To Account',
-						'type'   =>  'Withdraw',
-						'transaction_id'   =>   !empty(Request::input('transaction_id'))?Request::input('transaction_id'):'',
-						'created_at'   =>   $date,
-						'updated_at'   =>   $date,
+						'user_id'          =>  $payoutDetail->user_id, 
+						'amount'           =>  $payoutDetail->requested_amount,
+						'status'           =>  'released',
+						'reason'           =>  'Withdrawal To Account',
+						'type'             =>  'Withdraw',
+						'transaction_id'   =>  !empty(Request::input('transaction_id'))?Request::input('transaction_id'):'',
+						'created_at'       =>  $date,
+						'updated_at'       =>  $date,
 					)
 				);
 			}elseif(!empty($merchantDetails) && $status == 3){
+				$currentAmount = PaymentRequest::where('user_id',$payoutDetail->user_id)->where('status',1)->sum('requested_amount');;
+				// pr($currentAmount); die;
+				$old_amount = User::where('id',$payoutDetail->user_id)->value('amount');
+				$amount = $currentAmount + $old_amount;
+				// echo $amount; die;
+				DB::table('transactions')->insert(
+					array(
+						'user_id'          =>  $payoutDetail->user_id, 
+						'amount'           =>  $currentAmount,
+						'admin_id' 		   =>  1,
+						'status'           =>  'return',
+						'reason'           =>  'Admin Reject Withdrawal Request',
+						'type'             =>  'Withdraw',
+						'transaction_id'   =>  !empty(Request::input('transaction_id'))?Request::input('transaction_id'):'',
+						'created_at'       =>  $date,
+						'updated_at'       =>  $date,
+					)
+				);
+				User::where('id',$payoutDetail->user_id)->update(['amount'=>$amount]);	
 				PaymentRequest::where('id',$id)->update(['status'=>3]);	
 			}elseif(!empty($merchantDetails) && $status == 4){
 				PaymentRequest::where('id',$id)->update(['status'=>4]);	

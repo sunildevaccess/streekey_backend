@@ -14,6 +14,8 @@ use App\Model\StreekPayout;
 use App\Model\User;
 use App\Model\OptionChooseByUsers;
 use App\Model\AdminHousingAmount;
+use App\Model\AffiliatePartners;
+use App\Model\DepositeCode;
 
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 use Carbon\Carbon;
@@ -149,13 +151,59 @@ class CroneController extends BaseController{
                         "image" => $image,
                         'merchant' => 'yes'
                     );
+
+
+                    $streek_payout = StreekPayout::where('streek_id', $streek_id)
+                                    ->orderBy('position', 'asc')->sum('amount');
+
+
+                    $joinByCoins = StreekParticipant::where('streek_id', $streek_id)->sum('join_coins');
+                    $joinByAmount = StreekParticipant::where('streek_id', $streek_id)->sum('amount');
+                    $payouts = $joinByCoins / (int)Config::get("Reading.coins_value_in_dollar");
+                    // check if streek is free
+                    if ($joinByCoins == 0 && (float)$joinByAmount == 0) {
+                        $deductAmount = $streek_payout; // free streek → admin pays full payout
+                    } else {
+                        $deductAmount = $payouts;
+                    }
+                    // DB::table('admin_housing_amount')->decrement('amount', $payouts);
+                    DB::table('admin_housing_amount')->insert([
+                        'reason'              => 'Deposit Bonus Issued',
+                        'amount' => -$deductAmount,
+                        'created_at'          => now(),
+                        'updated_at'          => now(),
+                    ]);
+
+                    // if ($AdminHA) {
+                    //     $deductedAmount = $AdminHA->amount - $payouts;
+                    //     $AdminHA->amount = $deductedAmount;
+                    //     $AdminHA->save();
+                    // }
+
+                    $totalJoinAmount = $joinByAmount + $payouts;
+
+                   
+                    DB::table('transactions')->insert([
+                        'streek_id'                  => $streek_id,
+                        'amount'                     => $deductAmount,
+                        'status'                     => 'done',
+                        'reason'                     => 'Streek Coins Balance', 
+                        'type'                       => 'Deposit',
+                        'created_at'                 => now(),
+                        'updated_at'                 => now(), 
+                    ]);
+
+				    Streeks::where('id',$streek_id)->update(['total_reciece_from_admin_chip' => $deductAmount,'total_join_amount' => $totalJoinAmount]);
+
+
+
                     // $this->send_push_notification($streek_users_tokens, 'web', $data);
                     $pushnptofication = sendPushNotification($streek_users_tokens, 'web', $data);
 
                     //SAVE NOTIFICATIONS HISTORY
                     foreach ($joined_users as $user_id) {
                         $this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $noti_message, $image);
-                    }
+                    } 
 
                     //live streek
                     $status = 3;
@@ -498,15 +546,20 @@ class CroneController extends BaseController{
                     $totalAmount += (float) $payoutStructure[$pos];
                 }
 
-               $AdminHA = AdminHousingAmount::where('streek_id', $streek_id)->first();
+            //    $AdminHA = AdminHousingAmount::where('streek_id', $streek_id)->first();
 
-                if ($AdminHA) {
-                    $deductedAmount = $AdminHA->amount - $totalAmount;
-                    $AdminHA->amount = $deductedAmount;
-                    $AdminHA->save();
-                }
+            //     if ($AdminHA) {
+            //         $deductedAmount = $AdminHA->amount - $totalAmount;
+            //         $AdminHA->amount = $deductedAmount;
+            //         $AdminHA->save();
+            //     }
 
 
+            $totalJoinAmount =  Streeks::where('id', $streek_id)->value('total_join_amount');
+
+            $fees = $totalJoinAmount - $totalAmount;
+
+            Streeks::where('id', $streek_id)->update(['remain_fees' => $fees]);
                 // Split among all users at this rank
                 $userCount = max(1, count($users));
                 $perUserAmount = $totalAmount / $userCount;
@@ -832,6 +885,74 @@ class CroneController extends BaseController{
 			$this->send_notification_History($userId, $data, $streek->id, "", $data['body'], $streek->image);
 		}
 	}
+
+
+    public function checkAdminHousingBalance()
+    {
+        $totalAmount = (float) DB::table('admin_housing_amount')->sum('amount');
+        $totalCoinsBalance = (float) DB::table('admin_housing_amount')->sum('admin_holding_coins');
+
+        $threshold = 50000;
+
+        if ($totalAmount < $threshold || $totalCoinsBalance < $threshold) {
+
+            $adminEmail = Config::get("Site.admin_email");
+            $subject = "Low Chip Balance Alert";
+
+            $adminMessageBody = "
+                Hello Admin,
+
+                This is to inform you that your current chip balance has fallen below the minimum threshold of {$threshold}.
+
+                Current Balance Details:
+                - Total Amount: {$totalAmount}
+                - Total Coins Balance: {$totalCoinsBalance}
+
+                Kindly recharge or add funds to your account at the earliest to avoid any service interruption.
+
+                Thank you.
+                        ";
+
+            Mail::raw($adminMessageBody, function ($message) use ($adminEmail, $subject) {
+                $message->to($adminEmail)
+                        ->subject($subject);
+            });
+
+            \Log::warning('Low Admin Housing Balance Alert Email Sent.', [
+                'total_amount' => $totalAmount,
+                'total_coins_balance' => $totalCoinsBalance
+            ]);
+        }
+    }
+
+
+
+
+    public function updatePromosExpireStatus()
+    {
+        $today = Carbon::today()->toDateString();
+
+        AffiliatePartners::where('status', 1)
+            ->whereNotNull('end_date')
+            ->whereDate('end_date', '<', $today)
+            ->update([
+                'status' => 2,
+                'updated_at' => now()
+            ]);
+
+        DepositeCode::where('status', 1)
+            ->whereNotNull('end_date')
+            ->whereDate('end_date', '<', $today)
+            ->update([
+                'status' => 2,
+                'updated_at' => now()
+            ]);
+
+        return response()->json([
+            'today' => $today,
+            'message' => 'Promo status updated successfully.'
+        ]);
+    }
 
 }
 

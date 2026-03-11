@@ -141,3 +141,5 @@ define('GAME_OPTION_IMAGE_ROOT_PATH', WEBSITE_UPLOADS_ROOT_PATH .  'game_option_
 define('ACTIVE',1);
 define('INACTIVE',0);
 define('PENDING',2);
+
+define('STREEK_CANCEL_STATUS', 5);

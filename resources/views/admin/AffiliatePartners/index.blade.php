@@ -21,7 +21,7 @@
 					
 				<div class="form-group ">  
 				{!! Html::decode( Form::label('Select Status', trans("Select Status").'<span class="requireRed"> </span>', ['class' => 'mws-form-label'])) !!}
-					{{ Form::select('status',array(''=>trans('All'),1=>trans('Active'),0=>trans('Inactive')),((isset($searchVariable['status'])) ? $searchVariable['status'] : ''), ['class' => 'form-control']) }}
+					{{ Form::select('status',array(''=>trans('All'),1=>trans('Active'),0=>trans('Inactive'),2=>trans('Expired'),3=>trans('Deleted')),((isset($searchVariable['status'])) ? $searchVariable['status'] : ''), ['class' => 'form-control']) }}
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-2">
@@ -134,7 +134,34 @@
 								)
 							}}
 							</th>
-							<th>{{ trans('status') }}</th>
+							<th width="15%">
+								{{
+								link_to_route(
+								"$modelName.index",
+								trans("End Date"),
+								array(
+									'sortBy' => 'end_date',
+									'order' => ($sortBy == 'end_date' && $order == 'desc') ? 'asc' : 'desc',
+									$query_string
+								),
+								array('class' => (($sortBy == 'end_date' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'end_date' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+								)
+							}}
+							</th>
+							<th>
+								{{
+									link_to_route(
+									"$modelName.index",
+									trans('status'),
+									array(
+										'sortBy' => 'status',
+										'order' => ($sortBy == 'status' && $order == 'desc') ? 'asc' : 'desc',
+										$query_string
+									),
+									array('class' => (($sortBy == 'status' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'status' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
+									)
+								}}
+							</th>
 							<th width="15%">
 								{{
 								link_to_route(
@@ -160,9 +187,14 @@
 							<td>{{ $record->email }}</td>
 							<td>{{ $record->phone }}</td>
 							<td>{{ $record->code }}</td>
+							<td>{{ $record->end_date ?? 'N/A' }}</td>
 							<td>
 								@if($record->status == 1)
 								<span class="label label-success">{{ trans("Activated") }}</span>
+								@elseif($record->status == 2)
+								<span class="label label-danger">{{ trans("Expired") }}</span>
+								@elseif($record->status == 3)
+								<span class="label label-danger">{{ trans("Deleted") }}</span>
 								@else
 								<span class="label label-warning">{{ trans("Deactivated") }}</span>
 								@endif
@@ -172,6 +204,7 @@
 							</td>
 							<td data-th='{{ trans("Action") }}'>
 								<a title="Edit" href='{{ route("$modelName.edit", $record->id) }}' class="btn btn-primary"><span class="fas fa-edit"></span></a>
+								@if($record->status != 2 && $record->status != 3)
 								@if($record->status == ACTIVE)
 								<a title="Click To Deactivate" href='{{ route("$modelName.changeStatus", [$record->id, 0]) }}' class="btn btn-success btn-small status_any_item">
 									<span class="fa fa-ban"></span>
@@ -181,11 +214,15 @@
 									<span class="fa fa-check"></span>
 								</a>
 								@endif
+								@endif
 
 								<a href='{{ route("$modelName.AffiliateTransactionHistory", $record->id) }}' class="btn btn-primary" data-bs-toggle="tooltip" title="Transaction History"><span class="fas fa-exchange-alt"></span></a>
 
 								<a href='{{ route("$modelName.view", $record->id) }}' class="btn btn-primary" data-bs-toggle="tooltip" title="View"><span class="fas fa-eye"></span></a>
 
+								<a href='{{route("AffiliatePartners.delete","$record->id")}}' data-delete="delete"
+                                    class="delete_any_item btn btn-danger" title="Delete" data-confirm='Are you sure?'>
+                                    <span class="fas fa-trash-alt"></span> </a>
 							</td>
 						</tr>
 						@endforeach

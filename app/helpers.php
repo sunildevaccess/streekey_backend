@@ -16,6 +16,8 @@ use Kreait\Firebase\Messaging\Notification;
 use Kreait\Firebase\Messaging\MulticastSendReport;
 use App\Model\StreekPayout;
 use App\Model\TransactionHistory;
+use App\Model\AdminHousingAmount;
+use App\Model\UserReferralCommissionSetting;
 
 
 
@@ -33,7 +35,7 @@ function sendPushNotification($deviceToken ,$type, $data = array())
                         // $token = $tokens; 
                         $messaging = $firebase->createMessaging();
                         $message = CloudMessage::fromArray([
-                            'notification' => [
+                            'notification' => [ 
                                 'title' => $data['title'],
                                 'body' => $data['body'],
                             ],
@@ -129,6 +131,47 @@ function getStreeksOfGames($gameid){
         ->get();
 
     return $streeks;
+}
+
+function generateReferralCode($firstName)
+{
+    $prefix = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $firstName), 0, 4));
+    $random = strtoupper(Str::random(4));
+
+    return $prefix . $random;
+}
+
+function generateUniqueReferralCode($firstName)
+{
+    do {
+        $code = generateReferralCode($firstName);
+    } while (
+        DB::table('users')
+            ->where('referral_code', $code)
+            ->exists()
+    );
+
+    return $code;
+}
+
+function FullName($userID){
+    $fullName = User::where('id', $userID)->value('fullname');
+    return $fullName;
+}
+
+
+function getChipBalance($userId){
+    // $data = AdminHousingAmount::where('user_id', $userId)->first();
+
+    $data = DB::table('transactions')->where('user_id', $userId)->where('reason','User Deleted Account')->first();
+
+    return $data;
+}
+
+
+function getReferralSettings(){
+    $setting = UserReferralCommissionSetting::first();
+    return $setting;
 }
 
 // function wonStreekHelper()

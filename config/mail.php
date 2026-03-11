@@ -56,7 +56,7 @@ return [
     */
 
    
-    'from' => ['address' => 'testingbydev@gmail.com', 'name' => 'Test'],
+    'from' => ['address' => 'testingbydev@gmail.com', 'name' => 'Streekey'],
 
     /*
     |--------------------------------------------------------------------------

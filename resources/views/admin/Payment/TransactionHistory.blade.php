@@ -224,7 +224,7 @@
                     @foreach ($results as $result)
                     <tr class="items-inner">
                         <td data-th='Name'>{{ $number++ }}</td>
-                        <td data-th='Name'>{{ $result->username }}</td>
+                        <td data-th='Name'>{{ $result->username ?? 'Admin' }}</td>
                         <!-- <td data-th='Name'>{{ $result->transaction_id }}</td> -->
                         <td data-th='Name'>{{ $result->reason }}</td>
                         <td data-th='Name'>{{ $result->amount ?? 0.00 }}</td>

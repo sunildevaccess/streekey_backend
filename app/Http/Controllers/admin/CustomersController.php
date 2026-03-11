@@ -21,7 +21,7 @@ use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Resp
 class CustomersController extends BaseController {
 
 	public $model		=	'Users';
-	public $sectionName	=	'User';
+	public $sectionName	=	'User'; 
 	public $sectionNameSingular	=	'User';
 	
 	public function __construct() {
@@ -39,6 +39,7 @@ class CustomersController extends BaseController {
 	* @return view page. 
 	*/
 	public function index(){  
+		
 		$id = Auth::user()->id;
 		$moduleName = $this->CheckAccess($id);
 		if (!in_array("User Management", $moduleName) &&  Auth::user()->user_role_id != SUPER_ADMIN_ROLE_ID){
@@ -58,7 +59,7 @@ class CustomersController extends BaseController {
 			}
 			if(isset($searchData['sortBy'])){
 				unset($searchData['sortBy']);
-			}
+			}   
 			if(isset($searchData['page'])){
 				unset($searchData['page']);
 			}
@@ -121,7 +122,7 @@ class CustomersController extends BaseController {
 			DB::raw('SUM(COALESCE(admin_holding_coins, 0)) as total_coins')
 		)->first();
 		// echo $AdminHousingAmount; die;
-
+  
 		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','totals'));
 	}// end index()
 
@@ -200,6 +201,16 @@ class CustomersController extends BaseController {
 				$obj->is_verified						=  1;
 				$obj->save();
 				$userId					=	$obj->id;
+				if ($userId) {
+					$referralCode = generateUniqueReferralCode($obj->first_name);
+
+					DB::table('user_referral_codes')->insert([
+						'user_id'       => $userId,
+						'referral_code' => $referralCode,
+						'is_expired' => 0,
+						'created_at'    => now()
+					]);
+				}
 				if(!$userId){
 					Session::flash('error', trans("Something went wrong.")); 
 					return Redirect::back()->withInput();
@@ -325,16 +336,83 @@ class CustomersController extends BaseController {
 	* @return redirect page. 
 	*/	
 	public function delete($userId = 0){
-		// echo $userId ; die;
+		
 		$userDetails	=	User::find($userId); 
+
+		if($userDetails->amount > 0){
+			Session::flash('error', trans("This account cannot be deleted because the user has an active balance.Please ensure the remaining balance is withdrawn or adjusted before deleting the account."));
+			return Redirect::back();	
+		}
+
+		$activeStreekExists = DB::table('streek_participant as sp')
+			->join('streeks as s', 's.id', '=', 'sp.streek_id')
+			->where('sp.user_id', $userId)
+			->whereIn('s.status', [2,3,4]) // change according to your status column
+			->exists();
+
+		if ($activeStreekExists) {
+			Session::flash('error', trans("You cannot delete your account because you are part of an active streek."));
+			return Redirect::back();
+		}
+
+		
 		if(empty($userDetails)) {
 			return Redirect::route($this->model.".index");
 		}
 		if($userId){
-			$email 			=	'delete_'.$userId.'_'.$userDetails->email;		
-			$mobile_number 		=	'delete_'.$userId.'_'.$userDetails->mobile_number;
-			$username 		=	'delete_'.$userId.'_'.$userDetails->username;		
-			User::where('id',$userId)->update(array('is_deleted'=>1,'email'=>$email,'mobile_number'=>$mobile_number,'username'=>$username));
+			// echo $userId; die;
+			// $email 			=	'delete_'.$userId.'_'.$userDetails->email;		
+			// $mobile_number 		=	'delete_'.$userId.'_'.$userDetails->mobile_number;
+			// $username 		=	'delete_'.$userId.'_'.$userDetails->username;		
+			$walletAmount = $userDetails->amount ?? 0;
+			$userBalanceCoin = $userDetails->coins_balance ?? 0;
+
+			if($userBalanceCoin > 0){
+
+				$obj = new AdminHousingAmount;
+				$obj->user_id = $userId; 
+				// $obj->amount = $userDetails->amount;
+				$obj->admin_holding_coins = $userDetails->coins_balance;
+				$obj->reason = "User Deleted Account - Coins Transferred";
+				$obj->save();
+	
+				DB::table('transactions')->insert([
+					'user_id'        => $userId,
+					'admin_id'       => 1,
+					'coins'         => $userDetails->coins_balance,
+					'status'         => 'done',
+					'reason'         => 'User Deleted Account',
+					'type'           => 'Deleted Account',
+					'created_at'     => now(),
+					'updated_at'     => now(),
+				]);
+			}
+
+			
+			User::where('id',$userId)->update(array('is_deleted'=>1,'is_active'=>0,'amount'=> 0, 'coins_balance'=> 0,'deleted_at' => now()));
+			if ($walletAmount > 0 || $userBalanceCoin > 0) {
+				$adminEmail 		= 	'streekey369@gmail.com';
+				$subject = "User Deletion with Wallet Balance";
+				$adminMessageBody = "
+						Hello Admin, 
+						The following user attempted to delete their account but still has $" . $walletAmount . " amount and " . $userBalanceCoin . " coins left in their wallet.
+
+						Name: {$userDetails->fullname}
+						User Name: {$userDetails->username}
+						Email: {$userDetails->email}
+						User ID: {$userDetails->user_id}
+
+						Please take the necessary action.
+
+						Thank you.
+						";
+
+				// Send email
+				Mail::raw($adminMessageBody, function ($message) use ($adminEmail, $subject) {
+					$message->to($adminEmail)
+						->subject($subject);
+				});
+			}
 			Session::flash('flash_notice',trans($this->sectionNameSingular." has been removed successfully")); 
 		}
 		return Redirect::back();
@@ -362,7 +440,7 @@ class CustomersController extends BaseController {
 							->orderBy('streeks.id', 'desc')
 							->get();
 
-						//	echo '<pre>'; print_r($Historystreeks); die;
+							// echo '<pre>'; print_r($model); die;
 		return  View::make("admin.$this->model.view",compact('model','Activestreeks','Historystreeks','UserInvestAmount','won_amount'));
 	} // end view()
 	
@@ -471,5 +549,120 @@ class CustomersController extends BaseController {
 		}
 		return  View::make("admin.$this->model.detail_history_streeks",compact('streeks','GamesDetails'));
 	}
+
+	public function deletedUsers(){
+		$id = Auth::user()->id;
+		$moduleName = $this->CheckAccess($id);
+		if (!in_array("User Management", $moduleName) &&  Auth::user()->user_role_id != SUPER_ADMIN_ROLE_ID){
+			Session::flash('error', trans("Sorry, you don't have access to this.")); 
+			return Redirect::back();
+		}
+		$DB					=	User::query();
+		$searchVariable		=	array(); 
+		$inputGet			=	Request::all();
+		if ((Request::all())) {
+			$searchData			=	Request::all();
+			unset($searchData['display']);
+			unset($searchData['_token']);
+
+			if(isset($searchData['order'])){
+				unset($searchData['order']);
+			}
+			if(isset($searchData['sortBy'])){
+				unset($searchData['sortBy']);
+			}
+			if(isset($searchData['page'])){
+				unset($searchData['page']);
+			}
+			if((!empty($searchData['date_from'])) && (!empty($searchData['date_to']))){
+				$dateS = $searchData['date_from'];
+				$dateE = $searchData['date_to'];
+				$DB->whereBetween('users.created_at', [$dateS." 00:00:00", $dateE." 23:59:59"]); 											
+			}elseif(!empty($searchData['date_from'])){
+				$dateS = $searchData['date_from'];
+				$DB->where('users.created_at','>=' ,[$dateS." 00:00:00"]); 
+			}elseif(!empty($searchData['date_to'])){
+				$dateE = $searchData['date_to'];
+				$DB->where('users.created_at','<=' ,[$dateE." 00:00:00"]); 						
+			}
+			
+			foreach($searchData as $fieldName => $fieldValue){
+				if($fieldValue != ""){
+					if($fieldName == "first_name"){
+					$DB->where("users.first_name",'like','%'.$fieldValue.'%');
+					}
+					if($fieldName == "mobile_number"){
+						$DB->where("users.mobile_number",'like','%'.$fieldValue.'%');
+					}
+					if($fieldName == "email"){
+						$DB->where("users.email",'like','%'.$fieldValue.'%');
+					}
+					if($fieldName == "is_active"){
+						$DB->where("users.is_active",$fieldValue);
+					}
+				}
+				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
+			}
+		}
+		$DB->where("is_deleted",1)->where("is_verified",1);
+		$DB->where("user_role_id",Config::get('constants.user.CUSTOMER_ROLE_ID'));
+		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
+	    $order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
+		if(isset($inputGet['paging']) && !empty($inputGet['paging'])){
+			$results = $DB->orderBy($sortBy, $order)->paginate($inputGet['paging']);
+		}else{
+			$results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
+		}
+		$complete_string		=	Request::query();
+		unset($complete_string["sortBy"]);
+		unset($complete_string["order"]);
+		$query_string			=	http_build_query($complete_string);
+		$results->appends(Request::all())->render();
+
+		$total_holding = DB::table("users")->where("is_deleted",0)->where("is_verified",1)->where("user_role_id",CUSTOMER_ROLE_ID)->sum('amount');
+
+		// echo "<pre>";
+		// print_r(($results->toArray()));
+		// echo "</pre>"; 
+		// die;
+
+		// $AdminHousingAmount = AdminHousingAmount::whereNotNull('streek_id')->sum('amount');
+
+		$totals = AdminHousingAmount::select(
+			DB::raw('SUM(amount) as total_amount'),
+			DB::raw('SUM(COALESCE(admin_holding_coins, 0)) as total_coins')
+		)->first();
+		// echo $AdminHousingAmount; die;
+
+		return  View::make("admin.$this->model.deleted_users",compact('results','searchVariable','sortBy','order','query_string','total_holding','totals'));
+	} 
+
+
+
+	public function deletedView($modelId = 0){
+		$model	=	User::where('id',"$modelId")->select('users.*')->first(); 
+		$UserInvestAmount = DB::table('streek_participant')->where('user_id',$model->id)->sum('amount');
+		$won_amount = DB::table('streek_participant')->where('user_id',$model->id)->sum('won_amount');
+		
+		if(empty($model)) {
+			return Redirect::route($this->model.".index");
+		}
+		$Activestreeks = DB::table('streek_participant')
+						->join('streeks','streek_participant.streek_id',"=",'streeks.id')
+						 ->where('streek_participant.user_id',$model->id)
+						// ->where('streek_participant.status',3)
+						->orderBy('streeks.id', 'desc')
+						->where('streeks.status',3)
+						->get();
+		$Historystreeks = DB::table('streek_participant')
+							->join('streeks','streek_participant.streek_id',"=",'streeks.id')
+							->where('streek_participant.user_id',$model->id)
+							->whereNotIn('streeks.status',[3,1])
+							->orderBy('streeks.id', 'desc')
+							->get();
+ 
+							// echo '<pre>'; print_r($model); die;
+		return  View::make("admin.$this->model.deletd_view",compact('model','Activestreeks','Historystreeks','UserInvestAmount','won_amount'));
+	} // end view()
 	
 }// end BrandsController

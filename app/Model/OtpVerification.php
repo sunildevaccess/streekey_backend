@@ -14,6 +14,11 @@ class OtpVerification extends Eloquent  {
 	 * @var string
 	*/
 	protected $table = 'otp_verifications';
+
+	protected $fillable = [
+        'email',
+        'otp',
+    ];
 	
 	
 	

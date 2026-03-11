@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
 
 <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <section class="content-header">
 	<h1>
@@ -46,7 +47,7 @@
 								<td data-th='entry fee' class="txtFntSze"> ${{ $model->entry_fee }}</td>
 							</tr>
 							<tr>
-								<td width="30%" class="text-right txtFntSze">Entry Coins : </td>
+								<th width="30%" class="text-right txtFntSze">Entry Coins : </th>
 								<td data-th='Entry Coins' class="txtFntSze"><i class="fa fa-coins"></i> {{ $model->entry_coins }}</td>
 							</tr>
 							<!-- <tr>
@@ -243,12 +244,17 @@
 									<button id="editGameTime" onclick="editgametime({{ $GamesDetail->id }},'{{$GamesDetail->start_time}}','{{$GamesDetail->end_time}}')" class="btn btn-info" title="Edit Time"><span class="fa fa-edit"> </span></button> 
 									<a title="Click To Activate Game" href='{{route("Games.status",array($GamesDetail->id,2))}}' idd="{{$GamesDetail->id}}" data-confirm = 'Are you sure?' class="btn btn-danger btn-small status_any_item"><span class="fa fa-check"></span>
 									</a> 
-									<a title="Click To Remove" game_id="{{$GamesDetail->id}}" streek_id="{{$model->id}}" class="btn btn-Danger btn-small publish_game_remove"><i class="fa fa-times-circle" style="font-size:32px;color:red"></i>
+									<!-- <a title="Click To Remove" game_id="{{$GamesDetail->id}}" streek_id="{{$model->id}}" class="btn btn-Danger btn-small publish_game_remove"><i class="fa fa-times-circle" style="font-size:32px;color:red"></i> -->
 									</a> 
 									@endif 
 									@if($GamesDetail->status == 2 && $model->status == 3) 
 									<button onclick="answerRelease({{ $GamesDetail->id }}, '{{ $GamesDetail->option_one }}', '{{ $GamesDetail->option_two }}')" class="btn btn-success" title="Release Answer"><span class="fa fa-ban"></span></button>
 									@endif
+									<a title="Click To Remove" game_id="{{ $GamesDetail->id }}"
+														streek_id="{{ $model->id }}"
+														class="btn btn-Danger btn-small publish_game_remove"><i
+															class="fa fa-times-circle"
+															style="font-size:32px;color:red"></i>
 								</td> 
 							</tr>
 							@endforeach
@@ -275,6 +281,7 @@
 								<th width="15%">{{ trans("Username") }}</th> 
 								<!-- <th width="15%">{{ trans("user Id") }}</th> -->
 								<th width="15%">{{ trans("email") }}</th>
+								<th width="15%">{{ trans("Rank") }}</th>
 								<th width="15%">{{ trans("Status") }}</th>
 								<th width="15%">{{ trans("Won Amount") }}</th>
 							</tr>
@@ -290,6 +297,7 @@
 								<td>{{$UserDetail->username}}</td>
 								<!-- <td>{{ $UserDetail->id }}</td> -->
 								<td>{{$UserDetail->email}}</td>
+								<th>{{ $UserDetail->rank ?? 'N/A' }}</th>
 								<td>{{streek_participant[$UserDetail->status]}}</td>
 								<?php $formattedAmount = floor($UserDetail->won_amount * 100) / 100; ?>
 								<td>${{number_format($formattedAmount, 2)}}</td>
@@ -831,14 +839,63 @@
            $('#start_time').data("DateTimePicker").maxDate(e.date);
         });
    	});
-	$('body').on('click','.publish_game_remove',function(){
-		game_id = $(this).attr("game_id");
-		streek_id = $(this).attr("streek_id");
+	// $('body').on('click','.publish_game_remove',function(){
+	// 	game_id = $(this).attr("game_id");
+	// 	streek_id = $(this).attr("streek_id");
 
-		$('#addGamemodel').modal('show');
+	// 	$('#addGamemodel').modal('show');
 
-		$('.fields_append').html('<input type="hidden" value="'+game_id+'" name="game_id" > <input type="hidden" value="'+streek_id+'" name="streek_id" >');
+	// 	$('.fields_append').html('<input type="hidden" value="'+game_id+'" name="game_id" > <input type="hidden" value="'+streek_id+'" name="streek_id" >');
 
-	})
+	// })
+
+	$('body').on('click', '.publish_game_remove', function() {
+
+		let game_id = $(this).attr("game_id");
+		let streek_id = $(this).attr("streek_id");
+
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "This game will be removed from the streak and all related data will be deleted!",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#d33',
+			cancelButtonColor: '#3085d6',
+			confirmButtonText: 'Yes, remove it!',
+			cancelButtonText: 'Cancel'
+		}).then((result) => {
+			if (result.isConfirmed) {
+
+				$.ajax({
+					url: "{{ route('admin.streek.game.remove') }}",
+					type: "POST",
+					data: {
+						_token: "{{ csrf_token() }}",
+						game_id: game_id,
+						streek_id: streek_id
+					},
+					success: function(response) {
+
+						Swal.fire({
+							icon: 'success',
+							title: 'Removed!',
+							text: response.message,
+							timer: 1500,
+							showConfirmButton: false
+						}).then(() => {
+							location.reload(); // OR remove row dynamically
+						});
+					},
+					error: function() {
+						Swal.fire(
+							'Error!',
+							'Something went wrong while removing the game.',
+							'error'
+						);
+					}
+				});
+			}
+		});
+		});
 </script>
 @stop

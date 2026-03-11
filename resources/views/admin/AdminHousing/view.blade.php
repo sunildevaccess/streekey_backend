@@ -22,7 +22,7 @@
 				<div class="col-md-12 col-sm-6">		
 					<div id="info1"></div>						 						
 					<table class="table table-striped table-responsive"> 
-						<tbody>
+						<tbody>  
                             @if($type == "")
 							<tr>
 								<th width="30%" class="text-right txtFntSze">Streek Name : </th>

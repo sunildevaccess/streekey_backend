@@ -45,11 +45,11 @@
 							</tr>
                             <tr>
                                 <th width="30%" class="text-right textFntSze">Commission Value</th>
-                                <td data-th='Name' class="txtFntSze">{{ isset($data->commission_value) ? $data->commission_value : '' }}</td>
+                                <td data-th='Name' class="txtFntSze">{{ isset($data->commission_value) ? $data->commission_value . '%': '' }}</td>
                             </tr>
                             <tr>
                                 <th width="30%" class="text-right textFntSze">Coins Bonus</th>
-                                <td data-th='Name' class="txtFntSze">{{ isset($data->coins_bonus) ? $data->coins_bonus : '' }}</td>
+                                <td data-th='Name' class="txtFntSze"><i class="fa fa-coins"></i> {{ isset($data->coins_bonus) ? $data->coins_bonus : '' }}</td>
                             </tr>
                             <tr>
                                 <th width="30%" class="text-right textFntSze">Total Referrals</th>
@@ -61,13 +61,15 @@
                             </tr>
                             <tr>
                                 <th width="30%" class="text-right textFntSze">Total Earned</th>
-                                <td data-th='Name' class="txtFntSze">{{ isset($data->total_earned) ? $data->total_earned : '' }}</td>
+                                <td data-th='Name' class="txtFntSze">${{ isset($data->total_earned) ? $data->total_earned : '' }}</td>
                             </tr>
                             <tr>
                                 <th width="30%" class="text-right textFntSze">Total Earned</th>
                                 <td data-th='{{ trans("Status") }}'>
-                                    @if($data->status == 1)
+                                    @if($data->status == 1) 
                                     <span class="label label-success">{{ trans("Activated") }}</span>
+									@elseif($data->status == 2)
+									<span class="label label-danger">{{ trans("Expired") }}</span>
                                     @else
                                     <span class="label label-warning">{{ trans("Deactivated") }}</span>
                                     @endif
@@ -85,7 +87,7 @@
 	</div>
 
 
-    <div class="box">
+    <!-- <div class="box">
 		<div class="box-body">
 			<div class="box-header with-border">
 				<h3 class="box-title">Refferal Users </h3>
@@ -118,7 +120,7 @@
 				</div>
 			</div>
 		</div>
-	</div>
+	</div> -->
 </section>
 
 @stop

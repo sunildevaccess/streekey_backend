@@ -50,18 +50,23 @@ Route::get('crone/update-rank','CroneController@updateRank');
 Route::get('crone/user-check-balance','CroneController@sendNotificationUserBelowBalance');
 Route::get('crone/send-notfi-to-inform-joinstreek','CroneController@sendNotificationUserToInfornToJoin');
 Route::get('crone/update-rank','CroneController@rank');
-
-Route::get('crone/insert-rendom-answer','CroneController@insertRendomAnswer');
-Route::get('crone/knockout','CroneController@knockout');
-
  
+Route::get('crone/insert-rendom-answer','CroneController@insertRendomAnswer');
+Route::get('crone/knockout','CroneController@knockout'); 
+
+  
 Route::get('crone/insertStreekManually','CroneController@insertStreekManually');
 Route::get('crone/insertGameManually','CroneController@insertGameManually');
 
 
+Route::get('crone/chip_balance_warning', 'CroneController@checkAdminHousingBalance');
+
 
 Route::get('crone/won-streek-check','CroneController@wonStreekCheck'); 
 
+// date - 20-02-2026
+Route::get('crone/update_promos_expire_status', 'CroneController@updatePromosExpireStatus');
+ 
 
 Route::group(array('middleware' => ['App\Http\Middleware\GuestFront', 'PreventBackHistory'], 'namespace' => 'front'), function () {
 	Route::get('', array('as' => 'User.home', 'uses' => 'UserLoginController@home')); 
@@ -70,13 +75,13 @@ Route::group(array('middleware' => ['App\Http\Middleware\GuestFront', 'PreventBa
 
 	Route::get('login', array('as' => 'User.index', 'uses' => 'UserLoginController@loginview'));
 	Route::get('signup', array('as' => 'User.signup', 'uses' => 'UserLoginController@signupView')); 
-	Route::post('signup-submit', array('as' => 'user.save', 'uses' => 'UserLoginController@signupSubmit'));
+	Route::post('signup-submit', array('as' => 'user.save', 'uses' => 'UserLoginController@signupSubmit')); 
 	Route::get('email-verification', array('as' => 'User.Verification', 'uses' => 'UserLoginController@Emailverification'));
 	Route::post('verify-signup-otp', array('as' => '', 'uses' => 'UserLoginController@verifySignupOtp'));
 
 	Route::get('forget-password', 'UserLoginController@forgetPassword');
 	Route::post('send_password', 'UserLoginController@sendPassword');
-	Route::get('reset_password/{validstring}', 'UserLoginController@resetPassword');
+	Route::get('reset_password/{validstring}', 'UserLoginController@resetPassword'); 
 	Route::post('save_password', 'UserLoginController@resetPasswordSave');
 
 	Route::post('login-submit', array('as' => 'login.submit', 'uses' => 'UserLoginController@login'));
@@ -87,7 +92,7 @@ Route::group(array('middleware' => ['App\Http\Middleware\GuestFront', 'PreventBa
 	Route::get('google', 'GoogleLoginController@redirectToGoogle');
 	Route::get('google/callback', 'GoogleLoginController@handdleGoogleCallBack');
 
-	Route::any('app-payment/{userid}',array('as'=>'User.Payment', 'uses'=>'PaymentController@Payment'));  
+	Route::any('app-payment/{userid}',array('as'=>'User.Payment', 'uses'=>'PaymentController@Payment'));   
 	Route::get('payment/success',array('as'=>'User.PaymentSuccess', 'uses'=>'PaymentController@PaymentSuccess'));
 	Route::get('payment/error',array('as'=>'User.PaymentError', 'uses'=>'PaymentController@PaymentError'));
 	Route::get('withdraw-payment-view/{userid}',array('as'=>'User.withdrawPaymentView', 'uses'=>'PaymentController@withdrawPaymentView')); 
@@ -102,6 +107,8 @@ Route::group(array('middleware' => ['App\Http\Middleware\GuestFront', 'PreventBa
 	Route::post('contact-submit', array('as' => 'User.ContactSubmit', 'uses' => 'UsersController@contactusSubmit'));
 	Route::get('policy', array('as' => 'User.policy', 'uses' => 'LandingPageController@policy'));
 	Route::get('conditions', array('as' => 'User.Conditions', 'uses' => 'LandingPageController@condition'));
+
+	Route::post('/validate-affiliate',array('as'=>'User.Payment', 'uses'=>'PaymentController@validateAffiliate'));
 
 	// Route::post('app-payment/{userid}','PaymentController@AppPayment');
 
@@ -188,9 +195,6 @@ Route::group(array('middleware' => ['App\Http\Middleware\AuthFront', 'PreventBac
 	Route::get('lost-streeks-games/{id}', array('as' => 'User.lostMyGames', 'uses' => 'StreeksController@lostMyStreeksGame'));
 	Route::post('bank-details', array('as' => 'User.bankDetails', 'uses' => 'StreeksController@saveBankDetails'));
 
-
-
-
 	Route::get('/payment/getConnectcode', 'WithdrawController@getConnectcode');
 	Route::get('/payment/widthdraw_amount', 'WithdrawController@widthdraw_amount');
 
@@ -204,7 +208,7 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('', 'AdminLoginController@login');
 		Route::any('/login', 'AdminLoginController@login');
 		Route::get('forget_password', 'AdminLoginController@forgetPassword');
-		Route::get('reset_password/{validstring}', 'AdminLoginController@resetPassword');
+		Route::get('reset_password/{validstring}', 'AdminLoginController@resetPassword'); 
 		Route::post('send_password', 'AdminLoginController@sendPassword');
 		Route::post('save_password', 'AdminLoginController@resetPasswordSave');
 		
@@ -226,13 +230,13 @@ Route::group(array('prefix' => 'admin'), function () {
 
 		
 		/* user routes */
-		Route::get('users', array('as' => 'Users.index', 'uses' => 'CustomersController@index'));
+		Route::get('users', array('as' => 'Users.index', 'uses' => 'CustomersController@index')); 
 		Route::post('users', array('as' => 'Users.index', 'uses' => 'CustomersController@index'));
 		Route::get('users/add-new-user', array('as' => 'Users.add', 'uses' => 'CustomersController@add'));
 		Route::post('users/add-new-user', array('as' => 'Users.add', 'uses' => 'CustomersController@save'));
 		Route::get('users/edit-user/{id}', array('as' => 'Users.edit', 'uses' => 'CustomersController@edit'));
 		Route::post('users/edit-user/{id}', array('as' => 'Users.edit', 'uses' => 'CustomersController@update'));
-		Route::get('users/delete-user/{id}', array('as' => 'Users.delete', 'uses' => 'CustomersController@delete')); 
+		Route::get('users/delete-user/{id}', array('as' => 'Users.delete', 'uses' => 'CustomersController@delete'));  
 		Route::get('users/view-user/{id}', array('as' => 'Users.view', 'uses' => 'CustomersController@view'));
 		Route::get('users/update-user-status/{id}/{status}', array('as' => 'Users.status', 'uses' => 'CustomersController@changeStatus'));
 		Route::get('users/streeks-active-detail/{id}', array('as' => 'Users.detailActiveStreeks', 'uses' => 'CustomersController@detailActiveStreeks'));
@@ -380,7 +384,7 @@ Route::group(array('prefix' => 'admin'), function () {
 
 		Route::get('streeks/add-game-to-streek/{game_id}/{streek_id}', array('as' => 'Streeks.AddGame', 'uses' => 'StreekController@AddGame'));
 		Route::get('streeks/remove-game-form-streek/{game_id}/{streek_id}', array('as' => 'Streeks.RemoveGame', 'uses' => 'StreekController@RemoveGame'));
-
+		Route::post('admin/streek/remove-game', array('as'=> 'admin.streek.game.remove','uses'=>'StreekController@RemoveGame'));
 
 		Route::get('streeks/streek-active-games/{streek_id}', array('as'=>'Streeks.ActiveGame', 'uses'=>'StreekController@ActiveGame'));
 
@@ -455,8 +459,8 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('wallet', array('as' => 'Wallet.index', 'uses' => 'WalletController@index'));  
 		Route::post('wallet', array('as' => 'Wallet.index', 'uses' => 'WalletController@index'));  
 		Route::post('update-cradit', array('as' => 'Wallet.updateCradit', 'uses' => 'WalletController@updateCradit'));
-		Route::post('update-dabit', array('as' => 'Wallet.updateDabit', 'uses' => 'WalletController@updateDabit'));
-
+		Route::post('update-dabit', array('as' => 'Wallet.updateDabit', 'uses' => 'WalletController@updateDabit')); 
+        
 		
 		
 		Route::get('admin-housing-amount-history', array('as' => 'AdminHAmount.index', 'uses' => 'AdminHousingHistoryController@index'));
@@ -479,6 +483,35 @@ Route::group(array('prefix' => 'admin'), function () {
 		Route::get('change-status-affiliate-partners/{id}/{status}', array('as' =>'AffiliatePartners.changeStatus' ,'uses'=> 'AffiliatePartnersController@changeStatus'));
 		Route::any('affiliate-transcation-history/{id}', array('as' => 'AffiliatePartners.AffiliateTransactionHistory', 'uses' =>'AffiliatePartnersController@AffiliateTransactionHistory'));
 		Route::any('affiliate-transcation-view/{id}', array('as' => 'AffiliatePartners.view', 'uses' =>'AffiliatePartnersController@view'));
+
+		Route::any('delete-affiliate-code/{id}', array('as' => 'AffiliatePartners.delete', 'uses'=>'AffiliatePartnersController@delete'));
+
+
+		Route::any('total-transaction-details', array('as' => 'Admin.transaction', 'uses' =>'AdminDashboardController@allTransactionDetails'));
+		Route::get('load-transactions', ['as' => 'loadTransactions' , 'uses' =>  'AdminController@loadTransactions']);
+
+		################################################################# Date 06-01-2026###################################################
+
+		Route::any('users/deleted-user', array('as' => 'Users.deleted', 'uses' => 'CustomersController@deletedUsers'));  
+		Route::any('update-admin-wallet', array('as' => 'Admin.updateCradit', 'uses' => 'AdminDashboardController@updateAdminCradit'));
+		Route::any('update-admin-coins', array('as' => 'Admin.updateCraditCoins', 'uses' => 'AdminDashboardController@updateAdminCraditCoins'));
+		Route::any('view-deleted-user-details/{id}', array('as' => 'Users.deletedView', 'uses' => 'CustomersController@deletedView'));
+
+		Route::any('referrar-list', array('as' =>'Referrar.list','uses'=>'ReferralController@referralList'));
+		Route::any('referrar-setting', array('as' =>'Referrar.setting','uses'=>'ReferralController@referralSetting'));
+
+
+		Route::get('deposite-code', array('as'=>'Deposite.list', 'uses'=>'DepositeCodeController@list')); 
+		Route::get('deposite-code-add', array('as'=>'Deposite.add', 'uses'=>'DepositeCodeController@add')); 
+		Route::post('deposite-code-add-store', array('as'=>'Deposite.save', 'uses'=>'DepositeCodeController@store')); 
+		Route::get('deposite-code-status-change/{id}/{status}', array('as' => 'Deposite.changeStatus', 'uses' => 'DepositeCodeController@changeStatus'));
+		Route::get('deposite-code/view/{id}', array('as' => 'Deposite.view', 'uses' => 'DepositeCodeController@view')); 
+		Route::any('deposite-code-delete/{id}', array('as' => 'Deposite.delete','uses' => 'DepositeCodeController@delete'));
+		Route::any('deposite-transaction-history/{id}', array('as' => 'Deposite.transaction', 'uses' => 'DepositeCodeController@transaction'));
+
+
+		Route::get('cancel-streeks', array('as'=> 'Streeks.cancel', 'uses' => 'StreekController@cancelStreek'));
+		Route::get('cancel-streeks/view/{id}', array('as'=> 'Streeks.cancelView', 'uses' => 'StreekController@cancelStreekView'));
 	});   
 });  
 

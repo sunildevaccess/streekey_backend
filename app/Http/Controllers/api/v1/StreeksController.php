@@ -415,6 +415,7 @@ class StreeksController extends BaseController
 				$streek_status	=	  DB::table('streeks')->where('id', $streek_id)->pluck('status')->first();
 				$active_participant_ids	=	  DB::table('streek_participant')->where('streek_id', $streek_id)->where('knockout_status', 0)->pluck('user_id');
 				$active_participant = User::whereIn('id', $active_participant_ids)->get()->toArray();
+				// pr($active_participant); die;
 
 				$streek_games = StreekGames::join("games", "streeks_games.game_id", "games.id")->where('streeks_games.streek_id', $streek_id)->where(function ($query) {
 					$query->where('games.status', 2)
@@ -423,7 +424,7 @@ class StreeksController extends BaseController
 
 				if (!empty($user_ids)) {
 					// $streek_Users = User::whereIn('id',$user_ids)->get()->toArray();/var/www/streekey.com/public_html/app/Http/Controllers/api/v1
-					$streek_Users = DB::table('streek_participant')->join('streeks', 'streek_participant.streek_id', "=", 'streeks.id')->join('users', 'streek_participant.user_id', "=", 'users.id')->where('streek_id', $streek_id)->where('streeks.status', ">=", 2)->where('users.is_active', 1)
+					$streek_Users = DB::table('streek_participant')->join('streeks', 'streek_participant.streek_id', "=", 'streeks.id')->join('users', 'streek_participant.user_id', "=", 'users.id')->where('streek_id', $streek_id)->where('streeks.status', ">=", 2)
 						->orderByRaw('
 									CASE 
 										WHEN streek_participant.rank IS NULL THEN 1 
@@ -437,10 +438,31 @@ class StreeksController extends BaseController
 
 						$defaultImage = $defaultImage = AVATAR_IMAGE_URL . 'default-avatar.png';; // Adjust to your actual default image path
 
-						$streek_Users->transform(function ($user) use ($defaultImage) {
-							$user->image = isset($user->image) && trim($user->image) !== ''
-								? $user->image
-								: $defaultImage;
+						// $streek_Users->transform(function ($user) use ($defaultImage) {
+						// 	$user->image = isset($user->image) && trim($user->image) !== ''
+						// 		? $user->image
+						// 		: $defaultImage;
+						// 	return $user;
+						// });
+
+						$streek_Users->transform(function ($user) {
+
+							$image = $user->image;
+						
+							if(!empty($image) && file_exists(USER_IMAGE_ROOT_PATH.$image)){
+						
+								$user->image = USER_IMAGE_URL.$image;
+						
+							}elseif(!empty($image) && file_exists(AVATAR_IMAGE_ROOT_PATH.$image)){
+						
+								$user->image = AVATAR_IMAGE_URL.$image;
+						
+							}else{
+						
+								$user->image = AVATAR_IMAGE_URL.'default-avatar.png';
+						
+							}
+						
 							return $user;
 						});
 
@@ -903,20 +925,46 @@ class StreeksController extends BaseController
 				// Admin housing update for coins
 				$totalJoinedCoins = StreekParticipant::where('streek_id', $streek_id)->sum('join_coins');
 				$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
-				if ($adminHousingEntry) {
-					DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
-						'admin_holding_coins' => $totalJoinedCoins, // <--- consistently named!
-						'updated_at' => now(),
-					]);
-				} else {
-					DB::table('admin_housing_amount')->insert([
-						'streek_id' => $streek_id,
-						'admin_holding_coins' => $totalJoinedCoins,
-						'created_at' => now(),
-						'updated_at' => now(),
-					]);
-				}
-				$date = now();
+				DB::table('admin_housing_amount')->insert([
+					'streek_id' => $streek_id,
+					'admin_holding_coins' => $streek_coins,
+					'created_at' => now(),
+					'updated_at' => now(),
+				]);
+				// 	DB::table('admin_housing_amount')->insert([
+				// 		'streek_id' => $streek_id,
+				// 		'admin_holding_coins' => $totalJoinedCoins,
+				// 		'created_at' => now(),
+				// 		'updated_at' => now(),
+				// 	]);
+				// if ($adminHousingEntry) {
+				// 	DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+				// 		'admin_holding_coins' => $totalJoinedCoins, // <--- consistently named!
+				// 		'updated_at' => now(),
+				// 	]);
+				// } else {
+				// 	DB::table('admin_housing_amount')->insert([
+				// 		'streek_id' => $streek_id,
+				// 		'admin_holding_coins' => $totalJoinedCoins,
+				// 		'created_at' => now(),
+				// 		'updated_at' => now(),
+				// 	]);
+				// }
+				$date = now(); 
+
+				// this is for add coins in admin coins
+				DB::table('transactions')->insert([
+					'streek_id'         => $streek_id,
+					'user_id'           => $user_id,
+					'admin_id'          => 69,
+					'coins'             => $streek_coins,
+					'status'            => 'done',
+					'reason'            => 'From Join Streek By Coins',
+					'type'              => 'Credit',
+					'created_at'        => $date,
+					'updated_at'        => $date,
+				]);
+
 				DB::table('transactions')->insert([
 					'streek_id'         => $streek_id,
 					'user_id'           => $user_id,
@@ -958,19 +1006,19 @@ class StreeksController extends BaseController
 			if ($participant) {
 				$totalJoinedAmount = StreekParticipant::where('streek_id', $streek_id)->sum('amount');
 				$adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
-				if ($adminHousingEntry) {
-					DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
-						'amount' => $totalJoinedAmount,
-						'updated_at' => now(),
-					]);
-				} else {
-					DB::table('admin_housing_amount')->insert([
-						'streek_id' => $streek_id,
-						'amount' => $totalJoinedAmount,
-						'created_at' => now(),
-						'updated_at' => now(),
-					]);
-				}
+				// if ($adminHousingEntry) {
+				// 	DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+				// 		'amount' => $totalJoinedAmount,
+				// 		'updated_at' => now(),
+				// 	]);
+				// } else {
+				// 	DB::table('admin_housing_amount')->insert([
+				// 		'streek_id' => $streek_id,
+				// 		'amount' => $totalJoinedAmount,
+				// 		'created_at' => now(),
+				// 		'updated_at' => now(),
+				// 	]);
+				// }
 				// Add transaction record for money
 				$date = now();
 				DB::table('transactions')->insert([
@@ -1513,20 +1561,32 @@ class StreeksController extends BaseController
 				$response["data"]			=	null;
 			} else {
 
-				$won_users = DB::table('streek_participant')->join('streeks', 'streek_participant.streek_id', "=", 'streeks.id')->join('users', 'streek_participant.user_id', "=", 'users.id')->select('*', 'streek_participant.status as streek_participantstatus')->where('streek_participant.status', 3)->where('streek_id', $formData['streek_id'])->where('streeks.status', 6)->where('users.is_active', 1)
+				$won_users = DB::table('streek_participant')->join('streeks', 'streek_participant.streek_id', "=", 'streeks.id')->join('users', 'streek_participant.user_id', "=", 'users.id')->select('*', 'streek_participant.status as streek_participantstatus')->where('streek_participant.status', 3)->where('streek_id', $formData['streek_id'])->where('streeks.status', 6)
 					->orderByRaw('CASE WHEN REPLACE(won_amount, ",", "") = 0 THEN 1 ELSE 0 END, CAST(REPLACE(won_amount, ",", "") AS DECIMAL) DESC')->get();
 				
 
 				// Set default image if image is missing
 				$defaultImage = AVATAR_IMAGE_URL . 'default-avatar.png'; // Adjust this path as per your setup
-					$won_users->transform(function ($user) use ($defaultImage) {
-						if (empty($user->image)) {
-							$user->image = $defaultImage;
-						} else {
-							$user->image = $user->image; // Adjust this path if needed
-						}
-						return $user;
-					});
+				$won_users->transform(function ($user) {
+
+					$image = $user->image;
+				
+					if(!empty($image) && file_exists(USER_IMAGE_ROOT_PATH.$image)){
+				
+						$user->image = USER_IMAGE_URL.$image;
+				
+					}elseif(!empty($image) && file_exists(AVATAR_IMAGE_ROOT_PATH.$image)){
+				
+						$user->image = AVATAR_IMAGE_URL.$image;
+				
+					}else{
+				
+						$user->image = AVATAR_IMAGE_URL.'default-avatar.png';
+				
+					}
+				
+					return $user;
+				});
 
 					// pr($won_users->toArray()); die;
 

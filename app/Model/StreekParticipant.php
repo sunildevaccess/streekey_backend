@@ -35,7 +35,7 @@ class StreekParticipant extends Eloquent  {
 
 
 	public function getStreek(){
-		return $this->belongsTo(Streeks::class, 'streek_id','id')->select('id', 'name','image');
+		return $this->belongsTo(Streeks::class, 'streek_id','id')->where('status',6)->select('id', 'name','image','paid_position','status','total_reciece_from_admin_chip','remain_fees','total_join_amount')->with('payouts');
 	}
 
 }// end VehicleType class

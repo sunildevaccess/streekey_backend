@@ -66,6 +66,15 @@
                         </div>
 
 
+                        <div class="form-group {{ $errors->first('end_date') ? 'has-error' : '' }}">
+                            {!! Html::decode( Form::label('end_date', trans("End Date").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+                            {{ Form::text('end_date',old('end_date'), ['class' => 'form-control']) }}
+                            <div class="error-message help-inline">
+                                <?php echo $errors->first('end_date'); ?>
+                            </div>
+						</div>
+
+
                         {{-- Submit Buttons --}}
                         <div class="mws-button-row">
                             <input type="submit" value="Save" class="btn btn-danger">
@@ -79,6 +88,16 @@
             </div>
         </div>
     </div>
+    <script>
+        $(function () {
+            $('#end_date').datetimepicker({ format: 'YYYY-MM-DD',minDate:new Date() });
+                $('#end_date').datetimepicker({
+                    format: 'YYYY-MM-DD',
+                    minDate:new Date(),
+                    useCurrent: false 
+            });
+        });
+    </script>
 </section>
 
 @stop

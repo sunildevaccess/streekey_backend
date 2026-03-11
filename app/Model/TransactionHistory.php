@@ -26,7 +26,19 @@ class TransactionHistory extends Eloquent  {
 
 	public function users()
     {
-        return $this->belongsTo(User::class, 'user_id'); // Each partner has many transactions[web:1]
+        return $this->belongsTo(User::class, 'user_id')->select('id','email','fullname','username','email','image','user_id'); // Each partner has many transactions[web:1]
     }
+
+
+	public function streeks()
+    {
+        return $this->belongsTo(Streeks::class, 'streek_id')->select('id','name','image'); // Each partner has many transactions[web:1]
+    }
+
+
+	public function affiliate()
+{
+    return $this->belongsTo(AffiliatePartners::class, 'affiliate_id');
+}
 
 }// end TransactionHistory class

@@ -99,8 +99,8 @@ class WalletController extends BaseController {
 		$total_holding = DB::table("users")->where("is_deleted", 0)->where("is_verified", 1)->where("user_role_id", CUSTOMER_ROLE_ID)->sum('amount');
 		
 		return  View::make("admin.$this->model.index",compact('results','searchVariable','sortBy','order','query_string','total_holding','totals'));
-	}// end index() 
-
+	}// end index()  
+ 
 
 
 	public function updateCradit()
@@ -121,6 +121,7 @@ class WalletController extends BaseController {
 				return Redirect::back();
 			}
 
+			// $adminHousingAmount = AdminHousingAmount::select(DB::raw('SUM(amount) as total_amount'));
 			$date = date('Y/m/d H:i:s');
 
 			foreach ($userIds as $userId) {
@@ -130,9 +131,18 @@ class WalletController extends BaseController {
 					// Update credit bonus (amount)
 					if (!empty($cradit_bonus) && is_numeric($cradit_bonus) && $cradit_bonus > 0) {
 						$user->amount += $cradit_bonus;
+
+						DB::table('admin_housing_amount')->insert([
+							'user_id'    => $user->id,
+							'amount'     => -$cradit_bonus, // 🔻 ADMIN BALANCE DECREASE
+							'reason'     => 'Admin Wallet Transfer to User',
+							'created_at' => now(),
+							'updated_at' => now(),
+						]);
 						// Log transaction for amount
 						DB::table('transactions')->insert([
 							'user_id'        => $userId,
+							'admin_id'       => 1,
 							'amount'         => $cradit_bonus,
 							'status'         => 'done',
 							'reason'         => 'Admin Deposit',
@@ -145,13 +155,22 @@ class WalletController extends BaseController {
 					// Update credit bonus coins
 					if (!empty($cradit_bonus_coins) && is_numeric($cradit_bonus_coins) && $cradit_bonus_coins > 0) {
 						$user->coins_balance += $cradit_bonus_coins;
+
+						DB::table('admin_housing_amount')->insert([
+							'user_id'              => $user->id,
+							'admin_holding_coins'  => -$cradit_bonus_coins, // 🔻 ADMIN COINS DECREASE
+							'reason'               => 'Admin Coins Transfer to User',
+							'created_at'           => now(),
+							'updated_at'           => now(),
+						]);
 						// Log transaction for coins (customize if you want a separate record)
 						DB::table('transactions')->insert([
 							'user_id'        => $userId,
-							'admin_deposite_coins'         => $cradit_bonus_coins,
+							'admin_id'       => 1,
+							'coins'         => $cradit_bonus_coins,
 							'status'         => 'done',
 							'reason'         => 'Admin Coins Deposit',
-							'type'           => 'Coins',
+							'type'           => 'Deposit',
 							'transaction_id' => '',
 							'created_at'     => $date,
 							'updated_at'     => $date,
@@ -251,6 +270,7 @@ class WalletController extends BaseController {
 					$user->decrement('amount', $dabit_bonus); // Use decrement for atomic update [web:2]
 					DB::table('transactions')->insert([
 						'user_id'        => $user->id,
+						'admin_id'       => 1,
 						'amount'         => $dabit_bonus,
 						'status'         => 'done',
 						'reason'         => 'Admin Withdrawal',
@@ -262,7 +282,7 @@ class WalletController extends BaseController {
 					DB::table('admin_housing_amount')->insert([
 						'user_id'    => $user->id,
 						'amount'     => $dabit_bonus,
-						'reason'     => 'Admin Withdrawal',
+						'reason'     => 'Admin Withdrawal', 
 					]);
 				}
 	
@@ -275,6 +295,7 @@ class WalletController extends BaseController {
 					$user->decrement('coins_balance', $dabit_bonus_coins); // Use decrement [web:2]
 					DB::table('transactions')->insert([
 						'user_id'        => $user->id,
+						'admin_id'       => 1,
 						'admin_deposite_coins'         => $dabit_bonus_coins,
 						'status'         => 'done',
 						'reason'         => 'Admin Coins Withdrawal',

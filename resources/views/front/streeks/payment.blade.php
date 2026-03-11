@@ -24,16 +24,14 @@
     <script src="{{ asset('js/jquery2.0.3.min.js') }}"></script>
     <script src="{{ asset('css/notification/jquery.toastmessage.js') }}"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <script
-        src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}">
-    </script>
+    <script src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_SANDBOX_API_CLIENT_ID') }}"></script>
     <style type="text/css">
         .modal-inner-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: #F7760D;
-            color: #fff; 
+            color: #fff;
             padding: 14px 20px;
             /* border-top-left-radius: 20px;
             border-top-right-radius: 20px; */
@@ -109,7 +107,7 @@
             align-items: center;
             justify-content: center;
             border: 0;
-            background-color:#25282b;
+            background-color: #25282b;
             color: white;
         }
 
@@ -126,12 +124,11 @@
             padding: 10px 10px;
             border-radius: 8px;
         }
-
     </style>
 </head>
-
+ 
 <body style="background-color: black;">
-    
+
     <div class="modal-dialog " role="document">
         <div class="modal-content modal-style" style="background-color: black; padding: 0px;">
             {{-- <div class="modal-head"   >
@@ -142,10 +139,7 @@
                     <h5>Current Total Balance:</h5>
                     <?php $user_id = Request::segment(2);
                     if (!empty($user_id)) {
-                        $amount = DB::table('users')
-                            ->where('id', $user_id)
-                            ->pluck('amount')
-                            ->first();
+                        $amount = DB::table('users')->where('id', $user_id)->pluck('amount')->first();
                     } else {
                         $amount = 0;
                     }
@@ -169,12 +163,13 @@
                     {{-- <img src="{{WEBSITE_FRONT_IMG_URL}}PayPal-Logo.png"></button> --}}
 
                     <div class="form-group mb-3">
-                        <label style="color:white;">Have an Affiliate Code?</label>
-                        <input type="text" id="affiliate_code" placeholder="Enter your code (optional)" 
+                        <label style="color:white;">Have an Affiliate Code or Referral Code or Deposite Code?</label>
+                        <input type="text" id="affiliate_code" placeholder="Enter your code (optional)"
                             class="form-control" style="text-align:center; background:#25282b; color:white; border:0;">
+                        <span class="help-block error_msg_1" style="color: red;">&nbsp;</span>
                     </div>
                     <div id="paypal-button-container"></div>
-                </form>
+                </form> 
             </div>
         </div>
     </div>
@@ -191,7 +186,7 @@
         var user_id = "{{ Auth::id() }}";
         $(".enterkey").click(function() {
             paypal_amount = $(this).val()
-            
+
             $("#amount_field").val(paypal_amount);
         });
         $('#amount_field').on('input', function() {
@@ -203,69 +198,96 @@
 
         paypal.Buttons({
 
-            // Sets up the transaction when a payment button is clicked
-            createOrder: function(data, actions) {
-                return actions.order.create({
-                    purchase_units: [{
-                        amount: {
-                            value: paypal_amount // Can reference variables or functions. Example: `value: document.getElementById('...').value`
-                        }
-                    }]
-                });
-            },
+            // 🔴 STEP 1: VALIDATE BEFORE PAYPAL OPENS
+            createOrder: function (data, actions) {
 
-            onError: function(err) {
-             
-                $('.error_msg').text('Please enter valid details');
-    
-            },
+                 // 🔴 AMOUNT VALIDATION FIRST
+                if (!paypal_amount || parseFloat(paypal_amount) <= 0) {
+                    $('.error_msg').text('Please enter amount');
+                    $('#amount_field').css('border', '1px solid red');
+                    return false; // ⛔ stop PayPal popup
+                }
 
-            onCancel: function(data) {
-                window.location.href = '{{ URL('payment/error') }}';
+                $('.error_msg').text('');
+                $('#amount_field').css('border', '0');
 
-            },
-            // Finalize the transaction after payer approval
-            onApprove: function(data, actions) {
+                let code = $('#affiliate_code').val();
 
-
-
-
-                return actions.order.capture().then(function(orderData) {
-                    // Successful capture! For dev/demo purposes:
-                    // console.log('Capture result', orderData, JSON.stringify(orderData, null, 2));
-                    var transaction = orderData.purchase_units[0].payments.captures[0];
-
-
-                    //     alert('Transaction ' + transaction.status + ': ' + transaction.id +
-                    // '\n\nSee console for all available details');
-                    var payment_status = transaction.status;
-                    var order_amount = transaction.amount.value;
-                    var payment_id = transaction.id;
+                return new Promise(function (resolve, reject) {
 
                     $.ajax({
-
-                        url: '{{ URL('app-payment') }}/{{ $user_id }}',
-                        type: 'post',
+                        url: '{{ url("validate-affiliate") }}',
+                        type: 'POST',
+                        dataType: 'json',
                         data: {
-                            'total_amount': order_amount,
-                            'status': payment_status,
-                            'transaction_id': payment_id,
-                            'affiliate_code': $('#affiliate_code').val()
-                        },
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function(result) {
-                            myArr = JSON.parse(result);
-                            if (myArr.status == 1) {
-                                window.location.href = '{{ URL('payment/success') }}';
-                                toastr.success('Successfully added amount to your wallet.');
-                            }
+                            affiliate_code: code,
+                            _token: '{{ csrf_token() }}'
                         }
                     })
+                    .done(function () {
+                        resolve(actions.order.create({
+                            purchase_units: [{
+                                amount: { value: paypal_amount }
+                            }]
+                        }));
+                    })
+                    .fail(function (xhr) {
+
+                        let message = xhr.responseJSON?.message || 'Invalid affiliate code.';
+                        showAffiliateError(message);
+
+                        reject(); // ⛔ stop PayPal
+                    });
+
                 });
+            },
+
+            // 🟢 STEP 2: PAYMENT APPROVED
+            onApprove: function(data, actions) {
+
+                return actions.order.capture().then(function(orderData) {
+
+                    let transaction = orderData.purchase_units[0].payments.captures[0];
+
+                    return $.ajax({
+                            url: '{{ url('app-payment') }}/{{ $user_id }}',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: {
+                                total_amount: transaction.amount.value,
+                                status: transaction.status,
+                                transaction_id: transaction.id,
+                                affiliate_code: $('#affiliate_code').val()
+                            },
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            }
+                        })
+                        .then(function(res) {
+                            toastr.success('Successfully added amount to your wallet.');
+                            window.location.href = '{{ url('payment/success') }}';
+                        })
+                        .catch(function() {
+                            toastr.error('Payment captured but saving failed. Contact support.');
+                        });
+                });
+            },
+
+            onCancel: function() {
+                // optional
             }
+
         }).render('#paypal-button-container');
+
+        function showAffiliateError(message) {
+            
+            $('.error_msg_1').text(message);
+            $('#affiliate_code').css('border', '1px solid red');
+        }
+        $('#affiliate_code').on('input', function() {
+            $('.error_msg_1').text('');
+            $(this).css('border', '0');
+        });
     </script>
 </body>
 

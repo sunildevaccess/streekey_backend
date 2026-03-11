@@ -13,8 +13,11 @@ use App\Model\Answers;
 use App\Model\Payment;
 use App\Model\PaymentRequest;
 use App\Model\User;
+use App\Model\UserReferralCode;
+use App\Model\AffiliatePartners;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 use Carbon\Carbon;
+use App\Model\CodeUsesHistory;
 
 /**
  * AvatarController Controller
@@ -85,122 +88,350 @@ class PaymentController extends BaseController
 	// }
 
 
-	public function Payment($user_id)
-	{
-		if (Request::isMethod('post')) {
-			$response = [];
-			$PaymentData = Request::all();
-			$affiliateCode = Request::input('affiliate_code');
-			$affiliate = null;
-			$userBonus = 0;
-			$partnerBonus = 0;
-
-			// Step 1: Validate affiliate code and fetch partner details
-			if (!empty($affiliateCode)) {
-				$affiliate = DB::table('affiliate_partners')
-					->where('code', $affiliateCode)
-					->where('status', 1)
-					->first();
-					
-				if ($affiliate) {
-
-					// New CHECK: Has user used this code before?
-					$alreadyUsed = DB::table('payments')
-					->where('user_id', $user_id)
-					->where('affiliate_code', $affiliateCode)
-					->exists();
-					if ($alreadyUsed) {
-						// Respond with error and exit
-						$response["status"] = 0;
-						$response["message"] = "Limit exceeded. You have already used this affiliate code.";
-						echo json_encode($response);
-						exit();
-					}
-
-					// Choose logic based on commission type
-					$commissionAmount = 0;
-					if ($affiliate->commission_type == 'percentage') {
-						$commissionAmount = (Request::input('total_amount') * $affiliate->commission_value) / 100;
-					} else if ($affiliate->commission_type == 'fixed') {
-						$commissionAmount = $affiliate->commission_value;
-					} else if ($affiliate->commission_type == 'per_user') {
-						$commissionAmount = $affiliate->commission_value; // e.g. fixed per referral
-					}
-					$partnerBonus = $commissionAmount;
-					$userBonus = $affiliate->coins_bonus ?? 0;
-				}else {
-					$response["status"] = 0;
-					$response["message"] = "Invalid Code.";
-					echo json_encode($response);
-					exit(); // stop execution if invalid code
-				}
-			}
-
-			$User = User::find($user_id);
-			$UserAmount = $User->amount;
-			$UserCoins = $User->coins_balance;
-
-			// Add deposited money to main wallet
-			$User->amount = $UserAmount + Request::input('total_amount');
-			// Add coin bonus (from affiliate) to separate balance
-			$User->coins_balance = $UserCoins + $userBonus;
-			$User->save();
-
-			if (!empty($PaymentData)) {
-				// Save payment info (include affiliate code for audit)
-				$obj = new Payment;
-				$obj->user_id = $user_id;
-				$obj->amount = Request::input('total_amount');
-				$obj->total_amount = $User->amount;
-				$obj->status = Request::input('status');
-				$obj->transaction_id = Request::input('transaction_id');
-				$obj->affiliate_code = $affiliateCode; // Store used affiliate code
-				$obj->save();
-
-				$date = now();
-
-				// Save transaction record (audit)
-				DB::table('transactions')->insert([
-					'user_id' => $user_id,
-					'amount' => Request::input('total_amount'),
-					'status' => Request::input('status'),
-					'reason' => 'Deposit From Account',
-					'type' => 'Deposit', 
-					'transaction_id' => Request::input('transaction_id'),
-					'affiliate_id' => $affiliate->id ?? null,
-					'affiliate_code' => $affiliate->code ?? null,
-					'affiliate_user_bonus' => $userBonus,
-					'affiliate_partner_bonus' => $partnerBonus,
-					'created_at' => $date,
-					'updated_at' => $date,
-				]);
-
-				// Update affiliate stats if valid code was used
-				if ($affiliate && $partnerBonus > 0) {
-					// Increment affiliate partner's commission
-					DB::table('affiliate_partners')
-						->where('id', $affiliate->id)
-						->increment('total_earned', $partnerBonus);
-
-					// Increment referral count
-					DB::table('affiliate_partners')
-						->where('id', $affiliate->id)
-						->increment('total_referrals', 1);
-				}
-
-				$response["status"] = 1;
-				$response["message"] = "success";
-			} else {
-				$response["status"] = 0;
-				$response["message"] = "Error";
-			}
-
-			echo json_encode($response);
-			exit(); 
-		} else {
-			return view::make('front/streeks/payment');
-		}
+	public function payment($user_id)
+{
+	if (!Request::isMethod('post')) {
+		return View::make('front/streeks/payment');
 	}
+
+	$totalAmount   = (float) Request::input('total_amount');
+	$enteredCode   = trim(Request::input('affiliate_code'));
+	$paymentStatus = Request::input('status', 'success');
+	$transactionId = Request::input('transaction_id', uniqid('TXN_'));
+
+	if ($totalAmount <= 0) {
+		return response()->json([
+			'status' => 0,
+			'message' => 'Invalid deposit amount.'
+		], 422);
+	}
+
+	DB::beginTransaction();
+
+	try {
+
+		$user = User::lockForUpdate()->findOrFail($user_id);
+
+		$coinPercentage = 0;
+		$referrer = null;
+		$affiliate = null;
+
+		$userBonusCoins = 0;
+		$referrerBonusCoins = 0;
+		$affiliateCommissionCoins = 0;
+
+		/*
+		|--------------------------------------------------------------------------
+		| 1️⃣ RESOLVE CODE
+		|--------------------------------------------------------------------------
+		*/
+
+		if (!empty($enteredCode)) {
+
+			// ✅ Check Affiliate First
+			$affiliate = DB::table('affiliate_partners')
+				->where('code', $enteredCode)
+				->where('status', 1)
+				->first();
+
+				
+			if ($affiliate) {
+					
+					// ✅ User gets FIXED coins_bonus
+					$userBonusCoins = (int) ($affiliate->coins_bonus ?? 0);
+
+				// echo $userBonusCoins; die;
+
+				// ✅ Calculate commission amount (money logic)
+				$commissionAmount = 0;
+
+				if ($affiliate->commission_type === 'percentage') {
+					$commissionAmount = ($totalAmount * $affiliate->commission_value) / 100;
+				} else {
+					$commissionAmount = $affiliate->commission_value;
+				}
+
+				// ✅ Convert commission money → coins
+				$coinRate = 10; // 🔥 CHANGE IF NEEDED
+				$affiliateCommissionCoins = floor($commissionAmount * 100) / 100;
+				
+				// echo $affiliateCommissionCoins; die;
+			} else {
+
+				// ✅ Check Referral
+				$referral = UserReferralCode::where('referral_code', $enteredCode)->first();
+				// pr($referral->user_id); die;
+
+				if ($referral && $referral->user_id != $user_id) {
+
+					$referrer = User::lockForUpdate()->find($referral->user_id);
+					$setting = getReferralSettings();
+					$coinPercentage = (int) $setting->referral_code_percent_user;
+					$referrerPercentage = (int) $setting->referral_code_percent_referrer_user;
+
+					$userBonusCoins = ($totalAmount * $coinPercentage) / 100;
+					$referrerBonusCoins = ($totalAmount * $referrerPercentage) / 100;
+
+					DB::table('user_referrals')->insert([
+						'referral_code' => strtoupper($enteredCode),
+						'referrer_user_id' => $referral->user_id,
+						'referred_user_id' => $user_id,
+						'created_at' => now()
+					]);
+
+				} else {
+
+					// ✅ Check Deposit Code
+					$depositCode = DB::table('deposite_codes')
+						->where('code', $enteredCode)
+						->where('status', 1)
+						->first();
+
+					if ($depositCode) {
+						$coinPercentage = $depositCode->bouns_percentage;
+						$userBonusCoins = ($totalAmount * $coinPercentage) / 100;
+					} else {
+						return response()->json([
+							'status' => 0,
+							'message' => 'Invalid code.'
+						], 422);
+					}
+				}
+			}
+		}
+
+		/*
+		|--------------------------------------------------------------------------
+		| 2️⃣ ADMIN BONUS POOL CHECK
+		|--------------------------------------------------------------------------
+		*/
+
+		$totalAdminDeduction = $userBonusCoins + $referrerBonusCoins;
+
+		// echo $totalAdminDeduction; die;
+
+		if ($totalAdminDeduction > 0) {
+
+			$adminCoins = DB::table('admin_housing_amount')
+				->lockForUpdate()
+				->sum('admin_holding_coins');
+
+			if ($adminCoins < $totalAdminDeduction) {
+				return response()->json([
+					'status' => 0,
+					'message' => 'Bonus pool exhausted.'
+				], 422);
+			}
+
+			DB::table('admin_housing_amount')->insert([
+				'reason' => 'Bonus Pool Deduction for referral',
+				'admin_holding_coins' => -$totalAdminDeduction,
+				'created_at' => now(),
+				'updated_at' => now(),
+			]);
+		}
+
+		/*
+		|--------------------------------------------------------------------------
+		| 🔥 NEW: ADMIN MONEY POOL CHECK (Deposit Amount)
+		|--------------------------------------------------------------------------
+		*/
+		if($totalAmount > 0){
+
+			$adminMoney = DB::table('admin_housing_amount')
+			->lockForUpdate()
+			->sum('amount'); // make sure this column exists
+
+			if ($adminMoney < $totalAmount) {
+				return response()->json([
+					'status' => 0,
+					'message' => 'Admin balance insufficient for deposit.'
+				], 422);
+			}
+
+			// Deduct deposit money from admin pool
+			DB::table('admin_housing_amount')->insert([
+				'reason' => 'User Deposit Transfer',
+				'amount' => -$totalAmount,
+				'created_at' => now(),
+				'updated_at' => now(),
+			]);			
+		}
+		/*
+		|--------------------------------------------------------------------------
+		| 3️⃣ UPDATE USER BALANCE
+		|--------------------------------------------------------------------------
+		*/
+
+		$user->amount += $totalAmount;
+		$user->coins_balance += $userBonusCoins;
+		$user->has_deposited = 1;
+		$user->save();
+
+		if ($referrer && $referrerBonusCoins > 0) {
+			$referrer->coins_balance += $referrerBonusCoins;
+			$referrer->save();
+		}
+
+		/*
+		|--------------------------------------------------------------------------
+		| 4️⃣ SAVE PAYMENT
+		|--------------------------------------------------------------------------
+		*/
+
+		Payment::create([
+			'user_id'        => $user_id,
+			'amount'         => $totalAmount,
+			'total_amount'   => $user->amount,
+			'status'         => $paymentStatus,
+			'transaction_id' => $transactionId,
+			'affiliate_code' => $enteredCode,
+		]);
+
+		/*
+		|--------------------------------------------------------------------------
+		| 5️⃣ TRANSACTION LEDGER
+		|--------------------------------------------------------------------------
+		*/
+
+		// Deposit Entry
+		DB::table('transactions')->insert([
+			'user_id'        => $user_id,
+			'amount'         => $totalAmount,
+			'type'           => 'Deposit',
+			'reason'         => 'Wallet Deposit',
+			'transaction_id' => $transactionId,
+			'status'         => 'success',
+			'created_at'     => now(),
+			'updated_at'     => now(),
+		]);
+
+
+		DB::table('transactions')->insert([
+			'user_id' => 1,
+			'admin_id' => 1,
+			'amount' => $totalAmount,
+			'type' => 'withdraw',
+			'reason' => $affiliate ? 'Deducted for affiliate deposit' :
+						($referrer ? 'Referral Deduction deposit' : 'Deduction deposit'),
+			'status' => 'success',
+			'created_at' => now(),
+			'updated_at' => now(),
+		]);
+		
+
+		// User Bonus
+		if ($userBonusCoins > 0) {
+			DB::table('transactions')->insert([
+				'user_id' => $user_id,
+				'coins' => $userBonusCoins,
+				'type' => 'Credit',
+				'reason' => $affiliate ? 'Affiliate Bonus (Receiver)' :
+							($referrer ? 'Referral Bonus (Receiver)' : 'Deposit Bonus'),
+				'status' => 'success',
+				'created_at' => now(),
+				'updated_at' => now(),
+			]);
+		}
+
+		// Referrer Bonus
+		if ($referrerBonusCoins > 0) {
+			DB::table('transactions')->insert([
+				'user_id' => $referrer->id,
+				'coins' => $referrerBonusCoins,
+				'type' => 'Credit',
+				'reason' => 'Referral Reward',
+				'related_user_id' => $user_id,
+				'status' => 'success',
+				'created_at' => now(),
+				'updated_at' => now(),
+			]);
+		}
+
+
+		// referral deduction $totalAdminDeduction = $userBonusCoins + $referrerBonusCoins;
+		DB::table('transactions')->insert([
+			'user_id'        => 1,
+			'admin_id'       => 1,
+			'coins'         => $referrerBonusCoins,
+			'type'           => 'withdraw',
+			'reason' => $affiliate ? 'Affiliate Bonus Commission' :
+							($referrer ? 'Referral Bonus Commission to referrer' : 'Deposit Commission'),
+			'status'         => 'success',
+			'created_at'     => now(),
+			'updated_at'     => now(),
+		]);
+
+
+		// referral deduction 
+		DB::table('transactions')->insert([
+			'user_id'        => 1,
+			'admin_id'       => 1,
+			'coins'         => $userBonusCoins,
+			'type'           => 'withdraw',
+			'reason' => $affiliate ? 'Affiliate Bonus Commission to user' :
+							($referrer ? 'Referral Bonus Commission to user' : 'Deposit Commission to user'),
+			'status'         => 'success',
+			'created_at'     => now(),
+			'updated_at'     => now(),
+		]);
+
+		// ✅ Affiliate Commission (COINS ONLY — SINGLE BLOCK)
+		if ($affiliate && $affiliateCommissionCoins > 0) {
+
+			  // Optional total earned update
+			  DB::table('affiliate_partners')
+			  ->where('id', $affiliate->id)
+			  ->increment('total_earned', $affiliateCommissionCoins);
+		}
+
+		/* ================================
+		   5️⃣ CODE USAGE TRACKING (NEW)
+		================================ */
+
+		if ($enteredCode) {
+
+			DB::table('code_usage_histories')->insert([
+				'code' => $enteredCode,
+				'code_type' => $affiliate ? 'affiliate' : ($referrer ? 'referral' : 'deposit'),
+				'used_by_user_id' => $user_id,
+				'code_owner_id' => $affiliate ? $affiliate->id : ($referrer ? $referrer->id : null),
+				'user_bonus' => $userBonusCoins,
+				'owner_bonus' => $referrerBonusCoins + $affiliateCommissionCoins,
+				'deposit_amount' => $totalAmount,
+				'created_at' => now(),
+				'updated_at' => now(),
+			]);
+		}
+
+		DB::commit();
+
+		return response()->json([
+			'status' => 1,
+			'message' => 'Payment successful.'
+		]);
+
+	} catch (\Exception $e) {
+
+		DB::rollBack();
+
+		\Log::error('Payment Error', [
+			'user_id' => $user_id,
+			'error' => $e->getMessage()
+		]);
+
+		return response()->json([
+			'status' => 0,
+			'message' => 'Something went wrong.'
+		], 500);
+	};
+}
+
+
+
+
+
+
 
 	public function PaymentSuccess()
 	{
@@ -440,16 +671,19 @@ class PaymentController extends BaseController
 
 	public function withdrawPayment(Request $request)
 	{
-
 		$formdata = Request::all();
-		// pr($formdata); die;
-		// dd($formdata);
+	
 		$user = Auth::user();
 		if (!empty($formdata['amount'])) {
 			if ($formdata['amount'] < $user->amount) {
 				$responce = array();
 
-				$obj 		= new PaymentRequest;
+				$old_amount = User::where('id',$user->id)->pluck('amount')->first();
+				$newAmount = $old_amount - $formdata['amount'];
+				User::where('id',$user->id)->update(['amount'=>$newAmount]);	
+				// User::where('id',$user->id)->update(['amount' => 0]);
+
+				$obj 		       						=  new PaymentRequest;
 				$obj->user_id							=  $user->id;
 				$obj->email								=  $user->email;
 				$obj->requested_amount					=  $formdata['amount'];
@@ -487,5 +721,81 @@ class PaymentController extends BaseController
 		}
 
 		return json_encode($response);
-	}
+	} 
+
+
+	public function validateAffiliate(Request $request)
+{
+	$query = Request::all();
+    $code = $query['affiliate_code'];
+	$setting = getReferralSettings();
+
+    if (empty($code)) {
+        return response()->json(['status' => 1]); // optional field
+    }
+
+    $today = Carbon::today()->format('Y-m-d');
+
+    // 1️⃣ Check Affiliate Partner
+    $affiliate = DB::table('affiliate_partners')
+        ->where('code', $code)
+        ->where('status', 1)
+        ->first();
+
+    if ($affiliate) {
+
+        if (!empty($affiliate->end_date) && $affiliate->end_date < $today) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Affiliate code has expired.'
+            ], 422);
+        }
+
+        return response()->json(['status' => 1]);
+    }
+
+    // 2️⃣ Check Referral Code
+    $referral = DB::table('user_referral_codes')
+        ->where('referral_code', $code)
+        ->first();
+
+    if ($referral) {
+
+        $expireDate = $setting->referral_code_expire_time;
+
+		if (!empty($expireDate) && $expireDate < $today) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Referral code has expired.'
+            ], 422);
+        }
+
+        return response()->json(['status' => 1]);
+    }
+
+    // 3️⃣ Check Deposit Code
+    $depositCode = DB::table('deposite_codes')
+        ->where('code', $code)
+        ->where('status', 1)
+        ->first();
+
+    if ($depositCode) {
+
+        if (!empty($depositCode->end_date) && $depositCode->end_date < $today) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Deposit code has expired.'
+            ], 422);
+        }
+
+        return response()->json(['status' => 1]);
+    }
+
+    // ❌ If none matched
+    return response()->json([
+        'status' => 0,
+        'message' => 'Invalid code.'
+    ], 422);
+}
+
 }// end BrandsController

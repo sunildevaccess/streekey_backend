@@ -11,7 +11,9 @@ use App\Model\Games;
 use App\Model\StreekGames;
 use App\Model\EmailTemplate;
 use App\Model\EmailAction;
-use App\Model\ReferralRequestByUsers;
+use App\Model\UserReferrals;
+use App\Model\UserReferralCommissionSetting;
+use App\Model\CodeUsesHistory;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, Redirect, Request, Response, Session, URL, View, Validator;
 
 class ReferralController extends BaseController
@@ -34,60 +36,64 @@ class ReferralController extends BaseController
      *
      * @return \Illuminate\Http\Response
      */
-    public function referralRequests()
+    public function referralList()
     {
-        $DB                    =    ReferralRequestByUsers::with('getUser');
-        $searchVariable        =    array();
-        $inputGet            =    Request::all();
-        if ((Request::all())) {
-            $searchData            =    Request::all();
-            unset($searchData['display']);
-            unset($searchData['_token']);
-
-            if (isset($searchData['order'])) {
-                unset($searchData['order']);
-            }
-            if (isset($searchData['sortBy'])) {
-                unset($searchData['sortBy']);
-            }
-            if (isset($searchData['page'])) {
-                unset($searchData['page']);
-            }
+        $DB = CodeUsesHistory::with([
+            'referrer',      // owner of code
+            'usedByUser'     // user who used code
+        ])->where('code_type', 'referral');
+    
+        $searchVariable = [];
+        $inputGet = Request::all();
+    
+        if (Request::all()) {
+    
+            $searchData = Request::all();
+            unset($searchData['display'], $searchData['_token'], 
+                  $searchData['order'], $searchData['sortBy'], 
+                  $searchData['page']);
+    
             foreach ($searchData as $fieldName => $fieldValue) {
+    
                 if ($fieldValue != "") {
+    
                     if ($fieldName == "user_name") {
-                        $DB->whereHas('getUser', function ($q) use ($fieldValue) {
+                        $DB->whereHas('referrer', function ($q) use ($fieldValue) {
                             $q->where("username", 'like', '%' . $fieldValue . '%');
                         });
                     }
+    
                     if ($fieldName == "email") {
-                        $DB->whereHas('getUser', function ($q) use ($fieldValue) {
+                        $DB->whereHas('referrer', function ($q) use ($fieldValue) {
                             $q->where("email", 'like', '%' . $fieldValue . '%');
                         });
                     }
-                    if ($fieldName == "status") {
-                        $DB->where("referral_requests_by_users.status", (int)$fieldValue);
-                    }
                 }
-                $searchVariable    =    array_merge($searchVariable, array($fieldName => $fieldValue));
+    
+                $searchVariable = array_merge($searchVariable, [$fieldName => $fieldValue]);
             }
         }
-        // $DB->where("status", 0);
-        $sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
-        $order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
-        if (isset($inputGet['paging']) && !empty($inputGet['paging'])) {
-            $results = $DB->orderBy($sortBy, $order)->paginate($inputGet['paging']);
-        } else {
-            $results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
-        }
-        $complete_string        =    Request::query();
-        unset($complete_string["sortBy"]);
-        unset($complete_string["order"]);
-        $query_string            =    http_build_query($complete_string);
+    
+        $sortBy = Request::get('sortBy', 'created_at');
+        $order  = Request::get('order', 'DESC');
+    
+        $results = $DB->orderBy($sortBy, $order)
+                      ->paginate(Config::get("Reading.records_per_page"));
+                      $complete_string = Request::query(); 
+                      unset($complete_string["sortBy"]); 
+                      unset($complete_string["order"]); 
+                      $query_string = http_build_query($complete_string);
+    
         $results->appends(Request::all())->render();
 
-        return  View::make("admin.$this->model.index", compact('results', 'searchVariable', 'sortBy', 'order', 'query_string'));
+        // pr($results); die;
+        $setting = UserReferralCommissionSetting::first();
+    
+        return View::make("admin.$this->model.index",
+            compact('results', 'searchVariable', 'sortBy', 'order', 'setting','query_string')
+        );
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -141,59 +147,39 @@ class ReferralController extends BaseController
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function referralSetting()
     {
-        //
+        $request = Request::all();
+    
+        $validator = Validator::make($request, [
+            'referral_code_expire_time' => 'required|date',
+            'referral_code_percent_user' => 'required|numeric|min:0|max:100',
+            'referral_code_percent_referrer_user' => 'required|numeric|min:0|max:100',
+        ]);
+    
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+    
+        $setting = UserReferralCommissionSetting::first();
+    
+        if ($setting) {
+            $setting->update([
+                'referral_code_expire_time' => $request['referral_code_expire_time'],
+                'referral_code_percent_user' => $request['referral_code_percent_user'],
+                'referral_code_percent_referrer_user' => $request['referral_code_percent_referrer_user'],
+            ]);
+        } else {
+            UserReferralCommissionSetting::create([
+                'referral_code_expire_time' => $request['referral_code_expire_time'],
+                'referral_code_percent_user' => $request['referral_code_percent_user'],
+                'referral_code_percent_referrer_user' => $request['referral_code_percent_referrer_user'],
+            ]);
+        }
+    
+        return redirect()->back()->with('success', 'Referral settings updated successfully.');
     }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
+    
 }

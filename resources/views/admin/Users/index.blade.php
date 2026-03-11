@@ -149,7 +149,7 @@ jQuery(document).ready(function() {
 								)
 							}}
                             </th>
-                            <th>
+                            <th>   
                                 {{
 								link_to_route(
 									"$modelName.index",
@@ -316,7 +316,7 @@ jQuery(document).ready(function() {
 
                                 <a href='{{route("$modelName.delete","$result->id")}}' data-delete="delete"
                                     class="delete_any_item btn btn-danger" title="Delete" data-confirm='Are you sure?'>
-                                    <span class="fas fa-trash-alt   "></span> 
+                                    <span class="fas fa-trash-alt"></span> 
                                 </a>
                             </td> 
                         </tr>

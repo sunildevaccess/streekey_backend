@@ -82,4 +82,12 @@ class User extends Eloquent implements AuthenticatableContract,
 		return $this->hasMany(\App\Model\StreekParticipant::class, 'user_id');
 	}
 
+	public function getReferralCode(){
+		return $this->hasOne(\App\Model\UserReferralCode::class, 'user_id');
+	}
+
+	public function getTranscationHistory(){
+		return $this->hasMany(\App\Model\TransactionHistory::class, 'user_id')->where('reason','User Deleted Account');
+	}
+
 }

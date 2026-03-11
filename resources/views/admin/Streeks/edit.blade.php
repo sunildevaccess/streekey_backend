@@ -73,12 +73,12 @@ div#editGamemodel .modal-dialog{margin-top: 0px;}
 
 					<div class="form-group <?php echo ($errors->first('entry_coins')?'has-error':''); ?>">
 						<div class="mws-form-row">
-						{!! Html::decode( Form::label('entry_coins', trans("Entry Coins").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+						{!! Html::decode( Form::label('entry_coins', trans("Entry Coins").'<span class="requireRed">  </span>', ['class' => 'mws-form-label'])) !!}
 							<div class="mws-form-item">
 								{{ Form::text('entry_coins',$model->entry_coins, ['class' => 'form-control small','maxlength'=>"10",'oninput'=>"this.value=this.value.replace(/[^0-9]/g,'');"]) }}
-								<div class="error-message help-inline">
+								<!-- <div class="error-message help-inline">
 									<?php echo $errors->first('entry_coins'); ?>
-								</div>
+								</div> -->
 							</div>
 						</div>
 					</div>

@@ -241,19 +241,19 @@ class StreeksController extends BaseController {
                         // Update or insert into admin_housing_amount table
                         $adminHousingEntry = DB::table('admin_housing_amount')->where('streek_id', $streek_id)->first();
 
-                        if ($adminHousingEntry) {
-                            DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
-                                'amount' => $totalJoinedAmount,
-                                'updated_at' => now(),
-                            ]);
-                        } else {
-                            DB::table('admin_housing_amount')->insert([
-                                'streek_id' => $streek_id,
-                                'amount' => $totalJoinedAmount,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ]);
-                        }
+                        // if ($adminHousingEntry) {
+                        //     DB::table('admin_housing_amount')->where('streek_id', $streek_id)->update([
+                        //         'amount' => $totalJoinedAmount,
+                        //         'updated_at' => now(),
+                        //     ]);
+                        // } else {
+                        //     DB::table('admin_housing_amount')->insert([
+                        //         'streek_id' => $streek_id,
+                        //         'amount' => $totalJoinedAmount,
+                        //         'created_at' => now(),
+                        //         'updated_at' => now(),
+                        //     ]);
+                        // }
 
                         $response["status"] = 1;
                         $response["message"] = "success";

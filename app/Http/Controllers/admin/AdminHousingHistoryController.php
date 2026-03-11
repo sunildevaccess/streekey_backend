@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\BaseController;
 use App\Model\AdminHousingAmount;
 use App\Model\TransactionHistory;
+use App\Model\StreekParticipant;
 use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Redirect,Request,Response,Session,URL,View,Validator;
 
 class AdminHousingHistoryController extends BaseController{
@@ -19,62 +20,46 @@ class AdminHousingHistoryController extends BaseController{
     }
 
 
-    public function index(){
-        $DB					=	AdminHousingAmount::with('streek','users');
+    public function index()
+	{
+		$DB = StreekParticipant::with('getStreek')
+			->select(
+				'streek_id',
+				\DB::raw('SUM(amount) as total_amount'),
+				\DB::raw('SUM(join_coins) as total_join_coins'),
+				\DB::raw('COUNT(*) as total_participants') // <-- added
+			)->whereNotNull('won_amount')
+			->groupBy('streek_id');
 
-		$searchVariable		=	array(); 
-		$inputGet			=	Request::all();
-		if ((Request::all())) { 
-			$searchData			=	Request::all();
-			unset($searchData['display']);
-			unset($searchData['_token']);
+		// 🔍 Filters
+		$searchVariable = [];
+		$inputGet = Request::all();
 
-			if(isset($searchData['order'])){
-				unset($searchData['order']);
-			}
-			if(isset($searchData['sortBy'])){
-				unset($searchData['sortBy']);
-			}
-			if(isset($searchData['page'])){
-				unset($searchData['page']);
-			}
-
-			foreach($searchData as $fieldName => $fieldValue){
-				if($fieldValue != ""){
-					if($fieldName == "name"){
-						$DB->whereHas('streek', function ($query) use ($fieldValue) {
-							$query->where('name', 'like', '%'.$fieldValue.'%');
-						});
-					}
-					if($fieldName == "username"){
-						$DB->whereHas('users', function ($query) use ($fieldValue) {
-							$query->where('username', 'like', '%'.$fieldValue.'%');
-						});
-					}
-					if($fieldName == "email"){
-						$DB->whereHas('users', function ($query) use ($fieldValue) {
-							$query->where('email', 'like', '%'.$fieldValue.'%');
+		if ($inputGet) {
+			foreach ($inputGet as $fieldName => $fieldValue) {
+				if ($fieldValue != "") {
+					if ($fieldName == "name") {
+						$DB->whereHas('getStreek', function ($query) use ($fieldValue) {
+							$query->where('name', 'like', '%' . $fieldValue . '%');
 						});
 					}
 				}
-				$searchVariable	=	array_merge($searchVariable,array($fieldName => $fieldValue));
+				$searchVariable[$fieldName] = $fieldValue;
 			}
 		}
-		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
-	 	$order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
-		if(isset($inputGet['paging']) && !empty($inputGet['paging'])){
-			$results = $DB->orderBy($sortBy, $order)->paginate($inputGet['paging']);
-		}else{
-			$results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
-		}
-		$complete_string		=	Request::query();
-		unset($complete_string["sortBy"]); 
-		unset($complete_string["order"]);
-		$query_string			=	http_build_query($complete_string);
-		$results->appends(Request::all())->render();
-			// echo '<pre>'; print_r($results->toArray()); die;
-		return  View::make("admin.AdminHousing.index",compact('results','searchVariable','sortBy','order','query_string'));
-    }
+
+		$sortBy = Request::get('sortBy', 'streek_id');
+		$order  = Request::get('order', 'DESC');
+
+		$results = $DB->orderBy($sortBy, $order)
+			->paginate(Config::get("Reading.records_per_page"));
+
+		// pr($results); die;
+		return View::make(
+			"admin.AdminHousing.index", 
+			compact('results', 'searchVariable', 'sortBy', 'order')
+		);
+	}
 
 
 

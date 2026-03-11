@@ -1,5 +1,7 @@
 @extends('admin.layouts.default')
 @section('content')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/css/bootstrap-select.css" />
 
 <section class="content-header">
     <h1>
@@ -58,13 +60,24 @@
                             <div class="error-message help-inline">{{ $errors->first('commission_value') }}</div>
                         </div>
 
-
+ 
                         {{-- User Coins --}}
                         <div class="form-group {{ $errors->first('coins_bonus') ? 'has-error' : '' }}">
                             {!! Html::decode(Form::label('coins_bonus', 'Coins Bouns (User will get.)<span class="requireRed">*</span>', ['class' => 'mws-form-label'])) !!}
-                            {{ Form::number('coins_bonus', old('coins_bonus'), ['class' => 'form-control', 'step' => '0.01', 'min' => '0']) }}
+                            {{ Form::number('coins_bonus', old('coins_bonus'), ['class' => 'form-control', 'step' => '0.01', 'min' => '0','placeholder'=>'In percent']) }}
                             <div class="error-message help-inline">{{ $errors->first('coins_bonus') }}</div>
                         </div>
+
+                    
+                        <div class="form-group {{ $errors->first('end_date') ? 'has-error' : '' }}">
+                            {!! Html::decode( Form::label('end_date', trans("End Date").'<span class="requireRed"> * </span>', ['class' => 'mws-form-label'])) !!}
+                            {{ Form::text('end_date','', ['class' => 'form-control']) }}
+                            <div class="error-message help-inline">
+                                <?php echo $errors->first('end_date'); ?>
+                            </div>
+						</div>
+						
+					</div>
 
                         {{-- Submit Buttons --}}
                         <div class="mws-button-row">
@@ -79,6 +92,16 @@
             </div>
         </div>
     </div>
+    <script>
+        $(function () {
+            $('#end_date').datetimepicker({ format: 'YYYY-MM-DD',minDate:new Date() });
+                $('#end_date').datetimepicker({
+                    format: 'YYYY-MM-DD',
+                    minDate:new Date(),
+                    useCurrent: false 
+            });
+        });
+    </script>
 </section>
 
 @stop

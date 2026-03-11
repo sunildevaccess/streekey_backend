@@ -9,7 +9,9 @@ use App\Model\StreekParticipant;
 use App\Model\User;
 use App\Model\StreekPayout;
 use App\Model\Notification;
-use Auth,Blade,Config,Cache,Cookie,DB,File,Hash,Input,Mail,Redirect,Request,Response,Session,URL,View,Validator;
+use Auth,Blade,Config,Cache,Cookie,File,Hash,Request,Input,Mail,Redirect,Response,Session,URL,View,Validator;
+// use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
 * AvatarController Controller
@@ -99,6 +101,7 @@ class StreekController extends BaseController {
 			}
 		}
 		// $DB->where("is_deleted",0);
+		$DB->where('status', "!=" , STREEK_CANCEL_STATUS);
 		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
 	 	$order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
 		if(isset($inputGet['paging']) && !empty($inputGet['paging'])){
@@ -155,7 +158,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required', 
 					'number_of_contest' => 'required|numeric|gt:0',
 					// 'image' 			=> 'required|mimes:jpeg,jpg,png,gif',
-					'entry_coins'       => 'required|numeric',
+					// 'entry_coins'       => 'required|numeric',
 				),
 				array(
 					
@@ -333,7 +336,7 @@ class StreekController extends BaseController {
 			DB::table('notifications')->insert($notifications);
 		}elseif($status==3){
 			// echo "3"; die;
-		//change status to active
+			//change status to active 
 
 
 
@@ -342,37 +345,81 @@ class StreekController extends BaseController {
 			$streeks_payout = DB::table('streeks_payout')->where('streek_id', $streek_id)->count('id');     
 			          
 			//dd($streeks_payout);
-			if($till_joined_user>=$minimum_users  && $till_joined_user >= $streeks_payout){
-				Streeks::where('id', $streek_id)->update(array('status' => $status,'live_date_time'=>$date));
+			if ($till_joined_user >= $minimum_users  && $till_joined_user >= $streeks_payout) {
+				Streeks::where('id', $streek_id)->update(array('status' => $status, 'live_date_time' => $date));
 
-				$joined_user  = StreekParticipant::where('streek_id',$streek_id)->pluck('user_id');
+				$joined_user  = StreekParticipant::where('streek_id', $streek_id)->pluck('user_id');
 
-				
-				$streek_users_tokens = User::where('is_deleted',0)
-										->where('is_active',1)->where('is_verified',1)
-										->where('device_token','!=',null)->whereIn('id',$joined_user)
-										->pluck('device_token');
-										
+				// $payouts = StreekPayout::where('streek_id', $streek_id)->sum('amount');
+
+
+				$streek_users_tokens = User::where('is_deleted', 0)
+					->where('is_active', 1)->where('is_verified', 1)
+					->where('device_token', '!=', null)->whereIn('id', $joined_user)
+					->pluck('device_token');
+
 				$image 			=	$streekdata->image;
-				$noti_message  	=	$streekdata->name.' Streek has just started. Wishing you Good Luck the rest of the way!';
-				$data 			= 	array('title'=>'Streek has been started',
-										'body'=>$noti_message,
-										"image"=>$image,
-										'merchant'=>'yes');
+				$noti_message  	=	$streekdata->name . ' Streek has just started. Wishing you Good Luck the rest of the way!';
+				$data 			= 	array(
+					'title' => 'Streek has been started',
+					'body' => $noti_message,
+					"image" => $image,
+					'merchant' => 'yes'
+				);
 
-										
+
+				$streek_payout = StreekPayout::where('streek_id', $streek_id)
+                ->orderBy('position', 'asc')->sum('amount');
+
+				$joinByCoins = StreekParticipant::where('streek_id', $streek_id)->sum('join_coins');
+				$joinByAmount = StreekParticipant::where('streek_id', $streek_id)->sum('amount');
+				$payouts = $joinByCoins / (int)Config::get("Reading.coins_value_in_dollar");
+				\Log::info("joinByCoins, joinByAmount, payouts", ['joinByCoins' => $joinByCoins, 'joinByAmount' => $joinByAmount, 'payouts' => $payouts]);
+				// DB::table('admin_housing_amount')->decrement('amount', $payouts);
+ 
+				// check if streek is free
+				if ($joinByCoins == 0 && (float)$joinByAmount == 0) {
+					$deductAmount = $streek_payout; // free streek → admin pays full payout
+				} else {
+					$deductAmount = $payouts;
+				}
+				DB::table('admin_housing_amount')->insert([
+					'reason'              => 'Deposit Bonus Issued',
+					'amount' => -$deductAmount,
+					'created_at'          => now(),
+					'updated_at'          => now(),
+				]);
+
+                // if ($AdminHA) {
+                //     $deductedAmount = $AdminHA->amount - $payouts;
+                //     $AdminHA->amount = $deductedAmount;
+                //     $AdminHA->save();
+                // }
+
+				$totalJoinAmount = $joinByAmount + $payouts; 
+				\Log::info("totalJoinAmount", ['totalJoinAmount' => $totalJoinAmount]);
+				DB::table('transactions')->insert([
+					'streek_id'                  => $streek_id,
+					'amount'                     => $deductAmount,
+					'status'                     => 'done',
+					'reason'                     => 'Streek Coins Balance', 
+					'type'                       => 'Deposit',
+					'created_at'                 => now(),
+					'updated_at'                 => now(), 
+				]);
+
+				Streeks::where('id',$streek_id)->update(['total_reciece_from_admin_chip' => $deductAmount,'total_join_amount' => $totalJoinAmount]);
 
 				// $pushnotification = $this->send_push_notification($streek_users_tokens,'web',$data);
 				sendPushNotification($streek_users_tokens, 'web', $data);
 
-				
 
-				foreach($joined_user  as $user_id){
-					$this->send_notification_History($user_id,$data,$streek_id="",$Game_id ="", $noti_message,$image);
+
+				foreach ($joined_user  as $user_id) {
+					$this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $noti_message, $image);
 				}
-				
-			}else{
-				Session::flash('error', trans("You can’t make this Streek live as we do not have the minimum required number of participants or paid positions are greater then minimum users.")); 
+			} else {
+				Session::flash('error', trans("You can’t make this Streek live as we do not have the minimum required number of participants or paid positions are greater then minimum users."));
 				return Redirect::back();
 			}
 			
@@ -490,7 +537,7 @@ class StreekController extends BaseController {
 		$allgames = Games::where('status',0)->whereNotIn('id',$alreadyAddedGame)->orderBy('end_time', 'Asc')->where('is_deleted',0)->get();
 		
 		// $selectGames = Games::whereIn('id',$games)->get();
-		return  View::make("admin.$this->model.edit",compact('model','allgames','attribute','streek_games'));
+		return  View::make("admin.$this->model.edit",compact('model','allgames','attribute','streek_games')); 
 	} // end edit()
 
 	function update($modelId){
@@ -515,7 +562,7 @@ class StreekController extends BaseController {
 					'publish_date_time' => 'required',
 				//	'number_of_contest' => 'numeric|gt:0',
 					'image' 			=> 'nullable|mimes:jpeg,jpg,png,gif',
-					 'entry_coins'       => 'required|numeric',
+					//  'entry_coins'       => 'required|numeric',
 				),
 				array(
 					
@@ -682,22 +729,28 @@ class StreekController extends BaseController {
 			$GamesDetails = array();
 		}
 		$GamesCount =StreekGames::where('streek_id',$modelId)->count('game_id');
-		//dd($modelId);
 		$paid_position =  DB::table('streeks_payout')->where('streek_id',$modelId)->get();
-		// pr($paid_position); die;
 		$streek_participants = DB::table('streek_participant')
-							->join('users', 'streek_participant.user_id', '=', 'users.id')
-							->where('streek_participant.streek_id', $modelId)
-							->orderByRaw('CASE WHEN REPLACE(won_amount, ",", "") = 0 THEN 1 ELSE 0 END, CAST(REPLACE(won_amount, ",", "") AS DECIMAL) DESC')
-							->get();
-		 
+								->join('users', 'streek_participant.user_id', '=', 'users.id')
+								->where('streek_participant.streek_id', $modelId)
+								->orderByRaw("
+									CASE 
+										WHEN streek_participant.status = 1 THEN 2
+										ELSE 1
+									END ASC,
+									CASE 
+										WHEN streek_participant.status = 1 THEN users.username
+									END ASC,
+									CASE 
+										WHEN streek_participant.status != 1 THEN streek_participant.rank
+									END ASC
+								")
+								->get();
+
 		// $streek_participants = DB::table('streek_participant')
 		// 			->join('users','streek_participant.streek_id',"=",'users.id')
 		// 			->where('streek_participant.streek_id',$modelId)
 		// 			->get();
-
-		// echo "<pre>"; print_r($model->toArray()); die;
-		// pr($streek_participants->toArray()); die;  
 
 		return  View::make("admin.$this->model.view",compact('model','GamesDetails','GamesCount','streek_participants','paid_position'));
 	} // end view() 
@@ -713,7 +766,6 @@ class StreekController extends BaseController {
 		}else{
 			$GamesDetails = array();
 		}
-		// echo "<pre>"; print_r($model->name); die;
 
 		return  View::make("admin.$this->model.active_games_streeks",compact('GamesDetails','streek_id','model'));
 	}
@@ -803,51 +855,51 @@ class StreekController extends BaseController {
 		}
 		
 	}
-	public function RemoveGame($game_id = 0,$streek_id=0){
+	// public function RemoveGame($game_id = 0,$streek_id=0){
 		
-		$deleteGame = StreekGames::where('streek_id',$streek_id)->where('game_id',$game_id);
-		if($deleteGame){
+	// 	$deleteGame = StreekGames::where('streek_id',$streek_id)->where('game_id',$game_id);
+	// 	if($deleteGame){
 
-			$game_name = Games::where('id',$game_id)->select('question')->first();
+	// 		$game_name = Games::where('id',$game_id)->select('question')->first();
 		
-			$streeks_user =     DB::table('streeks_games')
-			->join('streek_participant', 'streeks_games.streek_id', "=", 'streek_participant.streek_id')
-			->where('streeks_games.game_id', $game_id)->pluck('streek_participant.user_id');
+	// 		$streeks_user =     DB::table('streeks_games')
+	// 		->join('streek_participant', 'streeks_games.streek_id', "=", 'streek_participant.streek_id')
+	// 		->where('streeks_games.game_id', $game_id)->pluck('streek_participant.user_id');
 			
-			$streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
-							->where('is_verified', 1)
-							->where('device_token', '!=', null)->orWhere('device_token','!=' ,"")
-							->whereIn('id', $streeks_user)->pluck('device_token');
+	// 		$streek_users_tokens = User::where('is_deleted', 0)->where('is_active', 1)
+	// 						->where('is_verified', 1)
+	// 						->where('device_token', '!=', null)->orWhere('device_token','!=' ,"")
+	// 						->whereIn('id', $streeks_user)->pluck('device_token');
 			
-			$streekName = Streeks::where('id',$streek_id)->select('name')->first();
+	// 		$streekName = Streeks::where('id',$streek_id)->select('name')->first();
 			
 
-			$image   = '';
-			$message = $game_name['question'].' has changed in our '. $streekName->name .' Streek.  Please login immediately and make your new selection.';
+	// 		$image   = '';
+	// 		$message = $game_name['question'].' has changed in our '. $streekName->name .' Streek.  Please login immediately and make your new selection.';
 
-			$data = array(
-							'title'     => 'Game has been changed',
-							'body'      => $message,
-							"image"     => $image,
-							'merchant'  => 'yes'
-			);                    
-			// $this->send_push_notification($streek_users_tokens, 'web', $data);
-			sendPushNotification($streek_users_tokens, 'web', $data);
+	// 		$data = array(
+	// 						'title'     => 'Game has been changed',
+	// 						'body'      => $message,
+	// 						"image"     => $image,
+	// 						'merchant'  => 'yes'
+	// 		);                    
+	// 		// $this->send_push_notification($streek_users_tokens, 'web', $data);
+	// 		sendPushNotification($streek_users_tokens, 'web', $data);
 		
-			foreach ($streeks_user as $user_id){
-				$this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $message, $image);
-			}
-			$deleteGame->delete();
-		}
+	// 		foreach ($streeks_user as $user_id){
+	// 			$this->send_notification_History($user_id, $data, $streek_id = "", $Game_id = "", $message, $image);
+	// 		}
+	// 		$deleteGame->delete();
+	// 	}
 		
-		if(!$deleteGame){
-			Session::flash('error', trans("Something went wrong.")); 
-			return Redirect::back();
-		}else{
-			Session::flash('success',trans("Game has been removed successfully"));
-			return Redirect::back();
-		}
-	}
+	// 	if(!$deleteGame){
+	// 		Session::flash('error', trans("Something went wrong.")); 
+	// 		return Redirect::back();
+	// 	}else{
+	// 		Session::flash('success',trans("Game has been removed successfully"));
+	// 		return Redirect::back();
+	// 	}
+	// }
 
 
 
@@ -1349,4 +1401,160 @@ class StreekController extends BaseController {
 		return  View::make("admin.$this->model.complete_streek",compact('results','searchVariable','sortBy','order','query_string'));
 	}
 	
+
+
+	public function removeGame()
+	{
+		$request = Request::all();
+		// pr($request); die;
+		$validator 					=	Validator::make(
+			Request::all(),
+			array(
+				'game_id'   => 'required|integer',
+				'streek_id' => 'required|integer',
+			), 
+			
+		);
+
+		if ($validator->fails()){
+			return Redirect::back()->withErrors($validator)->withInput();
+		}
+
+		DB::beginTransaction();
+		try {
+
+			// 1️⃣ Remove from streeks_games
+			DB::table('streeks_games')
+				->where('game_id', $request['game_id'])
+				->where('streek_id', $request['streek_id'])
+				->delete();
+
+			// 2️⃣ Remove related user options
+			DB::table('option_choose_by_users')
+			->where('game_id', $request['game_id'])
+			->where('streek_id', $request['streek_id'])
+				->delete();
+
+			DB::commit();
+
+			return response()->json([
+				'status' => true,
+				'message' => 'Game removed from streak successfully.'
+			]);
+		} catch (\Exception $e) {
+			DB::rollBack();
+
+			return response()->json([
+				'status' => false,
+				'message' => 'Failed to remove game.'
+			], 500);
+		}
+	}
+
+
+
+	public function cancelStreek(){
+		$DB					=	Streeks::query();
+
+		$searchVariable		=	array();
+		$inputGet			=	Request::all();
+		if ((Request::all())) {
+			$searchData			=	Request::all();
+			unset($searchData['display']);
+			unset($searchData['_token']);
+
+			if (isset($searchData['order'])) {
+				unset($searchData['order']);
+			}
+			if (isset($searchData['sortBy'])) {
+				unset($searchData['sortBy']);
+			}
+			if (isset($searchData['page'])) {
+				unset($searchData['page']);
+			}
+
+			if ((!empty($searchData['date_from'])) && (!empty($searchData['date_to']))) {
+				$dateS = $searchData['date_from'];
+				$dateE = $searchData['date_to'];
+				$DB->whereBetween('streeks.live_date_time', [$dateS . " 00:00:00", $dateE . " 23:59:59"]);
+			} elseif (!empty($searchData['date_from'])) {
+				$dateS = $searchData['date_from'];
+				$DB->where('streeks.live_date_time', '>=', [$dateS . " 00:00:00"]);
+			} elseif (!empty($searchData['date_to'])) {
+				$dateE = $searchData['date_to'];
+				$DB->where('streeks.live_date_time', '<=', [$dateE . " 00:00:00"]);
+			}
+
+			if ((!empty($searchData['publish_date_from'])) && (!empty($searchData['publish_date_to']))) {
+				$dateSs = $searchData['publish_date_from'];
+				$dateEe = $searchData['publish_date_to'];
+				$DB->whereBetween('streeks.publish_date_time', [$dateSs . " 00:00:00", $dateEe . " 23:59:59"]);
+			} elseif (!empty($searchData['publish_date_from'])) {
+				$dateSs = $searchData['publish_date_from'];
+				$DB->where('streeks.publish_date_time', '>=', [$dateSs . " 00:00:00"]);
+			} elseif (!empty($searchData['publish_date_to'])) {
+				$dateEe = $searchData['publish_date_to'];
+				$DB->where('streeks.publish_date_time', '<=', [$dateEe . " 00:00:00"]);
+			}
+
+			foreach ($searchData as $fieldName => $fieldValue) {
+				if ($fieldValue != "") {
+					if ($fieldName == "name") {
+						$DB->where("streeks.name", 'like', '%' . $fieldValue . '%');
+					}
+					if ($fieldName == "admin_cut") {
+						$DB->where("streeks.admin_cut", 'like', '%' . $fieldValue . '%');
+					}
+					if ($fieldName == "status") {
+						$DB->where("streeks.status", 'like', '%' . $fieldValue . '%');
+					}
+					if ($fieldName == "entry_fee") {
+						$DB->where("streeks.entry_fee", 'like', '%' . $fieldValue . '%');
+					}
+				}
+				$searchVariable	=	array_merge($searchVariable, array($fieldName => $fieldValue));
+			}
+		}
+		// $DB->where("is_deleted",0);
+		$DB->where('status', STREEK_CANCEL_STATUS);
+		$sortBy = (Request::get('sortBy')) ? Request::get('sortBy') : 'created_at';
+		$order  = (Request::get('order')) ? Request::get('order')   : 'DESC';
+		if (isset($inputGet['paging']) && !empty($inputGet['paging'])) {
+			$results = $DB->orderBy($sortBy, $order)->paginate($inputGet['paging']);
+		} else {
+			$results = $DB->orderBy($sortBy, $order)->paginate(Config::get("Reading.records_per_page"));
+		}
+		$complete_string		=	Request::query();
+		unset($complete_string["sortBy"]);
+		unset($complete_string["order"]);
+		$query_string			=	http_build_query($complete_string);
+		$results->appends(Request::all())->render();
+		return  View::make("admin.$this->model.cancel_streek", compact('results', 'searchVariable', 'sortBy', 'order', 'query_string'));
+	}
+
+
+	public function cancelStreekView($modelId){
+		$model	=	Streeks::where('id', "$modelId")->select('streeks.*')->first();
+		if (empty($model)) {
+			return Redirect::route($this->model . ".index");
+		}
+
+		$Games = StreekGames::where('streek_id', $modelId)->pluck('game_id');
+
+		if (!empty($Games)) {
+			$GamesDetails = Games::whereIn('id', $Games)->orderBy('end_time', 'Asc')->get();
+		} else {
+			$GamesDetails = array();
+		}
+		$GamesCount = StreekGames::where('streek_id', $modelId)->count('game_id');
+		$paid_position =  DB::table('streeks_payout')->where('streek_id', $modelId)->get();
+		$streek_participants = DB::table('streek_participant')
+			->join('users', 'streek_participant.user_id', '=', 'users.id')
+			->where('streek_participant.streek_id', $modelId)
+			->orderByRaw('CASE WHEN REPLACE(won_amount, ",", "") = 0 THEN 1 ELSE 0 END, CAST(REPLACE(won_amount, ",", "") AS DECIMAL) DESC')
+			->get();
+
+
+		return  View::make("admin.$this->model.view_cancel", compact('model', 'GamesDetails', 'GamesCount', 'streek_participants', 'paid_position'));
+	}
 }// end BrandsController

@@ -56,11 +56,7 @@
 	<section id="container">
 		<!--header start-->
 		<header class="header fixed-top clearfix">
-			<!--logo start-->
 			<div class="brand">
-				<!-- <a href="{{ route('dashboard')}}" class="logo">
-					<h2>	{{Config::get("Site.title")}} </h2>
-				</a> -->
 				<a href="{{ route('dashboard')}}" class="logo">
 					<img height="70%" width="60%" src="{{WEBSITE_IMG_URL}}cydelogo.png" />
 				</a>
@@ -68,22 +64,22 @@
 					<div class="fa fa-bars"></div>
 				</div>
 			</div>
-			<!--logo end-->
 			<div class="top-nav clearfix">
-				<!--search & user info start-->
 				<ul class="nav pull-right top-menu">
-					<!-- <li>
-						<input type="text" class="form-control search" placeholder=" Search">
-						</li> -->
-					<!-- user login dropdown start-->
+					
+					<li>
+						<a href="{{ route('Admin.transaction') }}" style="padding: 10px; background: #7dc23b; color: #fff; border-radius: 32px; margin-right: 5px; font-size: 13px; text-decoration: none; display: inline-block;">
+							<span class="fa fa-eye"></span> View Amounts
+						</a>
+					</li>
 					<li class="dropdown">
 						<?php $image  =    Auth::user()->image; ?>
 						<a data-toggle="dropdown" class="dropdown-toggle" href="#">
-						@if(USER_IMAGE_URL.$image != "")	
-						<img height="35" width="20" src="{{WEBSITE_IMG_URL}}cydelogo.png" />
-						@endif
-						<span class="username">{{Auth::user()->first_name}}</span>
-						<b class="caret"></b>
+							@if(USER_IMAGE_URL.$image != "")    
+							<img height="35" width="20" src="{{WEBSITE_IMG_URL}}cydelogo.png" />
+							@endif
+							<span class="username">{{Auth::user()->first_name}}</span>
+							<b class="caret"></b>
 						</a>
 						<ul class="dropdown-menu extended logout">
 							<li><a href="{{ URL('admin/myaccount')}}"><i class=" fa fa-suitcase"></i>Profile</a></li>
@@ -92,9 +88,7 @@
 							<li><a href="{{ URL('admin/logout')}}"><i class="fa fa-key"></i> Log Out</a></li>
 						</ul>
 					</li>
-					<!-- user login dropdown end -->
-				</ul>
-				<!--search & user info end-->
+					</ul>
 			</div>
 		</header>
 		<!--header end-->
@@ -136,6 +130,10 @@
 								<li @if($segment2=='add-new-user' || ($segment1=='users' || $segment2=='view-user' || $segment2=='edit-user')) class="active" @endif>
 								<a href="{{ route('Users.index')}}"  >User Management</a>
 								</li>
+
+								<li @if(($segment1=='users' || $segment2=='deleted-user')) class="active" @endif>
+									<a href="{{ route('Users.deleted')}}"  >Deleted Users</a>
+									</li>
 								
 							</ul>
 						</li>
@@ -165,23 +163,27 @@
 							</ul>
 						</li>
 
-						{{-- <li class="sub-menu">
-							<a href="javascript:;"  class="{{ in_array($segment1 ,array('streeks')) ? 'active' : '' }}" >
+						<li class="sub-menu">
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('streeks','cancel-streeks')) ? 'active' : '' }}" >
 							<i class="fas fa-users"></i>
 							<span>Streeks Management</span>
 							</a>
-							<ul class="sub" style="{{ in_array($segment1 ,array('streeks')) ? 'display:block;' : 'display:none;' }}">
+							<ul class="sub" style="{{ in_array($segment1 ,array('streeks','cancel-streeks')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment2=='add-new-streek' || ($segment1=='streeks' || $segment2=='view-streek' || $segment2=='edit-streek')) class="active" @endif>
 								<a href="{{ route('Streeks.index')}}"  >Streeks Management</a>
 								</li>
+
+								<li @if(($segment1=='cancel-streeks' || $segment2=='view')) class="active" @endif>
+									<a href="{{ route('Streeks.cancel')}}"  >Cancel Streek</a>
+									</li>
 							</ul>
-						</li> --}}
-						<li class="sub-menu">
+						</li>
+						<!-- <li class="sub-menu">
 							<a href="{{ route('Streeks.index')}}" @if($segment2=='add-new-streek' || ($segment1=='streeks' || $segment2=='view-streek' || $segment2=='edit-streek')) class="active" @endif>
 							<i class="fa fa-gift"></i>
 							<span>Streeks Management</span>
 							</a>
-						</li>
+						</li> -->
 						<li class="sub-menu">
 							<a href="javascript:;"  class="{{ in_array($segment1 ,array('payment','wallet','transaction-history','join-streek-transaction-history')) ? 'active' : '' }}" >
 							<i class="fas fa-wallet"></i>
@@ -209,7 +211,7 @@
 							</ul> -->
 							<ul class="sub" style="{{ in_array($segment1 ,array('withdraw-request')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment1=='withdraw-request') class="active" @endif>
-								<a href="{{ route('payment.withdraw_request')}}">Withdraw Request</a>
+								<a href="{{ route('payment.withdraw_request')}}">Withdraw Request</a> 
 								</li>
 							</ul>
 
@@ -239,28 +241,55 @@
 
 
 						<li class="sub-menu">
-							<a href="{{ route('AdminHAmount.index')}}" @if($segment1=='admin-housing-amount-history-detail' || ($segment1=='admin-housing-amount-history')) class="active" @endif>
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('admin-housing-amount-history-detail','admin-housing-amount-history')) ? 'active' : '' }}" >
+								<i class="fas fa-dollar-sign"></i>
+								<span>Fee Management</span>
+								</a>
+							{{-- <a href="{{ route('AdminHAmount.index')}}" @if($segment1=='admin-housing-amount-history-detail' || ($segment1=='admin-housing-amount-history')) class="active" @endif>
 							<i class="fas fa-house-user"></i>
 							<span>Admin Housing Management</span>
-							</a>
-						</li>
+							</a> --}}
 
+							<ul class="sub" style="{{ in_array($segment1 ,array('admin-housing-amount-history-detail','admin-housing-amount-history')) ? 'display:block;' : 'display:none;' }}">
+								<li @if($segment1=='admin-housing-amount-history-detail' || ($segment1=='admin-housing-amount-history')) class="active" @endif>
+								<a href="{{ route('AdminHAmount.index')}}">Admin Fee Management</a>
+								</li>
+								
+							</ul>
+						</li>
+ 
 						<li class="sub-menu">
-							<a href="javascript:;"  class="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners','affiliate-transcation-view')) ? 'active' : '' }}" >
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners','affiliate-transcation-view','deposite-code','deposite-code-add','referrar-list','affiliate-transcation-history','deposite-transaction-history')) ? 'active' : '' }}" >
 							<i class="fas fa-bullhorn"></i>
-							<span>Marketing Management</span>
+							<!-- <span>Marketing Management</span> -->
+							<span>Promos Management</span>
 							</a>
 							<ul class="sub" style="{{ in_array($segment1 ,array('affiliate-partners','add-affiliate-partners','edit-affiliate-partners')) ? 'display:block;' : 'display:none;' }}">
-								<li @if($segment1=='affiliate-partners' || $segment1=='add-affiliate-partners') class="active" @endif>
-								<a href="{{ route('AffiliatePartners.index')}}">Affiliated Partners</a>
+								<li @if($segment1=='affiliate-partners' || $segment1=='add-affiliate-partners' || $segment1=='affiliate-transcation-history') class="active" @endif>
+									<a href="{{ route('AffiliatePartners.index')}}">Affiliated Partners Promo</a>
 								</li>
-								<!-- <li @if($segment1=='issue-manager' || $segment2=='view-issue' ) class="active" @endif>
-								<a href="{{ route('Issue.index')}}"  >Issue Management</a>
+								<li @if($segment1=='deposite-code' || $segment1=='deposite-code-add' || $segment1=='deposite-transaction-history') class="active" @endif>
+									<a href="{{ route('Deposite.list')}}">Deposite Promo</a>
 								</li>
-								 -->
+								<li @if(($segment1=='referrar-list')) class="active" @endif>
+									<a href="{{ route('Referrar.list')}}"  >Referral Promo List</a>
+								</li>
 							</ul>
 						</li>
 					
+
+						<!-- <li class="sub-menu">
+							<a href="javascript:;"  class="{{ in_array($segment1 ,array('referrar-list')) ? 'active' : '' }}" >
+							<i class="fas fa-gamepad"></i>
+							<span>Referral Management</span>
+							</a>
+							<ul class="sub" style="{{ in_array($segment1 ,array('referrar-list')) ? 'display:block;' : 'display:none;' }}">
+								<li @if(($segment1=='referrar-list')) class="active" @endif>
+								<a href="{{ route('Referrar.list')}}"  >Referral List</a>
+								</li>
+							</ul>
+						</li> -->
+
 
 					
 						<li class="sub-menu">
@@ -272,9 +301,10 @@
 								<li @if($segment1=='contact-manager' || $segment2=='view-contact' ) class="active" @endif>
 								<a href="{{ route('Contact.index')}}"  >Contact Management</a>
 								</li>
-								<!-- <li @if($segment1=='issue-manager' || $segment2=='view-issue' ) class="active" @endif>
-								<a href="{{ route('Issue.index')}}"  >Issue Management</a>
-								</li>
+								<!-- 
+									<li @if($segment1=='issue-manager' || $segment2=='view-issue' ) class="active" @endif>
+										<a href="{{ route('Issue.index')}}"  >Issue Management</a>
+									</li>
 								 -->
 							</ul>
 						</li>
@@ -301,10 +331,11 @@
 							<span>Notification Template</span>
 							</a>
 							<ul class="sub"  style="{{ in_array($segment1 ,array('notification-template','send-notification')) ? 'display:block;' : 'display:none;' }}">
-<!-- 								
-								<li @if($segment2=='add-notification-template' || ($segment1=='notification-template' || $segment2=='view-notification-template' || $segment2=='edit-notification-template')) class="active" @endif>
-								<a href="{{ route('Notification.index')}}">Notification Template</a>
-								</li> -->
+								<!-- 								
+									<li @if($segment2=='add-notification-template' || ($segment1=='notification-template' || $segment2=='view-notification-template' || $segment2=='edit-notification-template')) class="active" @endif>
+										<a href="{{ route('Notification.index')}}">Notification Template</a>
+									</li> 
+								-->
 								<li @if(($segment1=='send-notification')) class="active" @endif>
 								<a href="{{ route('PushNotification.index')}}">Push notification</a>
 								</li>
@@ -318,7 +349,7 @@
 							</a>
 							<ul class="sub" style="{{ in_array($segment1 ,array('banners')) ? 'display:block;' : 'display:none;' }}">
 								<li @if($segment2=='add-new-banner' || ($segment1=='banners' || $segment2=='view-banner' || $segment2=='edit-banner')) class="active" @endif>
-								<a href="{{ route('Banners.index')}}"  >Banner Management</a>
+									<a href="{{ route('Banners.index')}}">Banner Management</a>
 								</li>
 							</ul>
 						</li> --}}

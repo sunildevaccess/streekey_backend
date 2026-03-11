@@ -7,8 +7,11 @@ use App\Model\User;
 use App\Model\BankDetail;
 use App\Model\Payment;
 use App\Model\TransactionHistory;
-
+use App\Model\AdminHousingAmount;
+use App\Model\AffiliatePartners;
+use App\Model\StreekPayout;
 use mjanssen\BreadcrumbsBundle\Breadcrumbs as Breadcrumb;
+use Carbon\Carbon;
 use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, mongoDate, Redirect, Request, Response, Session, URL, View, Validator;
 
 /**
@@ -20,6 +23,16 @@ use Auth, Blade, Config, Cache, Cookie, DB, File, Hash, Input, Mail, mongoDate, 
  */
 class AdminDashboardController extends BaseController
 {
+
+	public $model = 'All Transaction';
+    public $sectionName = 'All Amount History';
+    public $sectionNameSingular = 'All Amount History';
+    public function __construct(){
+        parent::__construct();
+        View::share('modelName', $this->model);
+        View::share('sectionName', $this->sectionName);
+        View::share('sectionNameSingular', $this->sectionNameSingular);
+    }
 	/**
 	 * Function for display admin dashboard
 	 *
@@ -30,6 +43,33 @@ class AdminDashboardController extends BaseController
 	 */
 	public function showdashboard()
 	{
+		// $streek_payout = StreekPayout::where('streek_id', 696)
+        //         ->orderBy('position', 'asc')->sum('amount');
+		// 		echo $streek_payout; die;
+	// 	$setting = getReferralSettings();
+
+	// 	 // 2️⃣ Check Referral Code
+	// 	 $referral = DB::table('user_referral_codes')
+	// 	 ->where('referral_code', 'ARJURNDG')
+	// 	 ->first();
+ 
+	// $today = Carbon::today()->format('Y-m-d');
+	//  if ($referral) {
+ 
+	// 	 $expireDate = $setting->referral_code_expire_time;
+	// 	 echo $expireDate; die;
+ 
+	// 	 if (!empty($expireDate) && $expireDate > $today) {
+	// 		 return response()->json([
+	// 			 'status' => 0,
+	// 			 'message' => 'Referral code has expired.'
+	// 		 ], 422);
+	// 	 }
+ 
+	// 	 return response()->json(['status' => 1]);
+	//  }
+		// $time = Config::get('Reading.referral_code_expire_time');
+		// echo $time; die;
 		$totalCustomers			=	DB::table("users")->where("is_deleted", 0)->where("user_role_id", CUSTOMER_ROLE_ID)->where("is_verified", 1)->count();
 		$totalVendors				=	DB::table("users")->where("is_deleted", 0)->where("user_role_id", VENDOR_ROLE_ID)->count();
 		$totalDrivers				=	DB::table("users")->where("is_deleted", 0)->where("user_role_id", DRIVER_ROLE_ID)->count();
@@ -296,4 +336,250 @@ class AdminDashboardController extends BaseController
 	{
 		return View::make('admin.user.user');
 	}
+
+
+	public function allTransactionDetails(){
+
+		
+		$total_holding_users = DB::table("users")->where("is_deleted",0)->where("is_verified",1)->where("user_role_id",CUSTOMER_ROLE_ID)->sum('amount');
+		$total_holding_users_coins = DB::table("users")->where("is_deleted",0)->where("is_verified",1)->where("user_role_id",CUSTOMER_ROLE_ID)->sum('coins_balance');
+
+		$totals = AdminHousingAmount::select(
+			DB::raw('SUM(amount) as total_amount'),
+			DB::raw('SUM(COALESCE(admin_holding_coins, 0)) as total_coins')
+		)->first();
+
+		$authUser = Auth::user();
+		$adminTranscationHistory = TransactionHistory::with('users','streeks','affiliate')
+						->whereIn('reason', [
+							'Admin Self Debit',
+							'Admin Withdrawal',
+							'Admin Deposit',
+							'Admin Coins Deposit',
+							'Admin Coins Withdrawal',
+							'Admin Self Deposit',
+							'Admin Self Coins Deposit',
+							'User Deleted Account',
+							'Deposit Form Account',
+							'Withdrawal To Account',
+							'Deposit Bonus Issued',
+							'Wallet Deposit',
+							'Deposit Bonus',
+							'Dedcuted for streek',
+							'From Join Streek By Coins',
+							'Streek Coins Balance',
+							'Referral Bonus (Receiver)',
+							'Referral Reward',
+							'Bonus Pool Deduction',
+							'Affiliate Bonus (Receiver)',          // ✅ NEW
+							'Affiliate Commission Coins'  ,    // ✅ NEW
+							'Affiliate Bonus Commission',
+							'Referral Bonus Commission to referrer',
+							'Commission',
+							'Deducted for affiliate deposit',
+							'Referral Deduction deposit',
+							'Deduction deposit',
+							'Withdraw Amount',
+							'Referral Bonus Commission to user',
+							'Deposit Commission to user',
+							'Affiliate Bonus Commission to user',
+							'Admin Reject Withdrawal Request'
+						])
+						->orderBy('created_at', 'DESC')
+						->get();
+
+		// pr($adminTranscationHistory->toArray()); die;
+		return View::make('admin.Users.all_transaction_details',compact('total_holding_users','totals','total_holding_users_coins','authUser','adminTranscationHistory'));
+	} 
+
+	public function updateAdminCradit()
+	{
+		$id = Auth::user()->id;
+
+		try {
+			$inputGet = Request::all();
+
+			$amount = $inputGet['cradit_bonus'] ?? $inputGet['debit_bonus'];
+			$type   = $inputGet['type'] ?? 'credit'; // credit | debit
+
+			// ✅ Validation
+			if (empty($amount) || !is_numeric($amount) || $amount <= 0) {
+				return redirect()->back()
+					->with('error', 'Please enter a valid amount greater than 0.');
+			}
+
+			// ✅ Get Admin
+			$admin = User::where('user_role_id', SUPER_ADMIN_ROLE_ID)
+				->where('id', $id)
+				->first();
+
+			if (!$admin) {
+				return redirect()->back()->with('error', 'Admin user not found.');
+			}
+
+			// ❌ Debit balance check
+			if ($type === 'debit' && $admin->amount < $amount) {
+				return redirect()->back()
+					->with('error', 'Insufficient admin chip balance.');
+			}
+
+			DB::beginTransaction();
+
+			$date = now();
+
+			// ================================
+			// CREDIT / DEBIT LOGIC
+			// ================================
+			if ($type === 'credit') {
+
+				// ➕ CREDIT
+				$admin->amount += $amount;
+
+				DB::table('transactions')->insert([
+					'user_id'        => $admin->id,
+					'amount'         => $amount,
+					'status'         => 'done',
+					'reason'         => 'Admin Self Deposit',
+					'type'           => 'Deposit',
+					'transaction_id' => '',
+					'created_at'     => $date,
+					'updated_at'     => $date,
+				]);
+
+				DB::table('admin_housing_amount')->insert([
+					'user_id'    => $admin->id,
+					'amount'     => $amount,
+					'reason'     => 'Admin Self Deposit',
+					'created_at' => $date,
+					'updated_at' => $date,
+				]);
+			} else {
+
+				// ➖ DEBIT
+				$admin->amount -= $amount;
+
+				DB::table('transactions')->insert([
+					'user_id'        => $admin->id,
+					'amount'         => $amount,
+					'status'         => 'done',
+					'reason'         => 'Admin Self Debit',
+					'type'           => 'Debit',
+					'transaction_id' => '',
+					'created_at'     => $date,
+					'updated_at'     => $date,
+				]);
+
+				DB::table('admin_housing_amount')->insert([
+					'user_id'    => $admin->id,
+					'amount'     => -$amount, // 👈 important
+					'reason'     => 'Admin Self Debit',
+					'created_at' => $date,
+					'updated_at' => $date,
+				]);
+			}
+
+			$admin->save();
+			DB::commit();
+
+			return redirect()->back()
+				->with('success', 'Admin credit updated successfully.');
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return redirect()->back()
+				->with('error', 'Something went wrong: ' . $e->getMessage());
+		}
+	}
+
+
+	public function updateAdminCraditCoins()
+	{
+		$id = Auth::user()->id;
+
+		try {
+			$inputGet = Request::all();
+			$type = $inputGet['type'] ?? 'credit'; // credit | debit
+
+			// ✅ Get correct amount based on type
+			$cradit_bonus_coins = $type === 'credit'
+				? ($inputGet['cradit_bonus_coins'] ?? 0)
+				: ($inputGet['debit_bonus_coins'] ?? 0);
+
+			// ✅ Validation
+			if (empty($cradit_bonus_coins) || !is_numeric($cradit_bonus_coins) || $cradit_bonus_coins <= 0) {
+				return redirect()->back()
+					->with('error', 'Please enter a valid amount greater than 0.');
+			}
+
+			// ✅ Get Admin
+			$admin = User::where('user_role_id', SUPER_ADMIN_ROLE_ID)
+				->where('id', $id)
+				->lockForUpdate()
+				->first();
+
+			if (!$admin) {
+				return redirect()->back()->with('error', 'Admin user not found.');
+			}
+
+			// ❌ Debit balance check
+			if ($type === 'debit' && $admin->coins_balance < $cradit_bonus_coins) {
+				return redirect()->back()
+					->with('error', 'Insufficient admin coin balance.');
+			}
+
+			DB::beginTransaction();
+			$date = now();
+
+			// ================================
+			// CREDIT / DEBIT COINS
+			// ================================
+			if ($type === 'credit') {
+				// ➕ CREDIT
+				$admin->coins_balance += $cradit_bonus_coins;
+			} else {
+				// ➖ DEBIT
+				$admin->coins_balance -= $cradit_bonus_coins;
+			}
+
+			$admin->save();
+
+			// 🧾 Transactions Log
+			DB::table('transactions')->insert([
+				'user_id'               => $admin->id,
+				'admin_deposite_coins'  => $cradit_bonus_coins,
+				'status'                => 'done',
+				'reason'                => $type === 'credit'
+					? 'Admin Coins Credit'
+					: 'Admin Coins Withdrawal',
+				'type'                  => $type === 'credit'
+					? 'Credit'
+					: 'Coins Debit',
+				'transaction_id'        => '',
+				'created_at'            => $date,
+				'updated_at'            => $date,
+			]);
+
+			// 🏦 Admin Housing Ledger (ALWAYS INSERT – NO DECREMENT)
+			DB::table('admin_housing_amount')->insert([
+				'user_id'              => $admin->id,
+				'admin_holding_coins'  => $type === 'credit'
+					? $cradit_bonus_coins
+					: -$cradit_bonus_coins,
+				'reason'               => $type === 'credit'
+					? 'Admin Coins Deposit'
+					: 'Admin Coins Withdrawal',
+				'created_at'           => $date,
+				'updated_at'           => $date,
+			]);
+
+			DB::commit();
+
+			return redirect()->back()
+				->with('success', 'Admin coin balance updated successfully.');
+		} catch (\Exception $e) {
+			DB::rollBack();
+			return redirect()->back()
+				->with('error', 'Something went wrong: ' . $e->getMessage());
+		}
+	}
+	
 } //end AdminDashBoardController()

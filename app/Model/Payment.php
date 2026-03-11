@@ -14,6 +14,9 @@ class Payment extends Eloquent  {
 	 * @var string
 	*/
 	protected $table = 'payments';
+
+
+	protected $fillable = ['user_id'];
 	
 	
 	

@@ -5,18 +5,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
 <section class="content-header">
     <h1>
-        {{ trans("Referral Requests") }}
+        {{ trans("Referral List") }}
     </h1>
     <br>
     <ol class="breadcrumb">
         <li><a href="{{route('dashboard')}}"><i class="fa fa-dashboard"></i>Dashboard</a></li>
-        <li class="active"> {{ trans("Refferal Requests") }}</li>
+        <li class="active"> {{ trans("Refferal List") }}</li>
     </ol>
 
 </section>
 
 <section class="content">
-    {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.referralRequests",'class' => 'mws-form','id'=>"index_search"]) }}
+    <!-- {{ Form::open(['method' => 'get','role' => 'form','route' => "$modelName.referralRequests",'class' => 'mws-form','id'=>"index_search"]) }}
     {{ Form::hidden('display') }}
     <div class="row">
         <div class="col-md-2 col-sm-2">
@@ -50,45 +50,38 @@
             </div>
         </div>
     </div>
-    {{ Form::close() }}
+    {{ Form::close() }} -->
     <div class="box">
         <div class="box-body">
+            <div class="box-header with-border pd-custom">
+                <h1 class="box-title"></h1><br>
+                <h1 class="box-title" style="color:red;">
+                    
+                </h1>
+                <div class="listing-btns">
+                    <a href='javascript:void(0)' class="btn btn-success btn-small pull-right opemModalForm">
+                        <span class="fa fa-cogs"></span> {{ trans("Setting") }}
+                    </a>
+                </div>
+            </div>
             <table class="table table-hover">
                 <thead>
                     <tr>
                         <th width="5%">{{ trans("Sr.") }}</th>
                         <th width="10%">
-                            {!!
-                            link_to_route(
-                            "$modelName.referralRequests",
-                            trans("Name"),
-                            array(
-                            'sortBy' => 'name',
-                            'order' => ($sortBy == 'name' && $order == 'desc') ? 'asc' : 'desc',
-                            $query_string
-                            ),
-                            array('class' => (($sortBy == 'name' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'name' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
-                            )
-                            !!}
+                            {{ trans("Code"),}}
                         </th>
                         <th width="15%">
-                            {!!
-                            link_to_route(
-                            "$modelName.referralRequests",
-                            trans("Email"),
-                            array(
-                            'sortBy' => 'email',
-                            'order' => ($sortBy == 'email' && $order == 'desc') ? 'asc' : 'desc',
-
-                            ),
-                            array('class' => (($sortBy == 'email' && $order == 'desc') ? 'sorting desc' : (($sortBy == 'email' && $order == 'asc') ? 'sorting asc' : 'sorting')) )
-                            )
-                            !!}
+                            {{trans("Referrer User Name"),}}
                         </th>
-                        <th width="15%">{{ trans("Type") }}</th>
-                        <th width="15%">{{ trans('Referral Code') }}</th>
-                        <th width="10%">{{ trans("Status") }}</th>
-                        <th width="10%">{{ trans("Action") }}</th>
+                        <th width="15%">
+                            {{ trans("Referred User Name"),}}
+                        </th>
+                        <th>{{ trans('Total Deposite Amount') }}</th>
+                        <th width="15%">{{ trans("Referrer User Bouns") }}</th>
+                        <th width="15%">{{ trans("Referred User Bouns") }}</th>
+                        
+                        <th width="15%">{{ trans("Created At") }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -102,23 +95,14 @@
                     ?>
                     @foreach($results as $result)
                     <tr class="items-inner">
-                        <td data-th='Name'>{{ $number++ }}</td>
-                        <td>{{ $result->getUser->username }}</td>
-                        <td>{{ $result->getUser->email }}</td>
-                        <td>{{ $result->type }}</td>
-                        <td>{{ $result->referral_code ?? 'N/A' }}</td>
-                        <td data-th=''>
-                            @if($result->status == 1)
-                            <span class="label label-success">{{ trans("Created") }}</span>
-                            @else
-                            <span class="label label-warning">{{ trans("Pending") }}</span>
-                            @endif
-                        </td>
-                        <td data-th='{{ trans("Action") }}'>
-                            @if($result->status == 0)
-                            <a href="javascript:void(0)" class="btn btn-info opemModalForm" title="Create Referral Code" data-user_id="{{ $result->getUser->id }}" data-user_name="{{ $result->getUser->username }}"><i class="fa fa-edit"></i></a>
-                            @endif
-                        </td>
+                        <td>{{ $number++ }}</td>
+                        <td>{{ $result->code }}</td>
+                        <td>{{ $result->referrer->getUser->fullname ?? '' }}</td>
+                        <td>{{ $result->usedByUser->fullname ?? '' }}</td>
+                        <td>$ {{ $result->deposit_amount }}</td>
+                        <td><i class="fa fa-coins"></i> {{ $result->owner_bonus }}</td>
+                        <td><i class="fa fa-coins"></i> {{ $result->user_bonus }}</td>
+                        <td>{{ date(Config::get("Reading.date_format"),strtotime($result->created_at)) }}</td>
                     </tr>
                     @endforeach
                     @else
@@ -135,6 +119,97 @@
         </div>
     </div>
 </section>
+<div class="modal fade" id="commonModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-dialog">
+                <!-- Modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title"><b>Update Referral Commission settings</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="box-body">
+                            {{ Form::open(['role' => 'form', 'url' => route('Referrar.setting'), 'class' => 'mws-form', 'id' => 'editGameform', 'files' => true, 'autocomplete' => 'off']) }}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group <?php echo $errors->first('cradit_bonus') ? 'has-error' : ''; ?>">
+                                        <div class="mws-form-row ">
+                                            {!! Html::decode(
+                                                Form::label('referral_code_expire_time', trans('Referral Code Expire Time') . '<span class="requireRed"></span>', [
+                                                    'class' => 'mws-form-label',
+                                                ]),
+                                            ) !!}
+                                            <div class="mws-form-item">
+                                                {{ Form::date('referral_code_expire_time',
+                                                    isset($setting) ? $setting->referral_code_expire_time : '',
+                                                    ['class' => 'form-control']
+                                                ) }}
+                                                <div class="error-message help-inline">
+                                                    <?php echo $errors->first('referral_code_expire_time'); ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group <?php echo $errors->first('cradit_bonus') ? 'has-error' : ''; ?>">
+                                        <div class="mws-form-row ">
+                                            {!! Html::decode(
+                                                Form::label('referral_code_percent_user', trans('Referral Code Bouns Percentage (For User)') . '<span class="requireRed"></span>', [
+                                                    'class' => 'mws-form-label',
+                                                ]),
+                                            ) !!}
+                                            <div class="mws-form-item">
+                                                {{ Form::text('referral_code_percent_user',
+                                                    isset($setting) ? $setting->referral_code_percent_user : '',
+                                                    ['class' => 'form-control']
+                                                ) }}
+
+                                                <div class="error-message help-inline">
+                                                    <?php echo $errors->first('referral_code_percent_user'); ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group <?php echo $errors->first('cradit_bonus') ? 'has-error' : ''; ?>">
+                                        <div class="mws-form-row ">
+                                            {!! Html::decode(
+                                                Form::label('referral_code_percent_referrer_user', trans('Referral Code Bouns Percentage (For Referrer  User)') . '<span class="requireRed"></span>', [
+                                                    'class' => 'mws-form-label',
+                                                ]),
+                                            ) !!}
+                                            <div class="mws-form-item">
+                                                {{ Form::text('referral_code_percent_referrer_user',
+                                                    isset($setting) ? $setting->referral_code_percent_referrer_user : '',
+                                                    ['class' => 'form-control']
+                                                ) }}
+
+                                                <div class="error-message help-inline">
+                                                    <?php echo $errors->first('referral_code_percent_referrer_user'); ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mws-button-row">
+                                <input type="submit" value="{{ trans('Save') }}" class="btn btn-danger" id="submit_form">
+
+                            </div>
+                            {{ Form::close() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 <style>
     .paddingtop {
         padding-top: 22px;
@@ -144,26 +219,17 @@
         color: red;
     }
 </style>
+@if ($errors->any())
+<script>
+    $(document).ready(function() {
+        $('#commonModal').modal('show');
+    });
+</script>
+@endif
 <script>
     $(document).on('click', '.opemModalForm', function() {
-        $('#myModal').modal('show');
+        $('#commonModal').modal('show');
         // Get user_id and user_name from button
-        let userId = $(this).data('user_id');
-        let userName = $(this).data('user_name');
-
-        // Set values in hidden fields
-        $('.user_id').val(userId);
-        $('.user_name').val(userName);
-
-        // Generate referral code: USERNAME + random 2-digit
-        userName = userName.toUpperCase().replace(/\s+/g, ''); // remove spaces
-        let randomNum = Math.floor(10 + Math.random() * 90); // 10–99
-        let referralCode = userName + randomNum;
-
-        console.log('referral_code', referralCode);
-
-        // Put into referral_code input
-        $('.referral_code').val(referralCode);
     })
 
 
@@ -213,50 +279,5 @@
     });
 </script>
 
-
-<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <form method="POST" action="{{ route('Refferal.saveReferralRequest') }}"
-        role="form" class="mws-form" enctype="multipart/form-data" id="referralForm">
-        @csrf
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <h4 class="modal-title" id="exampleModalLabel">Create Refferral Code</h4>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        {{ Form::hidden('user_id','',  ['class' => 'form-control user_id']) }}
-                        {{ Form::hidden('user_name','',  ['class' => 'form-control user_name']) }}
-                        <div class="row">
-                            <div class="col-sm-4">
-                                {!! HTML::decode( Form::label('referral_code', trans("Referral Code").'<span class="requireRed"> *</span>', ['class' => 'mws-form-label'])) !!}
-                                {{ Form::text('referral_code','',  ['class' => 'form-control referral_code','id'=>'referral_code']) }}
-                                <div class="error-message help-inline" id="error-referral_code"></div>
-
-                            </div>
-
-                            <div class="col-sm-4">
-                                {!! HTML::decode( Form::label('referrer_coins', trans("Referrer Coins").'<span class="requireRed"> *</span>', ['class' => 'mws-form-label'])) !!}
-                                {{ Form::text('referrer_coins','',  ['class' => 'form-control referrer_coins']) }}
-                                <div class="error-message help-inline" id="error-referrer_coins"></div>
-                            </div>
-
-                            <div class="col-sm-4">
-                                {!! HTML::decode( Form::label('referee_coins', trans("Referee Coins").'<span class="requireRed"> *</span>', ['class' => 'mws-form-label'])) !!}
-                                {{ Form::text('referee_coins','',  ['class' => 'form-control referee_coins' ]) }}
-                                <div class="error-message help-inline" id="error-referee_coins"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Save</button>
-                </div>
-            </div>
-        </div>
-    </form>
-</div>
 
 @stop
