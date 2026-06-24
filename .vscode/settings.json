@@ -1,0 +1,12 @@
+{
+    "i18n-ally.localesPaths": [
+        "resources/lang",
+        "public/css/ckeditor/lang",
+        "public/js/ckeditor/lang",
+        "public/css/ckeditor/_source/lang",
+        "public/js/ckeditor/_source/lang",
+        "public/js/plugins/ckeditor/lang",
+        "public/js/plugins/ckeditor - Copy/lang",
+        "public/js/plugins/datepicker/locales"
+    ]
+}
